@@ -2270,9 +2270,11 @@ elt.setAttribute("style", "-webkit-filter: drop-shadow(5px 5px 5px #222);");
 
 
 
-    if(mdayL<20)start  = w-((mdayL)*(13.5))*(w/310)
+
+    if(mdayL<23)start  = w-((mdayL)*(13.5))*(w/310)
     
-    if(mdayL<20)road   = w*(mdayL)/(12.5-MIDPOINT*2-(0.5-mlapse)*2)
+    if(mdayL<23)road   = w*(mdayL)/(12.5+MIDPOINT*2-(0.5-mlapse)*2)
+
 
 
     if(mdayL<17)start  = w-((mdayL)*(13.5))*(w/310)
@@ -2318,7 +2320,7 @@ elt.setAttribute("style", "-webkit-filter: drop-shadow(5px 5px 5px #222);");
 
 //The Antikythera Mechanism
 
-if(moondayL>19){  // 
+if(moondayL>22){  // 
 
 
 
@@ -2497,9 +2499,41 @@ var sunv = true
 //https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function
 
 
-locate = function(cc,gmt,lat,lng,loc) {
 
-    code = cc
+
+// Sayfa açıldığı an otomatik olarak Ktor sunucusundan son hava durumunu çeker
+async function initWeather() {
+    try {
+        // MainActivity'den gönderdiğimiz startLat ve startLon ile başlar
+        let response = await fetch(`http://localhost:1337/weather`);
+        let data = await response.json();
+        
+        console.log("RAM'den gelen hava durumu:", data.current_weather);
+        
+        // Örnek: Sıcaklığı ekrandaki uygun alana yazdırabilirsin
+        let temp = data.current_weather.temperature;
+         document.getElementById("weather-display").innerText = temp + "°C";
+        
+    } catch (err) {
+        console.error("Hava durumu yüklenemedi:", err);
+    }
+}
+
+
+async function fetchWeatherFromServer(lat, lng) {
+    try {
+        let response = await fetch(`http://localhost:1337/weather?lat=${lat}&lng=${lng}`);
+        let data = await response.json();
+        console.log("Hava Durumu:", data.current_weather);
+        
+        // Buradan sonra gelen veriyi arayüze işleyebilirsin
+    } catch (err) {
+        console.error("Sunucuya ulaşılamadı:", err);
+    }
+}
+
+locate = function(code,gmt,lat,lng,city) {
+
 
     var loca = Intl.DateTimeFormat().resolvedOptions().timeZone
     var gmta = new Date().getTimezoneOffset() / -60
@@ -2509,13 +2543,15 @@ locate = function(cc,gmt,lat,lng,loc) {
     //https://www.timeanddate.com/worldclock/usa/fairbanks
 
     //alert(cc)
-
+    window.code = code; //country code
     window.lat = lat;
     window.lng = lng;
-    window.loc = loc;
-    window.gmt = gmt;//timezone="Eastern";
-   
-    
+    window.loc = city;
+    window.gmt = gmt; //timezone
+
+    // Zaten yazdığımız window.addEventListener('message') mekanizmasını Kotlin'den tetikliyoruz:
+    //val script = "window.postMessage(['combo', 'tr', 3, 41, 29, 'istanbul', 0], '*');"
+    //webView.evaluateJavascript(script, null)
     
     //https://www.timeanddate.com/moon/turkey/istanbul
     //https://www.timeanddate.com/astronomy/turkey/istanbul
@@ -2567,7 +2603,7 @@ var zw = zh = 0;
 
 //function starTrek(dlapse, nlapse, dayL, sunalt, sunazm, solarDec) {
 function starTrek() {
-    clearTimeout(second);
+     clearTimeout(second);
 
     // 1. KESİN VE HATASIZ AKTİF BURÇ (baseID) HESAPLAMASI
     let m = Number(month); 
@@ -2622,21 +2658,22 @@ function starTrek() {
     let nightArcSpan = (nightL / 24) * 360;
 
     // Gündüz vakti: 180 derecelik yayın (dayL / 24) oranındaki kısmını tarar
-    if (typeof dlapse !== 'undefined' && dlapse >= 0) {
-        currentProgressAngle = dlapse * (dayL / 24) * 360; 
+    if (typeof dlapse !== 'undefined' && dlapse >= 0 && dlapse <= 1) {
+        currentProgressAngle = dlapse * 180//(dayL / 24) * 360; 
     } 
     // Gece vakti: Gündüzün kapladığı yerden başlar, gece süresi kadar ilerler
     else if (typeof nlapse !== 'undefined' && nlapse >= 0) {
-    let dayArcSpan = (dayL / 24) * 360;
-        let nightArcSpan = (nightL / 24) * 360;
+    let dayArcSpan =  180//(dayL / 24) * 360;
+        let nightArcSpan = 180//(nightL / 24) * 180;
         currentProgressAngle = dayArcSpan + (nlapse * nightArcSpan);
     }
 
-      console.log("baseID:", baseID,"dayarc:", dayArcSpan, "nightArcSpan:", nightArcSpan, "dayL:", dayL, "currentProgressAngle:", currentProgressAngle, "baseLM:", baseLM, "baseBottom:", baseBottom, "radiusX:", radiusX, "radiusY:", radiusY, "hemisDir:", hemisDir);
+      //console.log("baseID:", baseID,"dayarc:", dayArcSpan, "nightArcSpan:", nightArcSpan, "dayL:", dayL, "currentProgressAngle:", currentProgressAngle, "baseLM:", baseLM, "baseBottom:", baseBottom, "radiusX:", radiusX, "radiusY:", radiusY, "hemisDir:", hemisDir);
 
 
     let dayProgressAngle = currentProgressAngle;
-    let wheelOffset = -60 + (day );
+    //let wheelOffset = -60 + (day );
+    let wheelOffset = -60 - (45-d);
 
     // 12 Burç için renk paleti (Dışarıdan verilecek renkler)
     const zodiacColors = {
@@ -2644,7 +2681,7 @@ function starTrek() {
         2: '#ff9933', // Boğa (Turuncu)
         3: '#ffcc00', // İkizler (Sarı-Turuncu)
         4: '#ffff33', // Yengeç (Sarı)
-        5: '#99ff33', // Aslan (Açık Yeşil)
+        5: '#dfff00', // Aslan (Açık Sarı)
         6: '#33cc33', // Başak (Yeşil)
         7: '#33cccc', // Terazi (Camgöbeği)
         8: '#3399ff', // Akrep (Mavi)
@@ -2762,6 +2799,9 @@ loaded = function(){
 //locate("nz",13,-41.0,174.7,"wellington");
 
  //locate("cl",-4,-33.4,-70.6,"santiago");
+
+  //getWeather();
+  initWeather();
 
 locate("tr",3,41,29,"istanbul");
 
