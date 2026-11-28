@@ -302,6 +302,17 @@
       fetchStatus();
       setInterval(fetchStatus, 15000);
     })();
+
+
+    function openExternalSite(url) {
+  if (window.WiccaApp && window.WiccaApp.openUrl) {
+    // Android native tarafa URL'yi gönderir
+    window.WiccaApp.openUrl(url);
+  } else {
+    // Mobil tarayıcıda test ediliyorsa düz yönlendirme yapar
+    window.location.href = url;
+  }
+}
   </script>
 </body>
 </html>
