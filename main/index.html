@@ -227,6 +227,141 @@
   max-width: 100%;
 }
 
+
+.fav-dock {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.fav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--text-main);
+  cursor: pointer;
+  user-select: none;
+}
+
+.fav-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--surface-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--accent);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.fav-item:active .fav-icon-box {
+  transform: scale(0.94);
+  border-color: var(--accent);
+}
+
+.fav-icon-box img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.fav-icon-add {
+  border-style: dashed;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  font-weight: 400;
+}
+
+.fav-name {
+  width: 100%;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fav-del-badge {
+  position: absolute;
+  top: -4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 18px;
+  text-align: center;
+  font-weight: 700;
+}
+
+/* Basit Ekleme Modalı */
+.fav-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.fav-modal-backdrop.open {
+  display: flex;
+}
+
+.fav-modal {
+  width: 100%;
+  max-width: 340px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--surface-border);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fav-modal h3 {
+  margin: 0 0 2px;
+  font-size: 0.95rem;
+  color: var(--text-main);
+}
+
+.fav-modal input {
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--surface-border);
+  background: var(--bg);
+  color: var(--text-main);
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.fav-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
   </style>
 </head>
 <body>
@@ -248,32 +383,31 @@
   <div class="autocomplete-list" id="autocompleteList" role="listbox"></div>
 </div>
 
-      <header class="status-bar">
+
+  <header class="status-bar">
         <span><i class="dot"></i><span id="statusLabel">CORE ONLINE</span></span>
         <span id="versionTag">v1.0</span>
       </header>
     </div>
 
 
-    <div class="fav-grid" aria-label="Favori Siteler">
-  <div class="fav-card" onclick="openSite('https://m.youtube.com/')">
-    <img src="youtube-icon.png" alt="YouTube" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-    <span class="fav-fallback" style="display:none;">▶</span>
-    <span class="fav-title">YouTube</span>
-  </div>
 
-  <div class="fav-card" onclick="openSite('https://www.google.com/')">
-    <img src="google-icon.png" alt="Google" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-    <span class="fav-fallback" style="display:none;">G</span>
-    <span class="fav-title">Google</span>
-  </div>
+    
+<section class="fav-dock" id="favDock" aria-label="Favori Siteler"></section>
 
-  <div class="fav-card" onclick="openSite('https://tr.wikipedia.org/')">
-    <img src="wiki-icon.png" alt="Wikipedia" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-    <span class="fav-fallback" style="display:none;">W</span>
-    <span class="fav-title">Wikipedia</span>
-  </div>
+<div class="fav-modal-backdrop" id="favModal">
+  <form class="fav-modal" id="favAddForm">
+    <h3>Favorilere Ekle</h3>
+    <input type="text" id="favTitleInput" placeholder="Site adı (örn. Sahibinden)" required />
+    <input type="text" id="favUrlInput" placeholder="URL (örn. sahibinden.com)" required />
+    <div class="fav-modal-actions">
+      <button type="button" id="favCancelBtn" class="search-btn" style="background:var(--surface); color:var(--text-muted); height:38px;">İptal</button>
+      <button type="submit" class="search-btn" style="height:38px;">Kaydet</button>
+    </div>
+  </form>
 </div>
+
+    
 
 
 
@@ -402,99 +536,156 @@
 }
 
 
-(function initComboboxAutocomplete() {
-  const inputEl = document.getElementById("wiccaSearchInput");
-  const listEl = document.getElementById("autocompleteList");
-  if (!inputEl || !listEl) return;
+(function initFavoritesDock() {
+  const STORAGE_KEY = "wicca_favorites_v1";
+  const dockEl = document.getElementById("favDock");
+  const modalEl = document.getElementById("favModal");
+  const formEl = document.getElementById("favAddForm");
+  const titleInput = document.getElementById("favTitleInput");
+  const urlInput = document.getElementById("favUrlInput");
+  const cancelBtn = document.getElementById("favCancelBtn");
+  if (!dockEl) return;
 
-  const SUGGESTIONS = [
-    { label: "YouTube", value: "https://m.youtube.com/", tag: "Site" },
-    { label: "Yandex", value: "https://yandex.com.tr/", tag: "Site" },
-    { label: "Yahoo", value: "https://www.yahoo.com/", tag: "Site" },
-    { label: "Google", value: "https://www.google.com/", tag: "Site" },
-    { label: "Gmail", value: "https://mail.google.com/", tag: "Site" },
-    { label: "GitHub", value: "https://github.com/", tag: "Site" },
-    { label: "Wikipedia TR", value: "https://tr.wikipedia.org/", tag: "Site" },
-    { label: "BIST 100", value: "https://www.google.com/search?q=bist+100+canli", tag: "Borsa" },
-    { label: "Dolar / Altın", value: "https://www.google.com/search?q=dolar+altin+kurlari", tag: "Piyasa" },
-    { label: "Haberler", value: "https://www.google.com/search?q=son+dakika+haberler", tag: "Gündem" }
+  const DEFAULT_FAVS = [
+    { title: "YouTube", url: "https://m.youtube.com/" },
+    { title: "Google", url: "https://www.google.com/" },
+    { title: "Wikipedia", url: "https://tr.wikipedia.org/" },
+    { title: "X", url: "https://x.com/" }
   ];
 
-  function closeCombo() {
-    listEl.classList.remove("open");
-    listEl.innerHTML = "";
-    inputEl.setAttribute("aria-expanded", "false");
-  }
+  let editMode = false;
 
-  function selectItem(item) {
-    inputEl.value = item.label;
-    closeCombo();
-    if (typeof openSite === "function") {
-      openSite(item.value);
-    } else {
-      window.location.href = item.value;
+  function loadFavs() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return DEFAULT_FAVS.slice();
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : DEFAULT_FAVS.slice();
+    } catch {
+      return DEFAULT_FAVS.slice();
     }
   }
 
-  function renderStartsWith(rawQuery) {
-    const q = rawQuery.trim().toLocaleLowerCase("tr-TR");
-    if (!q) {
-      closeCombo();
-      return;
+  function saveFavs(list) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch {}
+  }
+
+  function getFaviconUrl(siteUrl) {
+    try {
+      const u = new URL(siteUrl);
+      return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(u.hostname)}&sz=64`;
+    } catch {
+      return "";
     }
+  }
 
-    const matches = SUGGESTIONS.filter((item) =>
-      item.label.toLocaleLowerCase("tr-TR").startsWith(q)
-    ).slice(0, 6);
+  function renderDock() {
+    const list = loadFavs();
+    dockEl.innerHTML = "";
 
-    if (!matches.length) {
-      closeCombo();
-      return;
-    }
-
-    listEl.innerHTML = "";
-    matches.forEach((item) => {
+    list.forEach((item, index) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "autocomplete-item";
-      btn.setAttribute("role", "option");
+      btn.className = "fav-item";
 
-      const matchedPart = item.label.slice(0, q.length);
-      const restPart = item.label.slice(q.length);
+      const letter = (item.title || "?").trim().charAt(0).toUpperCase();
+      const iconUrl = getFaviconUrl(item.url);
 
       btn.innerHTML = `
-        <span><strong style="color: var(--accent);">${matchedPart}</strong>${restPart}</span>
-        <span class="autocomplete-meta">${item.tag}</span>
+        <div class="fav-icon-box">
+          ${iconUrl ? `<img src="${iconUrl}" alt="" onerror="this.remove();" />` : ""}
+          <span>${letter}</span>
+        </div>
+        <span class="fav-name">${item.title}</span>
+        ${editMode ? `<span class="fav-del-badge">×</span>` : ""}
       `;
 
-      btn.addEventListener("mousedown", (e) => {
-        e.preventDefault();
-        selectItem(item);
+      // İkon yüklenirse arkadaki harfi gizle
+      const img = btn.querySelector("img");
+      const fallbackLetter = btn.querySelector(".fav-icon-box span");
+      if (img && fallbackLetter) {
+        fallbackLetter.style.display = "none";
+        img.addEventListener("error", () => {
+          fallbackLetter.style.display = "inline";
+        });
+      }
+
+      // Uzun basınca silme modunu aç/kapat
+      let pressTimer = null;
+      btn.addEventListener("touchstart", () => {
+        pressTimer = setTimeout(() => {
+          editMode = !editMode;
+          renderDock();
+        }, 550);
+      }, { passive: true });
+      btn.addEventListener("touchend", () => clearTimeout(pressTimer));
+
+      btn.addEventListener("click", () => {
+        if (editMode) {
+          const updated = loadFavs().filter((_, i) => i !== index);
+          saveFavs(updated);
+          if (!updated.length) editMode = false;
+          renderDock();
+          return;
+        }
+        if (typeof openSite === "function") {
+          openSite(item.url);
+        } else {
+          window.location.href = item.url;
+        }
       });
 
-      listEl.appendChild(btn);
+      dockEl.appendChild(btn);
     });
 
-    listEl.classList.add("open");
-    inputEl.setAttribute("aria-expanded", "true");
+    // + Ekle Butonu
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "fav-item";
+    addBtn.innerHTML = `
+      <div class="fav-icon-box fav-icon-add">+</div>
+      <span class="fav-name">Ekle</span>
+    `;
+    addBtn.addEventListener("click", () => {
+      editMode = false;
+      renderDock();
+      if (modalEl) {
+        modalEl.classList.add("open");
+        if (titleInput) titleInput.focus();
+      }
+    });
+    dockEl.appendChild(addBtn);
   }
 
-  inputEl.setAttribute("role", "combobox");
-  inputEl.setAttribute("aria-autocomplete", "list");
-  inputEl.setAttribute("aria-expanded", "false");
+  if (cancelBtn && modalEl) {
+    cancelBtn.addEventListener("click", () => modalEl.classList.remove("open"));
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) modalEl.classList.remove("open");
+    });
+  }
 
-  inputEl.addEventListener("input", () => renderStartsWith(inputEl.value));
-  inputEl.addEventListener("focus", () => {
-    if (inputEl.value.trim()) {
-      renderStartsWith(inputEl.value);
-    }
-  });
+  if (formEl) {
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = (titleInput.value || "").trim();
+      let url = (urlInput.value || "").trim();
+      if (!title || !url) return;
+      if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
 
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest(".search-box-wrap")) {
-      closeCombo();
-    }
-  });
+      const list = loadFavs();
+      list.push({ title, url });
+      saveFavs(list);
+
+      titleInput.value = "";
+      urlInput.value = "";
+      modalEl.classList.remove("open");
+      renderDock();
+    });
+  }
+
+  renderDock();
 })();
 
   </script>
