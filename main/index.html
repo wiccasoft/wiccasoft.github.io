@@ -168,29 +168,115 @@
       color: var(--accent);
       margin-bottom: 4px;
     }
+
+
+    .fav-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.fav-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  color: var(--text-main);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.fav-card:active {
+  transform: scale(0.97);
+  border-color: var(--accent);
+  background: var(--surface-elevated);
+}
+
+.fav-card img,
+.fav-fallback {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.fav-fallback {
+  align-items: center;
+  justify-content: center;
+  background: rgba(169, 139, 255, 0.16);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.fav-title {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
   </style>
 </head>
 <body>
   <main class="app-shell">
-    <div class="top-stack">
-      <form class="search-form" id="wiccaSearchForm">
-        <input
-          type="text"
-          id="wiccaSearchInput"
-          class="search-input"
-          placeholder="URL girin veya aratın..."
-          autocomplete="off"
-          autocapitalize="off"
-          spellcheck="false"
-        />
-        <button type="submit" class="search-btn">Git</button>
-      </form>
+  <div class="search-box-wrap">
+  <form class="search-form" id="wiccaSearchForm">
+    <input
+      type="text"
+      id="wiccaSearchInput"
+      class="search-input"
+      placeholder="URL girin veya aratın..."
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+    />
+    <button type="submit" class="search-btn">Git</button>
+  </form>
+
+  <div class="autocomplete-list" id="autocompleteList" role="listbox"></div>
+</div>
 
       <header class="status-bar">
         <span><i class="dot"></i><span id="statusLabel">CORE ONLINE</span></span>
         <span id="versionTag">v1.0</span>
       </header>
     </div>
+
+
+    <div class="fav-grid" aria-label="Favori Siteler">
+  <div class="fav-card" onclick="openSite('https://m.youtube.com/')">
+    <img src="youtube-icon.png" alt="YouTube" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+    <span class="fav-fallback" style="display:none;">▶</span>
+    <span class="fav-title">YouTube</span>
+  </div>
+
+  <div class="fav-card" onclick="openSite('https://www.google.com/')">
+    <img src="google-icon.png" alt="Google" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+    <span class="fav-fallback" style="display:none;">G</span>
+    <span class="fav-title">Google</span>
+  </div>
+
+  <div class="fav-card" onclick="openSite('https://tr.wikipedia.org/')">
+    <img src="wiki-icon.png" alt="Wikipedia" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+    <span class="fav-fallback" style="display:none;">W</span>
+    <span class="fav-title">Wikipedia</span>
+  </div>
+</div>
+
+
+
 
     <section class="core-console">
       <h1 class="core-title" id="consoleHeader">
@@ -304,15 +390,113 @@
     })();
 
 
-    function openExternalSite(url) {
+
+    function openSite(url) {
   if (window.WiccaApp && window.WiccaApp.openUrl) {
-    // Android native tarafa URL'yi gönderir
+    // Android tarafındaki harici tarayıcı modunu ve ✕ kapat butonunu tetikler
     window.WiccaApp.openUrl(url);
   } else {
-    // Mobil tarayıcıda test ediliyorsa düz yönlendirme yapar
+    // Normal bilgisayar tarayıcısında test ediyorsanız doğrudan adrese gider
     window.location.href = url;
   }
 }
+
+
+(function initComboboxAutocomplete() {
+  const inputEl = document.getElementById("wiccaSearchInput");
+  const listEl = document.getElementById("autocompleteList");
+  if (!inputEl || !listEl) return;
+
+  const SUGGESTIONS = [
+    { label: "YouTube", value: "https://m.youtube.com/", tag: "Site" },
+    { label: "Yandex", value: "https://yandex.com.tr/", tag: "Site" },
+    { label: "Yahoo", value: "https://www.yahoo.com/", tag: "Site" },
+    { label: "Google", value: "https://www.google.com/", tag: "Site" },
+    { label: "Gmail", value: "https://mail.google.com/", tag: "Site" },
+    { label: "GitHub", value: "https://github.com/", tag: "Site" },
+    { label: "Wikipedia TR", value: "https://tr.wikipedia.org/", tag: "Site" },
+    { label: "BIST 100", value: "https://www.google.com/search?q=bist+100+canli", tag: "Borsa" },
+    { label: "Dolar / Altın", value: "https://www.google.com/search?q=dolar+altin+kurlari", tag: "Piyasa" },
+    { label: "Haberler", value: "https://www.google.com/search?q=son+dakika+haberler", tag: "Gündem" }
+  ];
+
+  function closeCombo() {
+    listEl.classList.remove("open");
+    listEl.innerHTML = "";
+    inputEl.setAttribute("aria-expanded", "false");
+  }
+
+  function selectItem(item) {
+    inputEl.value = item.label;
+    closeCombo();
+    if (typeof openSite === "function") {
+      openSite(item.value);
+    } else {
+      window.location.href = item.value;
+    }
+  }
+
+  function renderStartsWith(rawQuery) {
+    const q = rawQuery.trim().toLocaleLowerCase("tr-TR");
+    if (!q) {
+      closeCombo();
+      return;
+    }
+
+    const matches = SUGGESTIONS.filter((item) =>
+      item.label.toLocaleLowerCase("tr-TR").startsWith(q)
+    ).slice(0, 6);
+
+    if (!matches.length) {
+      closeCombo();
+      return;
+    }
+
+    listEl.innerHTML = "";
+    matches.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "autocomplete-item";
+      btn.setAttribute("role", "option");
+
+      const matchedPart = item.label.slice(0, q.length);
+      const restPart = item.label.slice(q.length);
+
+      btn.innerHTML = `
+        <span><strong style="color: var(--accent);">${matchedPart}</strong>${restPart}</span>
+        <span class="autocomplete-meta">${item.tag}</span>
+      `;
+
+      btn.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        selectItem(item);
+      });
+
+      listEl.appendChild(btn);
+    });
+
+    listEl.classList.add("open");
+    inputEl.setAttribute("aria-expanded", "true");
+  }
+
+  inputEl.setAttribute("role", "combobox");
+  inputEl.setAttribute("aria-autocomplete", "list");
+  inputEl.setAttribute("aria-expanded", "false");
+
+  inputEl.addEventListener("input", () => renderStartsWith(inputEl.value));
+  inputEl.addEventListener("focus", () => {
+    if (inputEl.value.trim()) {
+      renderStartsWith(inputEl.value);
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".search-box-wrap")) {
+      closeCombo();
+    }
+  });
+})();
+
   </script>
 </body>
 </html>
