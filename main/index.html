@@ -8,8 +8,10 @@
     :root {
       --bg: #0b0a10;
       --surface: #14121d;
-      --surface-border: rgba(169, 139, 255, 0.16);
+      --surface-elevated: #1b1827;
+      --surface-border: rgba(169, 139, 255, 0.18);
       --accent: #a98bff;
+      --accent-strong: #9370ff;
       --text-main: #ede9fe;
       --text-muted: #9892ab;
       --radius: 14px;
@@ -37,11 +39,66 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: clamp(14px, 4vw, 22px);
+      padding: calc(env(safe-area-inset-top, 0px) + 44px) clamp(14px, 4vw, 22px) calc(env(safe-area-inset-bottom, 0px) + 18px);
       gap: 16px;
     }
 
-    /* Üst Durum Şeridi */
+    .top-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    /* Dahili Arama Çubuğu */
+    .search-form {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 16px;
+      border: 1px solid var(--surface-border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: var(--surface-elevated);
+    }
+
+    .search-btn {
+      height: 46px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #120e1f;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .search-btn:active {
+      background: var(--accent-strong);
+      transform: scale(0.98);
+    }
+
+    /* Arama Altı Durum Şeridi */
     .status-bar {
       display: flex;
       align-items: center;
@@ -49,6 +106,7 @@
       font-size: 0.78rem;
       color: var(--text-muted);
       letter-spacing: 0.04em;
+      padding: 0 2px;
     }
 
     .dot {
@@ -71,7 +129,7 @@
 
     .core-title {
       margin: 0;
-      font-size: clamp(1.35rem, 5.6vw, 1.85rem);
+      font-size: clamp(1.3rem, 5.4vw, 1.8rem);
       font-weight: 500;
       line-height: 1.28;
       color: var(--accent);
@@ -86,7 +144,7 @@
       line-height: 1.45;
     }
 
-    /* Dinamik Veri Kartları (Haber / Borsa / Arama Sonuçları için hazır yuva) */
+    /* Dinamik Veri Kartları */
     .feed-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -114,18 +172,33 @@
 </head>
 <body>
   <main class="app-shell">
-    <header class="status-bar">
-      <span><i class="dot"></i><span id="statusLabel">CORE ONLINE</span></span>
-      <span id="versionTag">v1.0</span>
-    </header>
+    <div class="top-stack">
+      <form class="search-form" id="wiccaSearchForm">
+        <input
+          type="text"
+          id="wiccaSearchInput"
+          class="search-input"
+          placeholder="URL girin veya aratın..."
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <button type="submit" class="search-btn">Git</button>
+      </form>
+
+      <header class="status-bar">
+        <span><i class="dot"></i><span id="statusLabel">CORE ONLINE</span></span>
+        <span id="versionTag">v1.0</span>
+      </header>
+    </div>
 
     <section class="core-console">
       <h1 class="core-title" id="consoleHeader">
         WICCA CORE CONSOLE:<br />
-        41.0:29.1 (İSTANBUL/TR) • 13.1°C ⛅
+        41.0:29.1 (İstanbul/TR) • 13.0°C ☀️
       </h1>
       <p class="core-sub" id="consoleSub">
-        System online. Use top Search Console to browse.
+        System online. Use Search Console above to browse.
       </p>
     </section>
 
@@ -134,58 +207,101 @@
     </section>
   </main>
 
-<script>
-  (function initWiccaStatus() {
-    const params = new URLSearchParams(window.location.search);
-    const dotEl = document.querySelector(".dot");
-    const statusTextEl = document.getElementById("statusLabel");
-    const headerEl = document.getElementById("consoleHeader");
+  <script>
+    (function initWiccaConsole() {
+      const params = new URLSearchParams(window.location.search);
+      const dotEl = document.querySelector(".dot");
+      const statusTextEl = document.getElementById("statusLabel");
+      const headerEl = document.getElementById("consoleHeader");
+      const subEl = document.getElementById("consoleSub");
+      const formEl = document.getElementById("wiccaSearchForm");
+      const inputEl = document.getElementById("wiccaSearchInput");
 
-    function renderStatus(data) {
-      const isOnline = Boolean(data && data.online);
-      const lat = data && data.lat != null ? data.lat : (params.get("lat") || "41.01");
-      const lon = data && data.lon != null ? data.lon : (params.get("lon") || params.get("lng") || "28.97");
-      const locationTag = (data && data.locationTag) ||
-        `${data && data.city ? data.city : (params.get("city") || "ISTANBUL")}/${data && data.country ? data.country : (params.get("country") || "TR")}`;
-      const weather = (data && data.weather) || params.get("weather") || "18.5°C 🌤️";
+      function formatCoord(val, fallback) {
+        const num = Number(val);
+        if (Number.isFinite(num)) {
+          return num.toFixed(1);
+        }
+        return fallback;
+      }
 
-      if (statusTextEl) {
-        statusTextEl.textContent = isOnline ? "CORE ONLINE" : "OFFLINE / LOCAL";
-      }
-      if (dotEl) {
-        dotEl.style.background = isOnline ? "#4ade80" : "#f87171";
-        dotEl.style.boxShadow = isOnline
-          ? "0 0 8px rgba(74, 222, 128, 0.6)"
-          : "0 0 8px rgba(248, 113, 113, 0.6)";
-      }
-      if (headerEl) {
-        headerEl.innerHTML = `WICCA CORE CONSOLE:<br>${lat}:${lon} (${locationTag}) • ${weather}`;
-      }
-    }
+      function renderStatus(data) {
+        const isOnline = Boolean(data && data.online);
+        const rawLat = data && data.lat != null ? data.lat : (params.get("lat") || "41.0");
+        const rawLon = data && data.lon != null ? data.lon : (params.get("lon") || params.get("lng") || "29.1");
 
-    async function fetchStatus() {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 2500);
-      try {
-        const res = await fetch("http://127.0.0.1:1337/status", {
-          cache: "no-store",
-          signal: controller.signal
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        renderStatus(data);
-      } catch (err) {
-        renderStatus({ online: false });
-      } finally {
-        clearTimeout(timer);
-      }
-    }
+        const lat = formatCoord(rawLat, "41.0");
+        const lon = formatCoord(rawLon, "29.1");
 
-    // İlk anda varsayılan/query değerleriyle bas, sonra canlı /status çek
-    renderStatus({ online: true });
-    fetchStatus();
-    setInterval(fetchStatus, 15000);
-  })();
-</script>
+        const locationTag = (data && data.locationTag) ||
+          `${data && data.city ? data.city : (params.get("city") || "İstanbul")}/${data && data.country ? data.country : (params.get("country") || "TR")}`;
+        const weather = (data && data.weather) || params.get("weather") || "13.0°C ☀️";
+
+        if (statusTextEl) {
+          statusTextEl.textContent = isOnline ? "CORE ONLINE" : "OFFLINE / LOCAL";
+        }
+        if (dotEl) {
+          dotEl.style.background = isOnline ? "#4ade80" : "#f87171";
+          dotEl.style.boxShadow = isOnline
+            ? "0 0 8px rgba(74, 222, 128, 0.6)"
+            : "0 0 8px rgba(248, 113, 113, 0.6)";
+        }
+        if (headerEl) {
+          headerEl.innerHTML = `WICCA CORE CONSOLE:<br>${lat}:${lon} (${locationTag}) • ${weather}`;
+        }
+        if (subEl) {
+          subEl.textContent = isOnline
+            ? "System online. Use Search Console above to browse."
+            : "Local mode active. Use Search Console above to browse.";
+        }
+      }
+
+      function handleSearchSubmit(e) {
+        e.preventDefault();
+        if (!inputEl) return;
+        const query = inputEl.value.trim();
+        if (!query) return;
+
+        if (window.WiccaBridge && typeof window.WiccaBridge.onSearch === "function") {
+          window.WiccaBridge.onSearch(query);
+          return;
+        }
+
+        const looksLikeUrl = /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/.*)?$/i.test(query);
+        if (looksLikeUrl) {
+          const targetUrl = /^https?:\/\//i.test(query) ? query : `https://${query}`;
+          window.location.href = targetUrl;
+        } else {
+          window.location.href = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+        }
+      }
+
+      if (formEl) {
+        formEl.addEventListener("submit", handleSearchSubmit);
+      }
+
+      async function fetchStatus() {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+        try {
+          const res = await fetch("http://127.0.0.1:1337/status", {
+            cache: "no-store",
+            signal: controller.signal
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          renderStatus(data);
+        } catch (err) {
+          renderStatus({ online: false });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      renderStatus({ online: false });
+      fetchStatus();
+      setInterval(fetchStatus, 15000);
+    })();
+  </script>
 </body>
 </html>
