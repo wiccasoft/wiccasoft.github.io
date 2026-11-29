@@ -488,11 +488,6 @@
   <script>
 
 
-const pillEl = document.getElementById("wiccaSearchForm");
-if (pillEl) {
-  pillEl.classList.toggle("is-online", isOnline);
-  pillEl.classList.toggle("is-offline", !isOnline);
-}
 
     (function initWiccaConsole() {
       const params = new URLSearchParams(window.location.search);
@@ -753,6 +748,14 @@ if (pillEl) {
 
   renderDock();
 })();
+
+
+const pillEl = document.getElementById("wiccaSearchForm");
+if (pillEl) {
+  pillEl.classList.toggle("is-online", isOnline);
+  pillEl.classList.toggle("is-offline", !isOnline);
+}
+
 
   </script>
 </body>
