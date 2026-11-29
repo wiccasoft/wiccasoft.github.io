@@ -50,36 +50,6 @@
       width: 100%;
     }
 
-    /* Dahili Arama Çubuğu */
-    .search-form {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-    }
-
-    .search-input {
-      flex: 1;
-      min-width: 0;
-      height: 46px;
-      padding: 0 14px;
-      border-radius: 16px;
-      border: 1px solid var(--surface-border);
-      background: var(--surface);
-      color: var(--text-main);
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    .search-input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .search-input:focus {
-      border-color: var(--accent);
-      background: var(--surface-elevated);
-    }
-
     .search-btn {
       height: 46px;
       padding: 0 18px;
@@ -98,7 +68,6 @@
       transform: scale(0.98);
     }
 
-    /* Arama Altı Durum Şeridi */
     .status-bar {
       display: flex;
       align-items: center;
@@ -109,63 +78,68 @@
       padding: 0 2px;
     }
 
-
+    .search-box-wrap {
+      position: relative;
+      width: 100%;
+    }
 
     .search-pill {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: 48px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  transition: border-color 0.2s ease, box-shadow 0.25s ease, background 0.2s ease;
-}
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 48px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      transition: border-color 0.2s ease, box-shadow 0.25s ease, background 0.2s ease;
+    }
 
-.search-pill.is-online {
-  border-color: rgba(250, 204, 21, 0.72);
-  box-shadow: 0 0 16px rgba(250, 204, 21, 0.28), inset 0 0 10px rgba(250, 204, 21, 0.08);
-}
+    .search-pill.is-online {
+      border-color: rgba(250, 204, 21, 0.72);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.28), inset 0 0 10px rgba(250, 204, 21, 0.08);
+    }
 
-.search-pill.is-offline {
-  border-color: var(--surface-border);
-  box-shadow: none;
-}
+    .search-pill.is-offline {
+      border-color: var(--surface-border);
+      box-shadow: none;
+    }
 
-.search-pill .search-input {
-  width: 100%;
-  height: 100%;
-  border: none;
-  background: transparent;
-  padding: 0 68px 0 16px;
-  color: var(--text-main);
-  font-size: 0.92rem;
-  outline: none;
-}
+    .search-pill .search-input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      padding: 0 68px 0 16px;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      outline: none;
+    }
 
-.search-pill .search-btn-inside {
-  position: absolute;
-  right: 5px;
-  top: 50%;
-  transform: translateY(-50%);
-  height: 38px;
-  padding: 0 15px;
-  border: none;
-  border-radius: 999px;
-  background: var(--accent);
-  color: #120e1f;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-}
+    .search-pill .search-input::placeholder {
+      color: var(--text-muted);
+    }
 
-.search-pill .search-btn-inside:active {
-  background: var(--accent-strong);
-  transform: translateY(-50%) scale(0.97);
-}
+    .search-pill .search-btn-inside {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 38px;
+      padding: 0 15px;
+      border: none;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #120e1f;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
-
+    .search-pill .search-btn-inside:active {
+      background: var(--accent-strong);
+      transform: translateY(-50%) scale(0.97);
+    }
 
     .dot {
       display: inline-block;
@@ -177,7 +151,6 @@
       box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
     }
 
-    /* Merkez Konsol Alanı */
     .core-console {
       margin: auto 0;
       display: flex;
@@ -202,7 +175,6 @@
       line-height: 1.45;
     }
 
-    /* Dinamik Veri Kartları */
     .feed-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -227,248 +199,177 @@
       margin-bottom: 4px;
     }
 
+    .fav-dock {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px 8px;
+      width: 100%;
+      margin-top: 6px;
+    }
 
-    .fav-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  width: 100%;
-  margin-top: 4px;
-}
+    .fav-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
 
-.fav-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 10px 8px;
-  border-radius: 14px;
-  border: 1px solid var(--surface-border);
-  background: var(--surface);
-  color: var(--text-main);
-  cursor: pointer;
-  user-select: none;
-  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
-}
+    .fav-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--surface-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
 
-.fav-card:active {
-  transform: scale(0.97);
-  border-color: var(--accent);
-  background: var(--surface-elevated);
-}
+    .fav-item:active .fav-icon-box {
+      transform: scale(0.94);
+      border-color: var(--accent);
+    }
 
-.fav-card img,
-.fav-fallback {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  object-fit: contain;
-}
+    .fav-icon-box img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
 
-.fav-fallback {
-  align-items: center;
-  justify-content: center;
-  background: rgba(169, 139, 255, 0.16);
-  color: var(--accent);
-  font-weight: 700;
-  font-size: 0.9rem;
-}
+    .fav-icon-add {
+      border-style: dashed;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      font-weight: 400;
+    }
 
-.fav-title {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--text-main);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
+    .fav-name {
+      width: 100%;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
+    .fav-del-badge {
+      position: absolute;
+      top: -4px;
+      right: 4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.7rem;
+      line-height: 18px;
+      text-align: center;
+      font-weight: 700;
+    }
 
-.fav-dock {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px 8px;
-  width: 100%;
-  margin-top: 6px;
-}
+    .fav-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.72);
+    }
 
-.fav-item {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  border: none;
-  padding: 0;
-  color: var(--text-main);
-  cursor: pointer;
-  user-select: none;
-}
+    .fav-modal-backdrop.open {
+      display: flex;
+    }
 
-.fav-icon-box {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: var(--surface-elevated);
-  border: 1px solid var(--surface-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--accent);
-  transition: transform 0.12s ease, border-color 0.15s ease;
-}
+    .fav-modal {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
-.fav-item:active .fav-icon-box {
-  transform: scale(0.94);
-  border-color: var(--accent);
-}
+    .fav-modal h3 {
+      margin: 0 0 2px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
 
-.fav-icon-box img {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-  border-radius: 6px;
-}
+    .fav-modal input {
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--surface-border);
+      background: var(--bg);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+    }
 
-.fav-icon-add {
-  border-style: dashed;
-  color: var(--text-muted);
-  font-size: 1.4rem;
-  font-weight: 400;
-}
-
-.fav-name {
-  width: 100%;
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.fav-del-badge {
-  position: absolute;
-  top: -4px;
-  right: 4px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #ef4444;
-  color: #fff;
-  font-size: 0.7rem;
-  line-height: 18px;
-  text-align: center;
-  font-weight: 700;
-}
-
-/* Basit Ekleme Modalı */
-.fav-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(0, 0, 0, 0.72);
-}
-
-.fav-modal-backdrop.open {
-  display: flex;
-}
-
-.fav-modal {
-  width: 100%;
-  max-width: 340px;
-  background: var(--surface-elevated);
-  border: 1px solid var(--surface-border);
-  border-radius: 16px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.fav-modal h3 {
-  margin: 0 0 2px;
-  font-size: 0.95rem;
-  color: var(--text-main);
-}
-
-.fav-modal input {
-  height: 42px;
-  padding: 0 12px;
-  border-radius: 12px;
-  border: 1px solid var(--surface-border);
-  background: var(--bg);
-  color: var(--text-main);
-  font-size: 0.88rem;
-  outline: none;
-}
-
-.fav-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 4px;
-}
-
+    .fav-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
   <main class="app-shell">
+    <div class="top-stack">
+      <div class="search-box-wrap">
+        <form class="search-pill is-offline" id="wiccaSearchForm">
+          <input
+            type="text"
+            id="wiccaSearchInput"
+            class="search-input"
+            placeholder="URL girin veya aratın..."
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+          <button type="submit" class="search-btn-inside">Git</button>
+        </form>
+      </div>
 
-
-
-  <header class="status-bar">
+      <header class="status-bar">
         <span><i class="dot"></i><span id="statusLabel">CORE ONLINE</span></span>
         <span id="versionTag">v1.0</span>
       </header>
+
+      <section class="fav-dock" id="favDock" aria-label="Favori Siteler"></section>
     </div>
 
-
-<div class="search-box-wrap">
-  <form class="search-pill is-offline" id="wiccaSearchForm">
-    <input
-      type="text"
-      id="wiccaSearchInput"
-      class="search-input"
-      placeholder="URL girin veya aratın..."
-      autocomplete="off"
-      autocapitalize="off"
-      spellcheck="false"
-    />
-    <button type="submit" class="search-btn-inside">Git</button>
-  </form>
-
-  <div class="autocomplete-list" id="autocompleteList" role="listbox"></div>
-</div>
-
-<section class="fav-dock" id="favDock" aria-label="Favori Siteler"></section>
-
-<div class="fav-modal-backdrop" id="favModal">
-  <form class="fav-modal" id="favAddForm">
-    <h3>Favorilere Ekle</h3>
-    <input type="text" id="favTitleInput" placeholder="Site adı (örn. Sahibinden)" required />
-    <input type="text" id="favUrlInput" placeholder="URL (örn. sahibinden.com)" required />
-    <div class="fav-modal-actions">
-      <button type="button" id="favCancelBtn" class="search-btn" style="background:var(--surface); color:var(--text-muted); height:38px;">İptal</button>
-      <button type="submit" class="search-btn" style="height:38px;">Kaydet</button>
+    <div class="fav-modal-backdrop" id="favModal">
+      <form class="fav-modal" id="favAddForm">
+        <h3>Favorilere Ekle</h3>
+        <input type="text" id="favTitleInput" placeholder="Site adı (örn. Sahibinden)" required />
+        <input type="text" id="favUrlInput" placeholder="URL (örn. sahibinden.com)" required />
+        <div class="fav-modal-actions">
+          <button type="button" id="favCancelBtn" class="search-btn" style="background:var(--surface); color:var(--text-muted); height:38px;">İptal</button>
+          <button type="submit" class="search-btn" style="height:38px;">Kaydet</button>
+        </div>
+      </form>
     </div>
-  </form>
-</div>
-
-    
-
-
-
 
     <section class="core-console">
       <h1 class="core-title" id="consoleHeader">
@@ -486,16 +387,22 @@
   </main>
 
   <script>
-
-
+    function openSite(url) {
+      if (!url) return;
+      if (window.WiccaApp && typeof window.WiccaApp.openUrl === "function") {
+        window.WiccaApp.openUrl(url);
+      } else {
+        window.location.href = url;
+      }
+    }
 
     (function initWiccaConsole() {
       const params = new URLSearchParams(window.location.search);
+      const pillEl = document.getElementById("wiccaSearchForm");
       const dotEl = document.querySelector(".dot");
       const statusTextEl = document.getElementById("statusLabel");
       const headerEl = document.getElementById("consoleHeader");
       const subEl = document.getElementById("consoleSub");
-      const formEl = document.getElementById("wiccaSearchForm");
       const inputEl = document.getElementById("wiccaSearchInput");
 
       function formatCoord(val, fallback) {
@@ -518,6 +425,10 @@
           `${data && data.city ? data.city : (params.get("city") || "İstanbul")}/${data && data.country ? data.country : (params.get("country") || "TR")}`;
         const weather = (data && data.weather) || params.get("weather") || "13.0°C ☀️";
 
+        if (pillEl) {
+          pillEl.classList.toggle("is-online", isOnline);
+          pillEl.classList.toggle("is-offline", !isOnline);
+        }
         if (statusTextEl) {
           statusTextEl.textContent = isOnline ? "CORE ONLINE" : "OFFLINE / LOCAL";
         }
@@ -543,22 +454,16 @@
         const query = inputEl.value.trim();
         if (!query) return;
 
-        if (window.WiccaBridge && typeof window.WiccaBridge.onSearch === "function") {
-          window.WiccaBridge.onSearch(query);
-          return;
-        }
-
         const looksLikeUrl = /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/.*)?$/i.test(query);
-        if (looksLikeUrl) {
-          const targetUrl = /^https?:\/\//i.test(query) ? query : `https://${query}`;
-          window.location.href = targetUrl;
-        } else {
-          window.location.href = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
-        }
+        const targetUrl = looksLikeUrl
+          ? (/^https?:\/\//i.test(query) ? query : `https://${query}`)
+          : `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+
+        openSite(targetUrl);
       }
 
-      if (formEl) {
-        formEl.addEventListener("submit", handleSearchSubmit);
+      if (pillEl) {
+        pillEl.addEventListener("submit", handleSearchSubmit);
       }
 
       async function fetchStatus() {
@@ -584,179 +489,151 @@
       setInterval(fetchStatus, 15000);
     })();
 
+    (function initFavoritesDock() {
+      const STORAGE_KEY = "wicca_favorites_v1";
+      const dockEl = document.getElementById("favDock");
+      const modalEl = document.getElementById("favModal");
+      const formEl = document.getElementById("favAddForm");
+      const titleInput = document.getElementById("favTitleInput");
+      const urlInput = document.getElementById("favUrlInput");
+      const cancelBtn = document.getElementById("favCancelBtn");
+      if (!dockEl) return;
 
+      const DEFAULT_FAVS = [
+        { title: "YouTube", url: "https://m.youtube.com/" },
+        { title: "Google", url: "https://www.google.com/" },
+        { title: "Wikipedia", url: "https://www.wikipedia.org/" },
+        { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
+      ];
 
-    function openSite(url) {
-  if (window.WiccaApp && window.WiccaApp.openUrl) {
-    // Android tarafındaki harici tarayıcı modunu ve ✕ kapat butonunu tetikler
-    window.WiccaApp.openUrl(url);
-  } else {
-    // Normal bilgisayar tarayıcısında test ediyorsanız doğrudan adrese gider
-    window.location.href = url;
-  }
-}
+      let editMode = false;
 
+      function loadFavs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return DEFAULT_FAVS.slice();
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : DEFAULT_FAVS.slice();
+        } catch {
+          return DEFAULT_FAVS.slice();
+        }
+      }
 
-(function initFavoritesDock() {
-  const STORAGE_KEY = "wicca_favorites_v1";
-  const dockEl = document.getElementById("favDock");
-  const modalEl = document.getElementById("favModal");
-  const formEl = document.getElementById("favAddForm");
-  const titleInput = document.getElementById("favTitleInput");
-  const urlInput = document.getElementById("favUrlInput");
-  const cancelBtn = document.getElementById("favCancelBtn");
-  if (!dockEl) return;
+      function saveFavs(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch {}
+      }
 
-  const DEFAULT_FAVS = [
-    { title: "YouTube", url: "https://m.youtube.com/" },
-    { title: "Google", url: "https://www.google.com/" },
-    { title: "Wikipedia", url: "https://www.wikipedia.org/" },
-    { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
-  ];
+      function getFaviconUrl(siteUrl) {
+        try {
+          const u = new URL(siteUrl);
+          return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(u.hostname)}&sz=64`;
+        } catch {
+          return "";
+        }
+      }
 
-  let editMode = false;
+      function renderDock() {
+        const list = loadFavs();
+        dockEl.innerHTML = "";
 
-  function loadFavs() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return DEFAULT_FAVS.slice();
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : DEFAULT_FAVS.slice();
-    } catch {
-      return DEFAULT_FAVS.slice();
-    }
-  }
+        list.forEach((item, index) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "fav-item";
 
-  function saveFavs(list) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    } catch {}
-  }
+          const letter = (item.title || "?").trim().charAt(0).toUpperCase();
+          const iconUrl = getFaviconUrl(item.url);
 
-  function getFaviconUrl(siteUrl) {
-    try {
-      const u = new URL(siteUrl);
-      return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(u.hostname)}&sz=64`;
-    } catch {
-      return "";
-    }
-  }
+          btn.innerHTML = `
+            <div class="fav-icon-box">
+              ${iconUrl ? `<img src="${iconUrl}" alt="" />` : ""}
+              <span>${letter}</span>
+            </div>
+            <span class="fav-name">${item.title}</span>
+            ${editMode ? `<span class="fav-del-badge">×</span>` : ""}
+          `;
 
-  function renderDock() {
-    const list = loadFavs();
-    dockEl.innerHTML = "";
+          const img = btn.querySelector("img");
+          const fallbackLetter = btn.querySelector(".fav-icon-box span");
+          if (img && fallbackLetter) {
+            fallbackLetter.style.display = "none";
+            img.addEventListener("error", () => {
+              img.remove();
+              fallbackLetter.style.display = "inline";
+            });
+          }
 
-    list.forEach((item, index) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "fav-item";
+          let pressTimer = null;
+          btn.addEventListener("touchstart", () => {
+            pressTimer = setTimeout(() => {
+              editMode = !editMode;
+              renderDock();
+            }, 550);
+          }, { passive: true });
+          btn.addEventListener("touchend", () => clearTimeout(pressTimer));
 
-      const letter = (item.title || "?").trim().charAt(0).toUpperCase();
-      const iconUrl = getFaviconUrl(item.url);
+          btn.addEventListener("click", () => {
+            if (editMode) {
+              const updated = loadFavs().filter((_, i) => i !== index);
+              saveFavs(updated);
+              if (!updated.length) editMode = false;
+              renderDock();
+              return;
+            }
+            openSite(item.url);
+          });
 
-      btn.innerHTML = `
-        <div class="fav-icon-box">
-          ${iconUrl ? `<img src="${iconUrl}" alt="" onerror="this.remove();" />` : ""}
-          <span>${letter}</span>
-        </div>
-        <span class="fav-name">${item.title}</span>
-        ${editMode ? `<span class="fav-del-badge">×</span>` : ""}
-      `;
+          dockEl.appendChild(btn);
+        });
 
-      // İkon yüklenirse arkadaki harfi gizle
-      const img = btn.querySelector("img");
-      const fallbackLetter = btn.querySelector(".fav-icon-box span");
-      if (img && fallbackLetter) {
-        fallbackLetter.style.display = "none";
-        img.addEventListener("error", () => {
-          fallbackLetter.style.display = "inline";
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "fav-item";
+        addBtn.innerHTML = `
+          <div class="fav-icon-box fav-icon-add">+</div>
+          <span class="fav-name">Ekle</span>
+        `;
+        addBtn.addEventListener("click", () => {
+          editMode = false;
+          renderDock();
+          if (modalEl) {
+            modalEl.classList.add("open");
+            if (titleInput) titleInput.focus();
+          }
+        });
+        dockEl.appendChild(addBtn);
+      }
+
+      if (cancelBtn && modalEl) {
+        cancelBtn.addEventListener("click", () => modalEl.classList.remove("open"));
+        modalEl.addEventListener("click", (e) => {
+          if (e.target === modalEl) modalEl.classList.remove("open");
         });
       }
 
-      // Uzun basınca silme modunu aç/kapat
-      let pressTimer = null;
-      btn.addEventListener("touchstart", () => {
-        pressTimer = setTimeout(() => {
-          editMode = !editMode;
+      if (formEl) {
+        formEl.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const title = (titleInput.value || "").trim();
+          let url = (urlInput.value || "").trim();
+          if (!title || !url) return;
+          if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+
+          const list = loadFavs();
+          list.push({ title, url });
+          saveFavs(list);
+
+          titleInput.value = "";
+          urlInput.value = "";
+          modalEl.classList.remove("open");
           renderDock();
-        }, 550);
-      }, { passive: true });
-      btn.addEventListener("touchend", () => clearTimeout(pressTimer));
-
-      btn.addEventListener("click", () => {
-        if (editMode) {
-          const updated = loadFavs().filter((_, i) => i !== index);
-          saveFavs(updated);
-          if (!updated.length) editMode = false;
-          renderDock();
-          return;
-        }
-        if (typeof openSite === "function") {
-          openSite(item.url);
-        } else {
-          window.location.href = item.url;
-        }
-      });
-
-      dockEl.appendChild(btn);
-    });
-
-    // + Ekle Butonu
-    const addBtn = document.createElement("button");
-    addBtn.type = "button";
-    addBtn.className = "fav-item";
-    addBtn.innerHTML = `
-      <div class="fav-icon-box fav-icon-add">+</div>
-      <span class="fav-name">Ekle</span>
-    `;
-    addBtn.addEventListener("click", () => {
-      editMode = false;
-      renderDock();
-      if (modalEl) {
-        modalEl.classList.add("open");
-        if (titleInput) titleInput.focus();
+        });
       }
-    });
-    dockEl.appendChild(addBtn);
-  }
 
-  if (cancelBtn && modalEl) {
-    cancelBtn.addEventListener("click", () => modalEl.classList.remove("open"));
-    modalEl.addEventListener("click", (e) => {
-      if (e.target === modalEl) modalEl.classList.remove("open");
-    });
-  }
-
-  if (formEl) {
-    formEl.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = (titleInput.value || "").trim();
-      let url = (urlInput.value || "").trim();
-      if (!title || !url) return;
-      if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
-
-      const list = loadFavs();
-      list.push({ title, url });
-      saveFavs(list);
-
-      titleInput.value = "";
-      urlInput.value = "";
-      modalEl.classList.remove("open");
       renderDock();
-    });
-  }
-
-  renderDock();
-})();
-
-
-const pillEl = document.getElementById("wiccaSearchForm");
-if (pillEl) {
-  pillEl.classList.toggle("is-online", isOnline);
-  pillEl.classList.toggle("is-offline", !isOnline);
-}
-
-
+    })();
   </script>
 </body>
 </html>
