@@ -109,6 +109,64 @@
       padding: 0 2px;
     }
 
+
+
+    .search-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 48px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  transition: border-color 0.2s ease, box-shadow 0.25s ease, background 0.2s ease;
+}
+
+.search-pill.is-online {
+  border-color: rgba(250, 204, 21, 0.72);
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.28), inset 0 0 10px rgba(250, 204, 21, 0.08);
+}
+
+.search-pill.is-offline {
+  border-color: var(--surface-border);
+  box-shadow: none;
+}
+
+.search-pill .search-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  padding: 0 68px 0 16px;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.search-pill .search-btn-inside {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 38px;
+  padding: 0 15px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #120e1f;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.search-pill .search-btn-inside:active {
+  background: var(--accent-strong);
+  transform: translateY(-50%) scale(0.97);
+}
+
+
+
     .dot {
       display: inline-block;
       width: 8px;
@@ -366,22 +424,7 @@
 </head>
 <body>
   <main class="app-shell">
-  <div class="search-box-wrap">
-  <form class="search-form" id="wiccaSearchForm">
-    <input
-      type="text"
-      id="wiccaSearchInput"
-      class="search-input"
-      placeholder="URL girin veya aratın..."
-      autocomplete="off"
-      autocapitalize="off"
-      spellcheck="false"
-    />
-    <button type="submit" class="search-btn">Git</button>
-  </form>
 
-  <div class="autocomplete-list" id="autocompleteList" role="listbox"></div>
-</div>
 
 
   <header class="status-bar">
@@ -391,8 +434,23 @@
     </div>
 
 
+<div class="search-box-wrap">
+  <form class="search-pill is-offline" id="wiccaSearchForm">
+    <input
+      type="text"
+      id="wiccaSearchInput"
+      class="search-input"
+      placeholder="URL girin veya aratın..."
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+    />
+    <button type="submit" class="search-btn-inside">Git</button>
+  </form>
 
-    
+  <div class="autocomplete-list" id="autocompleteList" role="listbox"></div>
+</div>
+
 <section class="fav-dock" id="favDock" aria-label="Favori Siteler"></section>
 
 <div class="fav-modal-backdrop" id="favModal">
@@ -549,8 +607,8 @@
   const DEFAULT_FAVS = [
     { title: "YouTube", url: "https://m.youtube.com/" },
     { title: "Google", url: "https://www.google.com/" },
-    { title: "Wikipedia", url: "https://tr.wikipedia.org/" },
-    { title: "X", url: "https://x.com/" }
+    { title: "Wikipedia", url: "https://www.wikipedia.org/" },
+    { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
   ];
 
   let editMode = false;
