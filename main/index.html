@@ -106,6 +106,17 @@
       box-shadow: none;
     }
 
+
+    .search-pill.is-offline .search-input::placeholder {
+  color: #f87171;
+  opacity: 1;
+}
+
+.search-pill.is-online .search-input::placeholder {
+  color: var(--accent);
+  opacity: 0.9;
+}
+
     .search-pill .search-input {
       width: 100%;
       height: 100%;
@@ -352,10 +363,10 @@
         </form>
       </div>
 
-      <header class="status-bar">
-        <span><i class="dot"></i><span id="statusLabel">CORE ONLINE</span></span>
-        <span id="versionTag">v1.0</span>
-      </header>
+<header class="status-bar">
+  <span></span>
+  <span id="versionTag">v1.0</span>
+</header>
 
       <section class="fav-dock" id="favDock" aria-label="Favori Siteler"></section>
     </div>
@@ -425,6 +436,10 @@
         const locationTag = (data && data.locationTag) ||
           `${data && data.city ? data.city : (params.get("city") || "İstanbul")}/${data && data.country ? data.country : (params.get("country") || "TR")}`;
         const weather = (data && data.weather) || params.get("weather") || "13.0°C ☀️";
+
+if (inputEl) {
+  inputEl.placeholder = isOnline ? "CORE ONLINE" : "OFFLINE";
+}
 
         if (pillEl) {
           pillEl.classList.toggle("is-online", isOnline);
