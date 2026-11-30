@@ -33,6 +33,8 @@
       overflow-x: hidden;
     }
 
+
+
     .app-shell {
       width: 100%;
       min-height: 100dvh;
@@ -41,6 +43,10 @@
       justify-content: space-between;
       padding: calc(env(safe-area-inset-top, 0px) + 44px) clamp(14px, 4vw, 22px) calc(env(safe-area-inset-bottom, 0px) + 84px);
       gap: 16px;
+    }
+
+    .core-console {
+      margin: 4px 0 6px;
     }
 
     .top-stack {
@@ -525,7 +531,8 @@
       </form>
     </div>
 
-    <section class="core-console">
+<section class="core-console">
+      <div id="aboveWeatherMarketSlot"></div>
       <h1 class="core-title" id="consoleHeader">
         WICCA CORE CONSOLE:<br />
       </h1>
@@ -1067,6 +1074,13 @@
         } else {
           marketsSlot.innerHTML = `${tickerHtml}${regionalHtml}`;
         }
+
+
+        const aboveWeatherSlot = document.getElementById("aboveWeatherMarketSlot");
+if (aboveWeatherSlot) {
+  aboveWeatherSlot.innerHTML = `${tickerHtml}${regionalHtml}`;
+}
+
       }
 
       function renderNews(list) {
