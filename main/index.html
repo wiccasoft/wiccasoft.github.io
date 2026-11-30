@@ -17,7 +17,7 @@
       --radius: 14px;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -39,7 +39,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: calc(env(safe-area-inset-top, 0px) + 44px) clamp(14px, 4vw, 22px) calc(env(safe-area-inset-bottom, 0px) + 18px);
+      padding: calc(env(safe-area-inset-top, 0px) + 44px) clamp(14px, 4vw, 22px) calc(env(safe-area-inset-bottom, 0px) + 84px);
       gap: 16px;
     }
 
@@ -223,13 +223,6 @@
       width: 100%;
     }
 
-    .finance-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-      gap: 8px;
-      width: 100%;
-    }
-
     .fin-chip {
       background: var(--surface);
       border: 1px solid var(--surface-border);
@@ -261,8 +254,6 @@
     .fin-up { color: #4ade80; }
     .fin-down { color: #f87171; }
 
-
-
     .global-ticker-wrap {
       width: 100%;
       overflow: hidden;
@@ -289,29 +280,6 @@
     @keyframes wiccaMarquee {
       0% { transform: translateX(0); }
       100% { transform: translateX(-50%); }
-    }
-
-
-    .app-shell {
-      width: 100%;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: calc(env(safe-area-inset-top, 0px) + 44px) clamp(14px, 4vw, 22px) calc(env(safe-area-inset-bottom, 0px) + 84px);
-      gap: 16px;
-    }
-
-    .regional-pair {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      width: 100%;
-    }
-
-    .regional-pair .fin-chip {
-      min-width: 0;
-      overflow: hidden;
     }
 
     .ticker-pill {
@@ -342,6 +310,11 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       width: 100%;
+    }
+
+    .regional-pair .fin-chip {
+      min-width: 0;
+      overflow: hidden;
     }
 
     .news-card {
@@ -515,7 +488,7 @@
       <div class="search-box-wrap">
         <form class="search-pill is-offline" id="wiccaSearchForm">
           <input
-            type="text" 
+            type="text"
             id="wiccaSearchInput"
             class="search-input"
             placeholder=""
@@ -528,23 +501,17 @@
           </div>
           <button type="submit" class="search-btn-inside">Git</button>
         </form>
-
-        <div id="topTickerSlot"></div>
       </div>
 
-
+      <div id="topTickerSlot"></div>
 
       <header class="status-bar">
         <span><i class="dot"></i><span id="statusLabel"></span></span>
         <span id="versionTag"></span>
       </header>
-   
 
       <section class="fav-dock" id="favDock" aria-label="Favori Siteler"></section>
-
     </div>
-
-
 
     <div class="fav-modal-backdrop" id="favModal">
       <form class="fav-modal" id="favAddForm">
@@ -558,7 +525,6 @@
       </form>
     </div>
 
- 
     <section class="core-console">
       <h1 class="core-title" id="consoleHeader">
         WICCA CORE CONSOLE:<br />
@@ -569,7 +535,7 @@
     </section>
 
     <section class="feed-grid" id="feedContainer">
-      <!-- AppServ'den gelecek borsa, haber ve arama kartları buraya eklenecek -->
+      <!-- AppServ'den gelecek bölgesel piyasa ve haber kartları buraya eklenecek -->
     </section>
   </main>
 
@@ -734,11 +700,10 @@
         applyPlaceholder(false);
 
         if (isOnline) {
-
-        const marketGeo = normalizeCountryCode(data?.country || data?.geo || params.get("country") || "");
-        if (marketGeo) {
-        window.dispatchEvent(new CustomEvent("wicca:geo-changed", { detail: { geo: marketGeo } }));
-        }
+          const marketGeo = normalizeCountryCode(data?.country || data?.geo || params.get("country") || "");
+          if (marketGeo) {
+            window.dispatchEvent(new CustomEvent("wicca:geo-changed", { detail: { geo: marketGeo } }));
+          }
 
           const detectedGeo = normalizeCountryCode(
             data?.country || data?.geo || params.get("country") || locationTag || ""
@@ -817,7 +782,6 @@
           const data = await res.json();
           renderStatus(data);
         } catch (err) {
-          // Ktor servisine ulaşılamazsa veya mixed-content engeli varsa URL parametrelerinden beslen
           const hasUrlParams = params.has("lat") || params.has("city") || params.has("location");
           renderStatus({
             online: hasUrlParams ? true : false,
@@ -983,8 +947,7 @@
       renderDock();
     })();
 
-
-let activeMarketGeo = "TR";
+    let activeMarketGeo = "TR";
     let triggerMarketsRefresh = null;
 
     window.addEventListener("wicca:geo-changed", (ev) => {
@@ -999,6 +962,7 @@ let activeMarketGeo = "TR";
 
     (function initFeedModules() {
       const feedEl = document.getElementById("feedContainer");
+      const topTickerSlot = document.getElementById("topTickerSlot");
       if (!feedEl) return;
 
       const marketsSlot = document.createElement("div");
@@ -1014,6 +978,14 @@ let activeMarketGeo = "TR";
       feedEl.innerHTML = "";
       feedEl.appendChild(marketsSlot);
       feedEl.appendChild(newsSlot);
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
 
       function formatChangeBadge(rawChg) {
         const str = String(rawChg ?? "").trim();
@@ -1041,15 +1013,15 @@ let activeMarketGeo = "TR";
 
         const buildTickerItems = (arr) =>
           arr.map((item) => {
-            const code = String(item?.code || "").trim();
-            const price = String(item?.price ?? "-").trim();
+            const code = escapeHtml(String(item?.code || "").trim());
+            const price = escapeHtml(String(item?.price ?? "-").trim());
             const chg = formatChangeBadge(item?.change);
             if (!code) return "";
             return `
               <span class="ticker-pill">
                 <span class="ticker-code">${code}</span>
                 <span class="ticker-price">${price}</span>
-                <span class="fin-chg ${chg.isDown ? "fin-down" : "fin-up"}">${chg.text}</span>
+                <span class="fin-chg ${chg.isDown ? "fin-down" : "fin-up"}">${escapeHtml(chg.text)}</span>
               </span>
             `;
           }).join("");
@@ -1066,12 +1038,12 @@ let activeMarketGeo = "TR";
           `
           : "";
 
-        const lmName = String(localMarket.name || localMarket.code || "YEREL ENDEKS").trim();
-        const lmPrice = String(localMarket.price ?? "-").trim();
+        const lmName = escapeHtml(String(localMarket.name || localMarket.code || "YEREL ENDEKS").trim());
+        const lmPrice = escapeHtml(String(localMarket.price ?? "-").trim());
         const lmChg = formatChangeBadge(localMarket.change);
 
-        const fxPair = String(localFx.pair || "KUR").trim();
-        const fxPrice = String(localFx.price ?? "-").trim();
+        const fxPair = escapeHtml(String(localFx.pair || "KUR").trim());
+        const fxPrice = escapeHtml(String(localFx.price ?? "-").trim());
         const fxChg = formatChangeBadge(localFx.change);
 
         const regionalHtml = `
@@ -1079,31 +1051,36 @@ let activeMarketGeo = "TR";
             <div class="fin-chip">
               <span class="fin-code">${lmName}</span>
               <span class="fin-val">${lmPrice}</span>
-              <span class="fin-chg ${lmChg.isDown ? "fin-down" : "fin-up"}">${lmChg.text}</span>
+              <span class="fin-chg ${lmChg.isDown ? "fin-down" : "fin-up"}">${escapeHtml(lmChg.text)}</span>
             </div>
             <div class="fin-chip">
               <span class="fin-code">${fxPair}</span>
               <span class="fin-val">${fxPrice}</span>
-              <span class="fin-chg ${fxChg.isDown ? "fin-down" : "fin-up"}">${fxChg.text}</span>
+              <span class="fin-chg ${fxChg.isDown ? "fin-down" : "fin-up"}">${escapeHtml(fxChg.text)}</span>
             </div>
           </div>
         `;
 
-        marketsSlot.innerHTML = `${tickerHtml}${regionalHtml}`;
+        if (topTickerSlot) {
+          topTickerSlot.innerHTML = tickerHtml;
+          marketsSlot.innerHTML = regionalHtml;
+        } else {
+          marketsSlot.innerHTML = `${tickerHtml}${regionalHtml}`;
+        }
       }
 
       function renderNews(list) {
         if (!Array.isArray(list) || !list.length) return;
         newsSlot.innerHTML = list.slice(0, 6).map((item) => {
-          const title = (item.title || "").trim();
-          const link = (item.link || "").trim();
-          const dateStr = (item.pubDate || "").replace(/\+\d{4}$/, "").trim();
+          const title = String(item?.title || "").trim();
+          const link = String(item?.link || "").trim();
+          const dateStr = String(item?.pubDate || "").replace(/\+\d{4}$/, "").trim();
           if (!title) return "";
 
           return `
-            <article class="news-card" data-url="${link.replace(/"/g, "&quot;")}">
-              <span class="news-meta">SON DAKİKA${dateStr ? ` • ${dateStr}` : ""}</span>
-              <div class="news-title">${title}</div>
+            <article class="news-card" data-url="${escapeHtml(link)}">
+              <span class="news-meta">SON DAKİKA${dateStr ? ` • ${escapeHtml(dateStr)}` : ""}</span>
+              <div class="news-title">${escapeHtml(title)}</div>
             </article>
           `;
         }).join("");
@@ -1143,7 +1120,7 @@ let activeMarketGeo = "TR";
           }
         } catch (err) {
           console.warn("[Wicca-News] Hata:", err);
-        }  
+        }
       }
 
       triggerMarketsRefresh = refreshMarkets;
