@@ -69,7 +69,7 @@
     }
 
     .status-bar {
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: space-between;
       font-size: 0.78rem;
@@ -99,23 +99,56 @@
       border-color: rgba(250, 204, 21, 0.72);
       box-shadow: 0 0 16px rgba(250, 204, 21, 0.28), inset 0 0 10px rgba(250, 204, 21, 0.08);
     }
-    
 
     .search-pill.is-offline {
       border-color: var(--surface-border);
       box-shadow: none;
     }
 
+    .search-ticker-clip {
+      position: absolute;
+      left: 16px;
+      right: 68px;
+      top: 4px;
+      bottom: 4px;
+      overflow: hidden;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
 
-    .search-pill.is-offline .search-input::placeholder {
-  color: #f87171;
-  opacity: 1;
-}
+    .search-placeholder-ticker {
+      width: 100%;
+      font-size: 0.92rem;
+      color: var(--accent);
+      opacity: 0.92;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transform: translateY(0);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
 
-.search-pill.is-online .search-input::placeholder {
-  color: var(--accent);
-  opacity: 0.9;
-}
+    .search-placeholder-ticker.is-offline {
+      color: #f87171;
+      opacity: 1;
+    }
+
+    .search-placeholder-ticker.is-hidden {
+      opacity: 0;
+      transform: translateY(-45%);
+    }
+
+    .search-placeholder-ticker.slide-out-up {
+      opacity: 0;
+      transform: translateY(-95%);
+    }
+
+    .search-placeholder-ticker.slide-in-prepare {
+      opacity: 0;
+      transform: translateY(95%);
+      transition: none;
+    }
 
     .search-pill .search-input {
       width: 100%;
@@ -126,10 +159,6 @@
       color: var(--text-main);
       font-size: 0.92rem;
       outline: none;
-    }
-
-    .search-pill .search-input::placeholder {
-      color: var(--text-muted);
     }
 
     .search-pill .search-btn-inside {
@@ -194,21 +223,73 @@
       width: 100%;
     }
 
-    .card {
+    .finance-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .fin-chip {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .fin-code {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .fin-val {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .fin-chg {
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .fin-up { color: #4ade80; }
+    .fin-down { color: #f87171; }
+
+    .news-card {
       background: var(--surface);
       border: 1px solid var(--surface-border);
       border-radius: var(--radius);
       padding: 12px 14px;
-      font-size: 0.9rem;
-      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
     }
 
-    .card-label {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+    .news-card:active {
+      transform: scale(0.985);
+      border-color: var(--accent);
+    }
+
+    .news-meta {
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
       color: var(--accent);
-      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .news-title {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-main);
+      line-height: 1.38;
     }
 
     .fav-dock {
@@ -354,19 +435,22 @@
             type="text"
             id="wiccaSearchInput"
             class="search-input"
-            placeholder="URL girin veya aratın..."
+            placeholder=""
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
           />
+          <div class="search-ticker-clip">
+            <span class="search-placeholder-ticker is-offline" id="searchTicker">OFFLINE</span>
+          </div>
           <button type="submit" class="search-btn-inside">Git</button>
         </form>
       </div>
 
-<header class="status-bar">
-  <span></span>
-  <span id="versionTag"></span>
-</header>
+      <header class="status-bar">
+        <span><i class="dot"></i><span id="statusLabel"></span></span>
+        <span id="versionTag"></span>
+      </header>
 
       <section class="fav-dock" id="favDock" aria-label="Favori Siteler"></section>
     </div>
@@ -386,7 +470,6 @@
     <section class="core-console">
       <h1 class="core-title" id="consoleHeader">
         WICCA CORE CONSOLE:<br />
-        41.0:29.1 (İstanbul/TR) • 13.0°C ☀️
       </h1>
       <p class="core-sub" id="consoleSub">
         System online. Use Search Console above to browse.
@@ -397,365 +480,493 @@
       <!-- AppServ'den gelecek borsa, haber ve arama kartları buraya eklenecek -->
     </section>
   </main>
-<script>
-  let lastFetchedGeo = null;
 
-  function normalizeCountryCode(raw) {
-    const part = String(raw || "").split("/").pop().trim().toUpperCase();
-    return /^[A-Z]{2}$/.test(part) ? part : "";
-  }
-
-  function openSite(url) {
-    if (!url) return;
-    if (window.WiccaApp && typeof window.WiccaApp.openUrl === "function") {
-      window.WiccaApp.openUrl(url);
-    } else {
-      window.location.href = url;
-    }
-  }
-
-  (function initWiccaConsole() {
-    const params = new URLSearchParams(window.location.search);
-    const pillEl = document.getElementById("wiccaSearchForm");
-    const dotEl = document.querySelector(".dot");
-    const statusTextEl = document.getElementById("statusLabel");
-    const headerEl = document.getElementById("consoleHeader");
-    const subEl = document.getElementById("consoleSub");
-    const inputEl = document.getElementById("wiccaSearchInput");
-
-    const DEFAULT_TRENDS = [
-      "İstanbul hava durumu",
-      "BIST 100 son dakika",
-      "Altın ve döviz kurları",
-      "Günün öne çıkan gelişmeleri"
-    ];
-
-    let trendEntries = DEFAULT_TRENDS.map((title) => ({ title, traffic: "", newsUrl: "" }));
-    let trendItems = DEFAULT_TRENDS.slice();
-    let trendIndex = 0;
-    let trendTimer = null;
-    let currentOnlineState = false;
-
-    function formatCoord(val, fallback) {
-      const num = Number(val);
-      if (Number.isFinite(num)) {
-        return num.toFixed(1);
-      }
-      return fallback;
-    }
-
-    function applyPlaceholder() {
-      if (!inputEl) return;
-
-      if (!currentOnlineState) {
-        inputEl.placeholder = "OFFLINE";
-        return;
-      }
-
-      const isEditing = document.activeElement === inputEl || inputEl.value.trim().length > 0;
-      if (isEditing) {
-        inputEl.placeholder = "CORE ONLINE";
-        return;
-      }
-
-      const currentTrend = trendItems[trendIndex] || "CORE ONLINE";
-      inputEl.placeholder = `🔥 Trend: ${currentTrend}`;
-    }
-
-    function startTrendTicker() {
-      if (trendTimer) clearInterval(trendTimer);
-      trendTimer = setInterval(() => {
-        if (!currentOnlineState || !trendItems.length) return;
-        if (document.activeElement === inputEl || inputEl.value.trim().length > 0) return;
-        trendIndex = (trendIndex + 1) % trendItems.length;
-        applyPlaceholder();
-      }, 3500);
-    }
-
-    async function fetchTrends(geoCode) {
-      try {
-        const cleanGeo = normalizeCountryCode(geoCode);
-        const endpoint = cleanGeo
-          ? `http://127.0.0.1:1337/trends?geo=${encodeURIComponent(cleanGeo)}`
-          : "http://127.0.0.1:1337/trends";
-
-        const res = await fetch(endpoint, { cache: "no-store" });
-        if (!res.ok) return;
-
-        const raw = await res.json();
-        const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.trends) ? raw.trends : []);
-
-        const parsed = list
-          .map((item) => {
-            if (typeof item === "string") {
-              return { title: item.trim(), traffic: "", newsUrl: "" };
-            }
-            return {
-              title: (item?.title || item?.query || "").trim(),
-              traffic: (item?.approxTraffic || "").trim(),
-              newsUrl: (item?.newsUrl || "").trim()
-            };
-          })
-          .filter((entry) => entry.title.length > 0);
-
-        if (parsed.length) {
-          trendEntries = parsed.slice(0, 12);
-          trendItems = trendEntries.map((x) => x.title);
-          trendIndex = 0;
-          applyPlaceholder();
-        }
-      } catch {
-        // Endpoint yanıt vermezse mevcut listede kalır
-      }
-    }
-
-    function renderStatus(data) {
-      const isOnline = Boolean(data && data.online);
-      const rawLat = data && data.lat != null ? data.lat : (params.get("lat") || "41.0");
-      const rawLon = data && data.lon != null ? data.lon : (params.get("lon") || params.get("lng") || "29.1");
-
-      const lat = formatCoord(rawLat, "41.0");
-      const lon = formatCoord(rawLon, "29.1");
-
-      const locationTag = (data && data.locationTag) ||
-        `${data && data.city ? data.city : (params.get("city") || "İstanbul")}/${data && data.country ? data.country : (params.get("country") || "TR")}`;
-      const weather = (data && data.weather) || params.get("weather") || "13.0°C ☀️";
-
-      currentOnlineState = isOnline;
-      applyPlaceholder();
-
-      if (isOnline) {
-        const detectedGeo = normalizeCountryCode(
-          data?.country || data?.geo || params.get("country") || ""
-        );
-        if (detectedGeo !== lastFetchedGeo || !trendItems.length) {
-          lastFetchedGeo = detectedGeo;
-          fetchTrends(detectedGeo);
-        }
+  <script>
+    function openSite(url) {
+      if (!url) return;
+      if (window.WiccaApp && typeof window.WiccaApp.openUrl === "function") {
+        window.WiccaApp.openUrl(url);
       } else {
-        lastFetchedGeo = null;
+        window.location.href = url;
+      }
+    }
+
+    (function initWiccaConsole() {
+      const params = new URLSearchParams(window.location.search);
+      const pillEl = document.getElementById("wiccaSearchForm");
+      const dotEl = document.querySelector(".dot");
+      const statusTextEl = document.getElementById("statusLabel");
+      const headerEl = document.getElementById("consoleHeader");
+      const subEl = document.getElementById("consoleSub");
+      const inputEl = document.getElementById("wiccaSearchInput");
+      const tickerEl = document.getElementById("searchTicker");
+
+      const DEFAULT_TRENDS = [
+        "İstanbul hava durumu",
+        "BIST 100 son dakika",
+        "Altın ve döviz kurları",
+        "Günün öne çıkan gelişmeleri"
+      ];
+
+      let trendEntries = DEFAULT_TRENDS.map((title) => ({ title, traffic: "", newsUrl: "" }));
+      let trendItems = DEFAULT_TRENDS.slice();
+      let trendIndex = 0;
+      let trendTimer = null;
+      let transitionTimer = null;
+      let currentOnlineState = false;
+      let lastFetchedGeo = null;
+      let hasLoadedRemoteTrends = false;
+
+      function normalizeCountryCode(raw) {
+        const part = String(raw || "").split("/").pop().trim().toUpperCase();
+        return /^[A-Z]{2}$/.test(part) ? part : "";
+      }
+
+      function formatCoord(val, fallback) {
+        const num = Number(val);
+        if (Number.isFinite(num)) {
+          return num.toFixed(1);
+        }
+        return fallback;
+      }
+
+      function updateTickerText(newText, animate = false) {
+        if (!tickerEl) return;
+        if (transitionTimer) {
+          clearTimeout(transitionTimer);
+          transitionTimer = null;
+        }
+
+        if (!animate || tickerEl.textContent === newText) {
+          tickerEl.classList.remove("slide-out-up", "slide-in-prepare");
+          tickerEl.textContent = newText;
+          return;
+        }
+
+        tickerEl.classList.remove("slide-in-prepare");
+        tickerEl.classList.add("slide-out-up");
+
+        transitionTimer = setTimeout(() => {
+          tickerEl.classList.remove("slide-out-up");
+          tickerEl.classList.add("slide-in-prepare");
+          tickerEl.textContent = newText;
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              tickerEl.classList.remove("slide-in-prepare");
+            });
+          });
+        }, 240);
+      }
+
+      function applyPlaceholder(animate = false) {
+        if (!inputEl || !tickerEl) return;
+
+        const isEditing = document.activeElement === inputEl || inputEl.value.trim().length > 0;
+        tickerEl.classList.toggle("is-hidden", isEditing);
+        tickerEl.classList.toggle("is-offline", !currentOnlineState);
+
+        if (isEditing) return;
+
+        if (!currentOnlineState) {
+          updateTickerText("OFFLINE", false);
+          return;
+        }
+
+        const currentTrend = trendItems[trendIndex] || "CORE ONLINE";
+        updateTickerText(`🔥 Trend: ${currentTrend}`, animate);
+      }
+
+      function startTrendTicker() {
+        if (trendTimer) clearInterval(trendTimer);
+        trendTimer = setInterval(() => {
+          if (!currentOnlineState || !trendItems.length) return;
+          if (document.activeElement === inputEl || inputEl.value.trim().length > 0) return;
+          trendIndex = (trendIndex + 1) % trendItems.length;
+          applyPlaceholder(true);
+        }, 3500);
+      }
+
+      async function fetchTrends(geoCode) {
+        try {
+          const cleanGeo = normalizeCountryCode(geoCode);
+          const endpoint = cleanGeo
+            ? `http://127.0.0.1:1337/trends?geo=${encodeURIComponent(cleanGeo)}`
+            : "http://127.0.0.1:1337/trends";
+
+          const res = await fetch(endpoint, { cache: "no-store" });
+          if (!res.ok) return;
+
+          const raw = await res.json();
+          const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.trends) ? raw.trends : []);
+
+          const parsed = list
+            .map((item) => {
+              if (typeof item === "string") {
+                return { title: item.trim(), traffic: "", newsUrl: "" };
+              }
+              return {
+                title: (item?.title || item?.query || "").trim(),
+                traffic: (item?.approxTraffic || "").trim(),
+                newsUrl: (item?.newsUrl || "").trim()
+              };
+            })
+            .filter((entry) => entry.title.length > 0);
+
+          if (parsed.length) {
+            trendEntries = parsed.slice(0, 12);
+            trendItems = trendEntries.map((x) => x.title);
+            trendIndex = 0;
+            hasLoadedRemoteTrends = true;
+            applyPlaceholder(false);
+          }
+        } catch {
+          // Endpoint yanıt vermezse mevcut listede kalır
+        }
+      }
+
+      function renderStatus(data) {
+        const isOnline = Boolean(data && data.online);
+        const rawLat = data && data.lat != null ? data.lat : (params.get("lat") || "");
+        const rawLon = data && data.lon != null ? data.lon : (params.get("lon") || params.get("lng") || "");
+
+        const lat = formatCoord(rawLat, "41.0");
+        const lon = formatCoord(rawLon, "29.1");
+
+        const locationTag = (data && data.locationTag) ||
+          `${data && data.city ? data.city : (params.get("city") || "")}/${data && data.country ? data.country : (params.get("country") || "")}`;
+        const weather = (data && data.weather) || params.get("weather") || "";
+
+        currentOnlineState = isOnline;
+        applyPlaceholder(false);
+
+        if (isOnline) {
+          const detectedGeo = normalizeCountryCode(
+            data?.country || data?.geo || params.get("country") || ""
+          );
+          if (!hasLoadedRemoteTrends || detectedGeo !== lastFetchedGeo) {
+            lastFetchedGeo = detectedGeo;
+            fetchTrends(detectedGeo);
+          }
+        } else {
+          lastFetchedGeo = null;
+          hasLoadedRemoteTrends = false;
+        }
+
+        if (pillEl) {
+          pillEl.classList.toggle("is-online", isOnline);
+          pillEl.classList.toggle("is-offline", !isOnline);
+          pillEl.dataset.onlineState = isOnline ? "1" : "0";
+        }
+        if (statusTextEl) {
+          statusTextEl.textContent = isOnline ? "CORE ONLINE" : "OFFLINE";
+        }
+        if (dotEl) {
+          dotEl.style.background = isOnline ? "#4ade80" : "#f87171";
+          dotEl.style.boxShadow = isOnline
+            ? "0 0 8px rgba(74, 222, 128, 0.6)"
+            : "0 0 8px rgba(248, 113, 113, 0.6)";
+        }
+        if (headerEl) {
+          headerEl.innerHTML = `WICCA CORE CONSOLE:<br>${lat}:${lon} (${locationTag}) • ${weather}`;
+        }
+        if (subEl) {
+          subEl.textContent = isOnline
+            ? "System online. Use Search Console above to browse."
+            : "Local mode active. Use Search Console above to browse.";
+        }
+      }
+
+      function handleSearchSubmit(e) {
+        e.preventDefault();
+        if (!inputEl) return;
+
+        const typed = inputEl.value.trim();
+        const activeTrend = currentOnlineState && trendItems[trendIndex] ? trendItems[trendIndex] : "";
+        const query = typed || activeTrend;
+        if (!query) return;
+
+        const looksLikeUrl = /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/.*)?$/i.test(query);
+        const targetUrl = looksLikeUrl
+          ? (/^https?:\/\//i.test(query) ? query : `https://${query}`)
+          : `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+
+        openSite(targetUrl);
+      }
+
+      if (inputEl) {
+        inputEl.addEventListener("focus", () => applyPlaceholder(false));
+        inputEl.addEventListener("blur", () => applyPlaceholder(false));
+        inputEl.addEventListener("input", () => applyPlaceholder(false));
       }
 
       if (pillEl) {
-        pillEl.classList.toggle("is-online", isOnline);
-        pillEl.classList.toggle("is-offline", !isOnline);
-        pillEl.dataset.onlineState = isOnline ? "1" : "0";
+        pillEl.addEventListener("submit", handleSearchSubmit);
       }
-      if (statusTextEl) {
-        statusTextEl.textContent = isOnline ? "CORE ONLINE" : "OFFLINE / LOCAL";
-      }
-      if (dotEl) {
-        dotEl.style.background = isOnline ? "#4ade80" : "#f87171";
-        dotEl.style.boxShadow = isOnline
-          ? "0 0 8px rgba(74, 222, 128, 0.6)"
-          : "0 0 8px rgba(248, 113, 113, 0.6)";
-      }
-      if (headerEl) {
-        headerEl.innerHTML = `WICCA CORE CONSOLE:<br>${lat}:${lon} (${locationTag}) • ${weather}`;
-      }
-      if (subEl) {
-        subEl.textContent = isOnline
-          ? "System online. Use Search Console above to browse."
-          : "Local mode active. Use Search Console above to browse.";
-      }
-    }
 
-    function handleSearchSubmit(e) {
-      e.preventDefault();
-      if (!inputEl) return;
-
-      const typed = inputEl.value.trim();
-      const activeTrend = currentOnlineState && trendItems[trendIndex] ? trendItems[trendIndex] : "";
-      const query = typed || activeTrend;
-      if (!query) return;
-
-      const looksLikeUrl = /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/.*)?$/i.test(query);
-      const targetUrl = looksLikeUrl
-        ? (/^https?:\/\//i.test(query) ? query : `https://${query}`)
-        : `https://www.google.com/search?q=${encodeURIComponent(query)}`;
-
-      openSite(targetUrl);
-    }
-
-    if (inputEl) {
-      inputEl.addEventListener("focus", applyPlaceholder);
-      inputEl.addEventListener("blur", applyPlaceholder);
-      inputEl.addEventListener("input", applyPlaceholder);
-    }
-
-    if (pillEl) {
-      pillEl.addEventListener("submit", handleSearchSubmit);
-    }
-
-    async function fetchStatus() {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 2500);
-      try {
-        const res = await fetch("http://127.0.0.1:1337/status", {
-          cache: "no-store",
-          signal: controller.signal
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        renderStatus(data);
-      } catch (err) {
-        renderStatus({ online: false });
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    renderStatus({ online: false });
-    startTrendTicker();
-    fetchStatus();
-    setInterval(fetchStatus, 15000);
-  })();
-
-  (function initFavoritesDock() {
-    const STORAGE_KEY = "wicca_favorites_v1";
-    const dockEl = document.getElementById("favDock");
-    const modalEl = document.getElementById("favModal");
-    const formEl = document.getElementById("favAddForm");
-    const titleInput = document.getElementById("favTitleInput");
-    const urlInput = document.getElementById("favUrlInput");
-    const cancelBtn = document.getElementById("favCancelBtn");
-    if (!dockEl) return;
-
-    const DEFAULT_FAVS = [
-      { title: "YouTube", url: "https://m.youtube.com/" },
-      { title: "Google", url: "https://www.google.com/" },
-      { title: "Wikipedia", url: "https://www.wikipedia.org/" },
-      { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
-    ];
-
-    let editMode = false;
-
-    function loadFavs() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return DEFAULT_FAVS.slice();
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : DEFAULT_FAVS.slice();
-      } catch {
-        return DEFAULT_FAVS.slice();
-      }
-    }
-
-    function saveFavs(list) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      } catch {}
-    }
-
-    function getFaviconUrl(siteUrl) {
-      try {
-        const u = new URL(siteUrl);
-        return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(u.hostname)}&sz=64`;
-      } catch {
-        return "";
-      }
-    }
-
-    function renderDock() {
-      const list = loadFavs();
-      dockEl.innerHTML = "";
-
-      list.forEach((item, index) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "fav-item";
-
-        const letter = (item.title || "?").trim().charAt(0).toUpperCase();
-        const iconUrl = getFaviconUrl(item.url);
-
-        btn.innerHTML = `
-          <div class="fav-icon-box">
-            ${iconUrl ? `<img src="${iconUrl}" alt="" />` : ""}
-            <span>${letter}</span>
-          </div>
-          <span class="fav-name">${item.title}</span>
-          ${editMode ? `<span class="fav-del-badge">×</span>` : ""}
-        `;
-
-        const img = btn.querySelector("img");
-        const fallbackLetter = btn.querySelector(".fav-icon-box span");
-        if (img && fallbackLetter) {
-          fallbackLetter.style.display = "none";
-          img.addEventListener("error", () => {
-            img.remove();
-            fallbackLetter.style.display = "inline";
+      async function fetchStatus() {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+        try {
+          const res = await fetch("http://127.0.0.1:1337/status", {
+            cache: "no-store",
+            signal: controller.signal
           });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          renderStatus(data);
+        } catch (err) {
+          renderStatus({ online: false });
+        } finally {
+          clearTimeout(timer);
         }
+      }
 
-        let pressTimer = null;
-        btn.addEventListener("touchstart", () => {
-          pressTimer = setTimeout(() => {
-            editMode = !editMode;
-            renderDock();
-          }, 550);
-        }, { passive: true });
-        btn.addEventListener("touchend", () => clearTimeout(pressTimer));
+      renderStatus({ online: false });
+      startTrendTicker();
+      fetchStatus();
+      setInterval(fetchStatus, 15000);
+    })();
 
-        btn.addEventListener("click", () => {
-          if (editMode) {
-            const updated = loadFavs().filter((_, i) => i !== index);
-            saveFavs(updated);
-            if (!updated.length) editMode = false;
-            renderDock();
-            return;
+    (function initFavoritesDock() {
+      const STORAGE_KEY = "wicca_favorites_v1";
+      const dockEl = document.getElementById("favDock");
+      const modalEl = document.getElementById("favModal");
+      const formEl = document.getElementById("favAddForm");
+      const titleInput = document.getElementById("favTitleInput");
+      const urlInput = document.getElementById("favUrlInput");
+      const cancelBtn = document.getElementById("favCancelBtn");
+      if (!dockEl) return;
+
+      const DEFAULT_FAVS = [
+        { title: "YouTube", url: "https://m.youtube.com/" },
+        { title: "Google", url: "https://www.google.com/" },
+        { title: "Wikipedia", url: "https://www.wikipedia.org/" },
+        { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
+      ];
+
+      let editMode = false;
+
+      function loadFavs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return DEFAULT_FAVS.slice();
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : DEFAULT_FAVS.slice();
+        } catch {
+          return DEFAULT_FAVS.slice();
+        }
+      }
+
+      function saveFavs(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch {}
+      }
+
+      function getFaviconUrl(siteUrl) {
+        try {
+          const u = new URL(siteUrl);
+          return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(u.hostname)}&sz=64`;
+        } catch {
+          return "";
+        }
+      }
+
+      function renderDock() {
+        const list = loadFavs();
+        dockEl.innerHTML = "";
+
+        list.forEach((item, index) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "fav-item";
+
+          const letter = (item.title || "?").trim().charAt(0).toUpperCase();
+          const iconUrl = getFaviconUrl(item.url);
+
+          btn.innerHTML = `
+            <div class="fav-icon-box">
+              ${iconUrl ? `<img src="${iconUrl}" alt="" />` : ""}
+              <span>${letter}</span>
+            </div>
+            <span class="fav-name">${item.title}</span>
+            ${editMode ? `<span class="fav-del-badge">×</span>` : ""}
+          `;
+
+          const img = btn.querySelector("img");
+          const fallbackLetter = btn.querySelector(".fav-icon-box span");
+          if (img && fallbackLetter) {
+            fallbackLetter.style.display = "none";
+            img.addEventListener("error", () => {
+              img.remove();
+              fallbackLetter.style.display = "inline";
+            });
           }
-          openSite(item.url);
+
+          let pressTimer = null;
+          btn.addEventListener("touchstart", () => {
+            pressTimer = setTimeout(() => {
+              editMode = !editMode;
+              renderDock();
+            }, 550);
+          }, { passive: true });
+          btn.addEventListener("touchend", () => clearTimeout(pressTimer));
+
+          btn.addEventListener("click", () => {
+            if (editMode) {
+              const updated = loadFavs().filter((_, i) => i !== index);
+              saveFavs(updated);
+              if (!updated.length) editMode = false;
+              renderDock();
+              return;
+            }
+            openSite(item.url);
+          });
+
+          dockEl.appendChild(btn);
         });
 
-        dockEl.appendChild(btn);
-      });
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "fav-item";
+        addBtn.innerHTML = `
+          <div class="fav-icon-box fav-icon-add">+</div>
+          <span class="fav-name">Ekle</span>
+        `;
+        addBtn.addEventListener("click", () => {
+          editMode = false;
+          renderDock();
+          if (modalEl) {
+            modalEl.classList.add("open");
+            if (titleInput) titleInput.focus();
+          }
+        });
+        dockEl.appendChild(addBtn);
+      }
 
-      const addBtn = document.createElement("button");
-      addBtn.type = "button";
-      addBtn.className = "fav-item";
-      addBtn.innerHTML = `
-        <div class="fav-icon-box fav-icon-add">+</div>
-        <span class="fav-name">Ekle</span>
-      `;
-      addBtn.addEventListener("click", () => {
-        editMode = false;
-        renderDock();
-        if (modalEl) {
-          modalEl.classList.add("open");
-          if (titleInput) titleInput.focus();
+      if (cancelBtn && modalEl) {
+        cancelBtn.addEventListener("click", () => modalEl.classList.remove("open"));
+        modalEl.addEventListener("click", (e) => {
+          if (e.target === modalEl) modalEl.classList.remove("open");
+        });
+      }
+
+      if (formEl) {
+        formEl.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const title = (titleInput.value || "").trim();
+          let url = (urlInput.value || "").trim();
+          if (!title || !url) return;
+          if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+
+          const list = loadFavs();
+          list.push({ title, url });
+          saveFavs(list);
+
+          titleInput.value = "";
+          urlInput.value = "";
+          modalEl.classList.remove("open");
+          renderDock();
+        });
+      }
+
+      renderDock();
+    })();
+
+    (function initFeedModules() {
+      const feedEl = document.getElementById("feedContainer");
+      if (!feedEl) return;
+
+      const financeSlot = document.createElement("div");
+      financeSlot.id = "financeSlot";
+      const newsSlot = document.createElement("div");
+      newsSlot.className = "feed-grid";
+      newsSlot.id = "newsSlot";
+
+      feedEl.appendChild(financeSlot);
+      feedEl.appendChild(newsSlot);
+
+      const FIN_LABELS = [
+        { key: "USD", name: "DOLAR" },
+        { key: "EUR", name: "EURO" },
+        { key: "GA", name: "GRAM ALTIN" },
+        { key: "BIST", name: "BIST 100" },
+        { key: "BTC", name: "BITCOIN" }
+      ];
+
+      function renderFinance(data) {
+        if (!data || typeof data !== "object") return;
+        const cardsHtml = FIN_LABELS.map(({ key, name }) => {
+          const item = data[key];
+          if (!item) return "";
+          const val = item.satis || item.alis || "-";
+          const rawChg = String(item.degisim || "0").replace(",", ".");
+          const numChg = parseFloat(rawChg);
+          const isDown = Number.isFinite(numChg) && numChg < 0;
+          const chgText = Number.isFinite(numChg)
+            ? `${numChg > 0 ? "+" : ""}${numChg.toFixed(2)}%`
+            : rawChg;
+
+          return `
+            <div class="fin-chip">
+              <span class="fin-code">${name}</span>
+              <span class="fin-val">${val}</span>
+              <span class="fin-chg ${isDown ? "fin-down" : "fin-up"}">${chgText}</span>
+            </div>
+          `;
+        }).join("");
+
+        if (cardsHtml) {
+          financeSlot.innerHTML = `<div class="finance-strip">${cardsHtml}</div>`;
         }
-      });
-      dockEl.appendChild(addBtn);
-    }
+      }
 
-    if (cancelBtn && modalEl) {
-      cancelBtn.addEventListener("click", () => modalEl.classList.remove("open"));
-      modalEl.addEventListener("click", (e) => {
-        if (e.target === modalEl) modalEl.classList.remove("open");
-      });
-    }
+      function renderNews(list) {
+        if (!Array.isArray(list) || !list.length) return;
+        newsSlot.innerHTML = list.slice(0, 6).map((item) => {
+          const title = (item.title || "").trim();
+          const link = (item.link || "").trim();
+          const dateStr = (item.pubDate || "").replace(/\+\d{4}$/, "").trim();
+          if (!title) return "";
 
-    if (formEl) {
-      formEl.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const title = (titleInput.value || "").trim();
-        let url = (urlInput.value || "").trim();
-        if (!title || !url) return;
-        if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+          return `
+            <article class="news-card" data-url="${link.replace(/"/g, "&quot;")}">
+              <span class="news-meta">SON DAKİKA${dateStr ? ` • ${dateStr}` : ""}</span>
+              <div class="news-title">${title}</div>
+            </article>
+          `;
+        }).join("");
 
-        const list = loadFavs();
-        list.push({ title, url });
-        saveFavs(list);
+        newsSlot.querySelectorAll(".news-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const target = card.getAttribute("data-url");
+            if (target) openSite(target);
+          });
+        });
+      }
 
-        titleInput.value = "";
-        urlInput.value = "";
-        modalEl.classList.remove("open");
-        renderDock();
-      });
-    }
+      async function refreshFeeds() {
+        try {
+          const finRes = await fetch("http://127.0.0.1:1337/finance", { cache: "no-store" });
+          if (finRes.ok) {
+            const finData = await finRes.json();
+            renderFinance(finData);
+          }
+        } catch {}
 
-    renderDock();
-  })();
-</script>
+        try {
+          const newsRes = await fetch("http://127.0.0.1:1337/getnews", { cache: "no-store" });
+          if (newsRes.ok) {
+            const newsData = await newsRes.json();
+            renderNews(newsData);
+          }
+        } catch {}
+      }
+
+      refreshFeeds();
+      setInterval(refreshFeeds, 60000);
+    })();
+  </script>
 </body>
 </html>
