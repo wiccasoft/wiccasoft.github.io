@@ -501,6 +501,20 @@
       const inputEl = document.getElementById("wiccaSearchInput");
       const tickerEl = document.getElementById("searchTicker");
 
+
+      const city = data && data.city ? data.city : (params.get("city") || "");
+const country = data && data.country ? data.country : (params.get("country") || "");
+const locationTag = (data && data.locationTag) || (city && country ? `${city}/${country}` : (city || country));
+const weather = (data && data.weather) || params.get("weather") || "";
+
+// ...
+
+if (headerEl) {
+  const locPart = locationTag ? ` (${locationTag})` : "";
+  const weatherPart = weather ? ` • ${weather}` : "";
+  headerEl.innerHTML = `WICCA CORE CONSOLE:<br>${lat}:${lon}${locPart}${weatherPart}`;
+}
+
       const DEFAULT_TRENDS = [
         "İstanbul hava durumu",
         "BIST 100 son dakika",
