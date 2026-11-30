@@ -296,12 +296,6 @@
       min-width: 0;
       overflow: hidden;
       padding: 8px 9px;
-      transition: opacity 0.24s ease, transform 0.24s ease;
-    }
-
-    .market-trio .fin-chip.is-swapping {
-      opacity: 0.25;
-      transform: translateY(3px);
     }
 
     .market-trio .fin-code {
@@ -320,6 +314,32 @@
 
     .market-trio .fin-chg {
       font-size: 0.68rem;
+    }
+
+    .trio-slot-clip {
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .trio-slot-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transform: translateY(0);
+      opacity: 1;
+      will-change: transform, opacity;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .trio-slot-inner.slide-out-up {
+      opacity: 0;
+      transform: translateY(-90%);
+    }
+
+    .trio-slot-inner.slide-in-prepare {
+      opacity: 0;
+      transform: translateY(90%);
+      transition: none;
     }
 
     .ticker-pill {
@@ -1027,46 +1047,55 @@
         return { text: str, isDown: str.startsWith("-") };
       }
 
-      let trioTimer = null;
+      function buildChipInnerHtml(item) {
+        const chg = formatChangeBadge(item.change);
+        return `
+          <span class="fin-code">${escapeHtml(item.label)}</span>
+          <span class="fin-val">${escapeHtml(item.price)}</span>
+          <span class="fin-chg ${chg.isDown ? "fin-down" : "fin-up"}">${escapeHtml(chg.text)}</span>
+        `;
+      }
 
-      function startTrioRotator(slot1Items, slot2Items, slot3Items) {
-        if (trioTimer) clearInterval(trioTimer);
+      let sp500RotatorTimer = null;
+      let sp500SlideTimer = null;
+
+      function startSp500Rotator(sp500Pool) {
+        if (sp500RotatorTimer) clearInterval(sp500RotatorTimer);
+        if (sp500SlideTimer) clearTimeout(sp500SlideTimer);
+
+        const innerEl = document.getElementById("trioCard3Inner");
+        if (!innerEl || !Array.isArray(sp500Pool) || !sp500Pool.length) return;
+
         let idx = 0;
+        innerEl.classList.remove("slide-out-up", "slide-in-prepare");
+        innerEl.innerHTML = buildChipInnerHtml(sp500Pool[0]);
 
-        const renderStep = (animate = false) => {
-          const cards = [
-            { el: document.getElementById("trioCard1"), item: slot1Items[idx % slot1Items.length] },
-            { el: document.getElementById("trioCard2"), item: slot2Items[idx % slot2Items.length] },
-            { el: document.getElementById("trioCard3"), item: slot3Items[idx % slot3Items.length] }
-          ];
+        if (sp500Pool.length <= 1) return;
 
-          cards.forEach(({ el, item }) => {
-            if (!el || !item) return;
-            const applyData = () => {
-              const chg = formatChangeBadge(item.change);
-              el.innerHTML = `
-                <span class="fin-code">${escapeHtml(item.label)}</span>
-                <span class="fin-val">${escapeHtml(item.price)}</span>
-                <span class="fin-chg ${chg.isDown ? "fin-down" : "fin-up"}">${escapeHtml(chg.text)}</span>
-              `;
-            };
+        sp500RotatorTimer = setInterval(() => {
+          const targetEl = document.getElementById("trioCard3Inner");
+          if (!targetEl) return;
 
-            if (animate) {
-              el.classList.add("is-swapping");
-              setTimeout(() => {
-                applyData();
-                el.classList.remove("is-swapping");
-              }, 200);
-            } else {
-              applyData();
-            }
-          });
-        };
+          idx = (idx + 1) % sp500Pool.length;
+          const nextItem = sp500Pool[idx];
 
-        renderStep(false);
-        trioTimer = setInterval(() => {
-          idx += 1;
-          renderStep(true);
+          targetEl.classList.remove("slide-in-prepare", "slide-out-up");
+          targetEl.classList.add("slide-out-up");
+
+          sp500SlideTimer = setTimeout(() => {
+            const currentInner = document.getElementById("trioCard3Inner");
+            if (!currentInner) return;
+
+            currentInner.classList.remove("slide-out-up");
+            currentInner.classList.add("slide-in-prepare");
+            currentInner.innerHTML = buildChipInnerHtml(nextItem);
+
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                currentInner.classList.remove("slide-in-prepare");
+              });
+            });
+          }, 260);
         }, 3000);
       }
 
@@ -1104,11 +1133,17 @@
           `
           : "";
 
-        const lmName = String(localMarket.name || localMarket.code || "YEREL ENDEKS").trim();
-        const lmPrice = String(localMarket.price ?? "-").trim();
+        const lmItem = {
+          label: String(localMarket.name || localMarket.code || "YEREL ENDEKS").trim(),
+          price: String(localMarket.price ?? "-").trim(),
+          change: localMarket.change
+        };
 
-        const fxPair = String(localFx.pair || "KUR").trim();
-        const fxPrice = String(localFx.price ?? "-").trim();
+        const fxItem = {
+          label: String(localFx.pair || "KUR").trim(),
+          price: String(localFx.price ?? "-").trim(),
+          change: localFx.change
+        };
 
         const spxFromTicker = tickerList.find((x) => String(x?.code || "").toUpperCase() === "SPX");
         const sp500Pool = Array.isArray(data.sp500) && data.sp500.length
@@ -1125,19 +1160,15 @@
               }
             ];
 
-        const slot1List = [
-          { label: lmName, price: lmPrice, change: localMarket.change }
-        ];
-
-        const slot2List = [
-          { label: fxPair, price: fxPrice, change: localFx.change }
-        ];
-
         const trioHtml = `
           <div class="market-trio">
-            <div class="fin-chip" id="trioCard1"></div>
-            <div class="fin-chip" id="trioCard2"></div>
-            <div class="fin-chip" id="trioCard3"></div>
+            <div class="fin-chip" id="trioCard1">${buildChipInnerHtml(lmItem)}</div>
+            <div class="fin-chip" id="trioCard2">${buildChipInnerHtml(fxItem)}</div>
+            <div class="fin-chip" id="trioCard3">
+              <div class="trio-slot-clip">
+                <div class="trio-slot-inner" id="trioCard3Inner"></div>
+              </div>
+            </div>
           </div>
         `;
 
@@ -1151,7 +1182,7 @@
           feedEl.insertAdjacentHTML("afterbegin", trioHtml);
         }
 
-        startTrioRotator(slot1List, slot2List, sp500Pool);
+        startSp500Rotator(sp500Pool);
       }
 
       function renderNews(list) {
