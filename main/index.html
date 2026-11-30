@@ -261,6 +261,66 @@
     .fin-up { color: #4ade80; }
     .fin-down { color: #f87171; }
 
+
+
+    .global-ticker-wrap {
+      width: 100%;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      padding: 7px 0;
+      position: relative;
+    }
+
+    .global-ticker-track {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: max-content;
+      padding-left: 10px;
+      animation: wiccaMarquee 26s linear infinite;
+    }
+
+    .global-ticker-wrap:hover .global-ticker-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes wiccaMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .ticker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-elevated);
+      border: 1px solid rgba(169, 139, 255, 0.14);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    .ticker-code {
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .ticker-price {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .regional-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
     .news-card {
       background: var(--surface);
       border: 1px solid var(--surface-border);
@@ -642,6 +702,12 @@
         applyPlaceholder(false);
 
         if (isOnline) {
+
+        const marketGeo = normalizeCountryCode(data?.country || data?.geo || params.get("country") || "");
+        if (marketGeo) {
+        window.dispatchEvent(new CustomEvent("wicca:geo-changed", { detail: { geo: marketGeo } }));
+        }
+
           const detectedGeo = normalizeCountryCode(
             data?.country || data?.geo || params.get("country") || locationTag || ""
           );
@@ -886,81 +952,112 @@
     })();
 
 
-    async function refreshFeeds() {
-  try {
-    const finRes = await fetch("http://127.0.0.1:1337/finance", { cache: "no-store" });
-    if (!finRes.ok) throw new Error("HTTP " + finRes.status);
-    const finData = await finRes.json();
-    renderFinance(finData);
-  } catch (err) {
-    console.warn("[Wicca-Finance] Hata:", err);
-    renderFinance({
-      USD: { satis: "-", degisim: "0" },
-      EUR: { satis: "-", degisim: "0" },
-      GA: { satis: "-", degisim: "0" },
-      BIST: { satis: "-", degisim: "0" },
-      BTC: { satis: "-", degisim: "0" }
-    });
-  }
+let activeMarketGeo = "TR";
+    let triggerMarketsRefresh = null;
 
-  try {
-    const newsRes = await fetch("http://127.0.0.1:1337/getnews", { cache: "no-store" });
-    if (newsRes.ok) {
-      const newsData = await newsRes.json();
-      renderNews(newsData);
-    }
-  } catch (err) {
-    console.warn("[Wicca-News] Hata:", err);
-  }
-}
+    window.addEventListener("wicca:geo-changed", (ev) => {
+      const nextGeo = String(ev?.detail?.geo || "").trim().toUpperCase();
+      if (/^[A-Z]{2}$/.test(nextGeo) && nextGeo !== activeMarketGeo) {
+        activeMarketGeo = nextGeo;
+        if (typeof triggerMarketsRefresh === "function") {
+          triggerMarketsRefresh(activeMarketGeo);
+        }
+      }
+    });
 
     (function initFeedModules() {
       const feedEl = document.getElementById("feedContainer");
       if (!feedEl) return;
 
-      const financeSlot = document.createElement("div");
-      financeSlot.id = "financeSlot";
+      const marketsSlot = document.createElement("div");
+      marketsSlot.id = "marketsSlot";
+      marketsSlot.style.display = "flex";
+      marketsSlot.style.flexDirection = "column";
+      marketsSlot.style.gap = "8px";
+
       const newsSlot = document.createElement("div");
       newsSlot.className = "feed-grid";
       newsSlot.id = "newsSlot";
 
-      feedEl.appendChild(financeSlot);
+      feedEl.innerHTML = "";
+      feedEl.appendChild(marketsSlot);
       feedEl.appendChild(newsSlot);
 
-      const FIN_LABELS = [
-        { key: "USD", name: "DOLAR" },
-        { key: "EUR", name: "EURO" },
-        { key: "GA", name: "GRAM ALTIN" },
-        { key: "BIST", name: "BIST 100" },
-        { key: "BTC", name: "BITCOIN" }
-      ];
-      
-       7
-      function renderFinance(data) {
-        if (!data || typeof data !== "object") return;
-        const cardsHtml = FIN_LABELS.map(({ key, name }) => {
-          const item = data[key];
-          if (!item) return "";
-          const val = item.satis || item.alis || "-";
-          const rawChg = String(item.degisim || "0").replace(",", ".");
-          const numChg = parseFloat(rawChg);
-          const isDown = Number.isFinite(numChg) && numChg < 0;
-          const chgText = Number.isFinite(numChg)
-            ? `${numChg > 0 ? "+" : ""}${numChg.toFixed(2)}%`
-            : rawChg;
-
-          return `
-            <div class="fin-chip">
-              <span class="fin-code">${name}</span>
-              <span class="fin-val">${val}</span>
-              <span class="fin-chg ${isDown ? "fin-down" : "fin-up"}">${chgText}</span>
-            </div>
-          `;
-        }).join("");
-
-        if (cardsHtml) {
-          financeSlot.innerHTML = `<div class="finance-strip">${cardsHtml}</div>`;
+      function formatChangeBadge(rawChg) {
+        const str = String(rawChg ?? "").trim();
+        if (!str) return { text: "0.00%", isDown: false };
+        if (/^(FX|MACRO|FRED)$/i.test(str)) {
+          return { text: str.toUpperCase(), isDown: false };
         }
+        const cleaned = str.replace("%", "").replace(",", ".");
+        const num = parseFloat(cleaned);
+        if (Number.isFinite(num)) {
+          return {
+            text: `${num > 0 ? "+" : ""}${num.toFixed(2)}%`,
+            isDown: num < 0
+          };
+        }
+        return { text: str, isDown: str.startsWith("-") };
+      }
+
+      function renderMarkets(data) {
+        if (!data || typeof data !== "object") return;
+
+        const tickerList = Array.isArray(data.globalTicker) ? data.globalTicker : [];
+        const localMarket = data.localMarket || {};
+        const localFx = data.localFx || {};
+
+        const buildTickerItems = (arr) =>
+          arr.map((item) => {
+            const code = String(item?.code || "").trim();
+            const price = String(item?.price ?? "-").trim();
+            const chg = formatChangeBadge(item?.change);
+            if (!code) return "";
+            return `
+              <span class="ticker-pill">
+                <span class="ticker-code">${code}</span>
+                <span class="ticker-price">${price}</span>
+                <span class="fin-chg ${chg.isDown ? "fin-down" : "fin-up"}">${chg.text}</span>
+              </span>
+            `;
+          }).join("");
+
+        const singleTrackHtml = buildTickerItems(tickerList);
+        const tickerHtml = singleTrackHtml
+          ? `
+            <div class="global-ticker-wrap" aria-label="Küresel Piyasalar">
+              <div class="global-ticker-track">
+                ${singleTrackHtml}
+                ${singleTrackHtml}
+              </div>
+            </div>
+          `
+          : "";
+
+        const lmName = String(localMarket.name || localMarket.code || "YEREL ENDEKS").trim();
+        const lmPrice = String(localMarket.price ?? "-").trim();
+        const lmChg = formatChangeBadge(localMarket.change);
+
+        const fxPair = String(localFx.pair || "KUR").trim();
+        const fxPrice = String(localFx.price ?? "-").trim();
+        const fxChg = formatChangeBadge(localFx.change);
+
+        const regionalHtml = `
+          <div class="regional-pair">
+            <div class="fin-chip">
+              <span class="fin-code">${lmName}</span>
+              <span class="fin-val">${lmPrice}</span>
+              <span class="fin-chg ${lmChg.isDown ? "fin-down" : "fin-up"}">${lmChg.text}</span>
+            </div>
+            <div class="fin-chip">
+              <span class="fin-code">${fxPair}</span>
+              <span class="fin-val">${fxPrice}</span>
+              <span class="fin-chg ${fxChg.isDown ? "fin-down" : "fin-up"}">${fxChg.text}</span>
+            </div>
+          </div>
+        `;
+
+        marketsSlot.innerHTML = `${tickerHtml}${regionalHtml}`;
       }
 
       function renderNews(list) {
@@ -987,26 +1084,42 @@
         });
       }
 
-      async function refreshFeeds() {
-        try {
-          const finRes = await fetch("http://127.0.0.1:1337/finance", { cache: "no-store" });
-          if (finRes.ok) {
-            const finData = await finRes.json();
-            renderFinance(finData);
-          }
-        } catch {}
+      async function refreshMarkets(geoCode = activeMarketGeo) {
+        const cleanGeo = /^[A-Z]{2}$/.test(String(geoCode || "").trim().toUpperCase())
+          ? String(geoCode).trim().toUpperCase()
+          : "TR";
+        activeMarketGeo = cleanGeo;
 
+        try {
+          const res = await fetch(`http://127.0.0.1:1337/markets?geo=${encodeURIComponent(cleanGeo)}`, {
+            cache: "no-store"
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          renderMarkets(data);
+        } catch (err) {
+          console.warn("[Wicca-Markets] Hata:", err);
+        }
+      }
+
+      async function refreshNews() {
         try {
           const newsRes = await fetch("http://127.0.0.1:1337/getnews", { cache: "no-store" });
           if (newsRes.ok) {
             const newsData = await newsRes.json();
             renderNews(newsData);
           }
-        } catch {}
+        } catch (err) {
+          console.warn("[Wicca-News] Hata:", err);
+        }
       }
 
-      refreshFeeds();
-      setInterval(refreshFeeds, 60000);
+      triggerMarketsRefresh = refreshMarkets;
+
+      refreshMarkets(activeMarketGeo);
+      refreshNews();
+      setInterval(() => refreshMarkets(activeMarketGeo), 60000);
+      setInterval(refreshNews, 60000);
     })();
   </script>
 </body>
