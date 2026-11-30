@@ -316,30 +316,19 @@
       font-size: 0.68rem;
     }
 
-    .trio-slot-clip {
-      overflow: hidden;
-      width: 100%;
-    }
-
-    .trio-slot-inner {
+    .sp500-text-slot {
       display: flex;
       flex-direction: column;
       gap: 3px;
-      transform: translateY(0);
       opacity: 1;
-      will-change: transform, opacity;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      transform: translateY(0);
+      will-change: opacity, transform;
+      transition: opacity 0.28s ease, transform 0.28s ease;
     }
 
-    .trio-slot-inner.slide-out-up {
+    .sp500-text-slot.is-fading {
       opacity: 0;
-      transform: translateY(-90%);
-    }
-
-    .trio-slot-inner.slide-in-prepare {
-      opacity: 0;
-      transform: translateY(90%);
-      transition: none;
+      transform: translateY(-4px);
     }
 
     .ticker-pill {
@@ -684,10 +673,18 @@
         updateTickerText(`🔥 Trend: ${currentTrend}`, animate);
       }
 
+      function stopTrendTicker() {
+        if (trendTimer) {
+          clearInterval(trendTimer);
+          trendTimer = null;
+        }
+      }
+
       function startTrendTicker() {
-        if (trendTimer) clearInterval(trendTimer);
+        stopTrendTicker();
+        if (document.hidden) return;
         trendTimer = setInterval(() => {
-          if (!currentOnlineState || !trendItems.length) return;
+          if (document.hidden || !currentOnlineState || !trendItems.length) return;
           if (document.activeElement === inputEl || inputEl.value.trim().length > 0) return;
           trendIndex = (trendIndex + 1) % trendItems.length;
           applyPlaceholder(true);
@@ -819,6 +816,8 @@
         pillEl.addEventListener("submit", handleSearchSubmit);
       }
 
+      let statusPollTimer = null;
+
       async function fetchStatus() {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 2500);
@@ -845,9 +844,34 @@
         }
       }
 
+      function startStatusPoll() {
+        if (statusPollTimer) {
+          clearInterval(statusPollTimer);
+          statusPollTimer = null;
+        }
+        if (document.hidden) return;
+        statusPollTimer = setInterval(() => {
+          if (!document.hidden) fetchStatus();
+        }, 15000);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stopTrendTicker();
+          if (statusPollTimer) {
+            clearInterval(statusPollTimer);
+            statusPollTimer = null;
+          }
+        } else {
+          fetchStatus();
+          startStatusPoll();
+          startTrendTicker();
+        }
+      });
+
       startTrendTicker();
       fetchStatus();
-      setInterval(fetchStatus, 15000);
+      startStatusPoll();
     })();
 
     (function initFavoritesDock() {
@@ -1057,46 +1081,101 @@
       }
 
       let sp500RotatorTimer = null;
-      let sp500SlideTimer = null;
+      let sp500FadeTimer = null;
+      let currentSp500Pool = [];
+      let sp500Index = 0;
 
-      function startSp500Rotator(sp500Pool) {
-        if (sp500RotatorTimer) clearInterval(sp500RotatorTimer);
-        if (sp500SlideTimer) clearTimeout(sp500SlideTimer);
+      function applySp500Text(item, withTransition = false) {
+        const slotEl = document.getElementById("sp500TextSlot");
+        if (!slotEl || !item) return;
 
-        const innerEl = document.getElementById("trioCard3Inner");
-        if (!innerEl || !Array.isArray(sp500Pool) || !sp500Pool.length) return;
+        if (sp500FadeTimer) {
+          clearTimeout(sp500FadeTimer);
+          sp500FadeTimer = null;
+        }
 
-        let idx = 0;
-        innerEl.classList.remove("slide-out-up", "slide-in-prepare");
-        innerEl.innerHTML = buildChipInnerHtml(sp500Pool[0]);
+        if (!withTransition) {
+          slotEl.classList.remove("is-fading");
+          slotEl.innerHTML = buildChipInnerHtml(item);
+          return;
+        }
 
-        if (sp500Pool.length <= 1) return;
+        slotEl.classList.add("is-fading");
+        sp500FadeTimer = setTimeout(() => {
+          const target = document.getElementById("sp500TextSlot");
+          if (!target) return;
+          target.innerHTML = buildChipInnerHtml(item);
+          requestAnimationFrame(() => {
+            target.classList.remove("is-fading");
+          });
+        }, 260);
+      }
+
+      function stopSp500Rotator() {
+        if (sp500RotatorTimer) {
+          clearInterval(sp500RotatorTimer);
+          sp500RotatorTimer = null;
+        }
+        if (sp500FadeTimer) {
+          clearTimeout(sp500FadeTimer);
+          sp500FadeTimer = null;
+        }
+      }
+
+      function startSp500Interval() {
+        stopSp500Rotator();
+        if (document.hidden || currentSp500Pool.length <= 1) return;
 
         sp500RotatorTimer = setInterval(() => {
-          const targetEl = document.getElementById("trioCard3Inner");
-          if (!targetEl) return;
-
-          idx = (idx + 1) % sp500Pool.length;
-          const nextItem = sp500Pool[idx];
-
-          targetEl.classList.remove("slide-in-prepare", "slide-out-up");
-          targetEl.classList.add("slide-out-up");
-
-          sp500SlideTimer = setTimeout(() => {
-            const currentInner = document.getElementById("trioCard3Inner");
-            if (!currentInner) return;
-
-            currentInner.classList.remove("slide-out-up");
-            currentInner.classList.add("slide-in-prepare");
-            currentInner.innerHTML = buildChipInnerHtml(nextItem);
-
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                currentInner.classList.remove("slide-in-prepare");
-              });
-            });
-          }, 260);
+          if (document.hidden || !currentSp500Pool.length) return;
+          sp500Index = (sp500Index + 1) % currentSp500Pool.length;
+          applySp500Text(currentSp500Pool[sp500Index], true);
         }, 3000);
+      }
+
+      function syncSp500Rotator(sp500Pool) {
+        currentSp500Pool = Array.isArray(sp500Pool) ? sp500Pool : [];
+        if (!currentSp500Pool.length) {
+          stopSp500Rotator();
+          return;
+        }
+        if (sp500Index >= currentSp500Pool.length) {
+          sp500Index = 0;
+        }
+
+        applySp500Text(currentSp500Pool[sp500Index], false);
+        startSp500Interval();
+      }
+
+      function ensureTrioSkeleton() {
+        const targetContainer = aboveWeatherSlot || feedEl;
+        if (document.getElementById("trioCard1") && document.getElementById("trioCard2") && document.getElementById("trioCard3")) {
+          return;
+        }
+
+        const trioHtml = `
+          <div class="market-trio" id="marketTrioBar">
+            <div class="fin-chip" id="trioCard1"></div>
+            <div class="fin-chip" id="trioCard2"></div>
+            <div class="fin-chip" id="trioCard3">
+              <div class="sp500-text-slot" id="sp500TextSlot"></div>
+            </div>
+          </div>
+        `;
+
+        if (aboveWeatherSlot) {
+          aboveWeatherSlot.innerHTML = trioHtml;
+        } else {
+          targetContainer.insertAdjacentHTML("afterbegin", trioHtml);
+        }
+      }
+
+      function updateStaticChipIfChanged(el, item) {
+        if (!el) return;
+        const nextHtml = buildChipInnerHtml(item);
+        if (el.innerHTML !== nextHtml) {
+          el.innerHTML = nextHtml;
+        }
       }
 
       function renderMarkets(data) {
@@ -1133,6 +1212,12 @@
           `
           : "";
 
+        if (topTickerSlot && topTickerSlot.innerHTML !== tickerHtml) {
+          topTickerSlot.innerHTML = tickerHtml;
+        }
+
+        ensureTrioSkeleton();
+
         const lmItem = {
           label: String(localMarket.name || localMarket.code || "YEREL ENDEKS").trim(),
           price: String(localMarket.price ?? "-").trim(),
@@ -1144,6 +1229,9 @@
           price: String(localFx.price ?? "-").trim(),
           change: localFx.change
         };
+
+        updateStaticChipIfChanged(document.getElementById("trioCard1"), lmItem);
+        updateStaticChipIfChanged(document.getElementById("trioCard2"), fxItem);
 
         const spxFromTicker = tickerList.find((x) => String(x?.code || "").toUpperCase() === "SPX");
         const sp500Pool = Array.isArray(data.sp500) && data.sp500.length
@@ -1160,29 +1248,7 @@
               }
             ];
 
-        const trioHtml = `
-          <div class="market-trio">
-            <div class="fin-chip" id="trioCard1">${buildChipInnerHtml(lmItem)}</div>
-            <div class="fin-chip" id="trioCard2">${buildChipInnerHtml(fxItem)}</div>
-            <div class="fin-chip" id="trioCard3">
-              <div class="trio-slot-clip">
-                <div class="trio-slot-inner" id="trioCard3Inner"></div>
-              </div>
-            </div>
-          </div>
-        `;
-
-        if (topTickerSlot) {
-          topTickerSlot.innerHTML = tickerHtml;
-        }
-
-        if (aboveWeatherSlot) {
-          aboveWeatherSlot.innerHTML = trioHtml;
-        } else {
-          feedEl.insertAdjacentHTML("afterbegin", trioHtml);
-        }
-
-        startSp500Rotator(sp500Pool);
+        syncSp500Rotator(sp500Pool);
       }
 
       function renderNews(list) {
@@ -1209,6 +1275,9 @@
         });
       }
 
+      let lastFeedSyncAt = 0;
+      let feedPollTimer = null;
+
       async function refreshMarkets(geoCode = activeMarketGeo) {
         const cleanGeo = /^[A-Z]{2}$/.test(String(geoCode || "").trim().toUpperCase())
           ? String(geoCode).trim().toUpperCase()
@@ -1221,6 +1290,7 @@
           });
           if (!res.ok) throw new Error("HTTP " + res.status);
           const data = await res.json();
+          lastFeedSyncAt = Date.now();
           renderMarkets(data);
         } catch (err) {
           console.warn("[Wicca-Markets] Hata:", err);
@@ -1232,6 +1302,7 @@
           const newsRes = await fetch("http://127.0.0.1:1337/getnews", { cache: "no-store" });
           if (newsRes.ok) {
             const newsData = await newsRes.json();
+            lastFeedSyncAt = Date.now();
             renderNews(newsData);
           }
         } catch (err) {
@@ -1239,12 +1310,45 @@
         }
       }
 
+      function stopFeedPoll() {
+        if (feedPollTimer) {
+          clearInterval(feedPollTimer);
+          feedPollTimer = null;
+        }
+      }
+
+      function startFeedPoll() {
+        stopFeedPoll();
+        if (document.hidden) return;
+        feedPollTimer = setInterval(() => {
+          if (document.hidden) return;
+          refreshMarkets(activeMarketGeo);
+          refreshNews();
+        }, 60000);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stopSp500Rotator();
+          stopFeedPoll();
+        } else {
+          if (currentSp500Pool.length) {
+            applySp500Text(currentSp500Pool[sp500Index], false);
+            startSp500Interval();
+          }
+          if (Date.now() - lastFeedSyncAt >= 60000) {
+            refreshMarkets(activeMarketGeo);
+            refreshNews();
+          }
+          startFeedPoll();
+        }
+      });
+
       triggerMarketsRefresh = refreshMarkets;
 
       refreshMarkets(activeMarketGeo);
       refreshNews();
-      setInterval(() => refreshMarkets(activeMarketGeo), 60000);
-      setInterval(refreshNews, 60000);
+      startFeedPoll();
     })();
   </script>
 </body>
