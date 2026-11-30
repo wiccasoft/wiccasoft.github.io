@@ -501,20 +501,6 @@
       const inputEl = document.getElementById("wiccaSearchInput");
       const tickerEl = document.getElementById("searchTicker");
 
-
-      const city = data && data.city ? data.city : (params.get("city") || "");
-const country = data && data.country ? data.country : (params.get("country") || "");
-const locationTag = (data && data.locationTag) || (city && country ? `${city}/${country}` : (city || country));
-const weather = (data && data.weather) || params.get("weather") || "";
-
-// ...
-
-if (headerEl) {
-  const locPart = locationTag ? ` (${locationTag})` : "";
-  const weatherPart = weather ? ` • ${weather}` : "";
-  headerEl.innerHTML = `WICCA CORE CONSOLE:<br>${lat}:${lon}${locPart}${weatherPart}`;
-}
-
       const DEFAULT_TRENDS = [
         "İstanbul hava durumu",
         "BIST 100 son dakika",
@@ -557,7 +543,7 @@ if (headerEl) {
           return;
         }
 
-        tickerEl.classList.remove("slide-in-prepare");
+        tickerEl.classList.remove("slide-out-up");
         tickerEl.classList.add("slide-out-up");
 
         transitionTimer = setTimeout(() => {
@@ -639,25 +625,25 @@ if (headerEl) {
         }
       }
 
-function renderStatus(data) {
-        const isOnline = Boolean(data && data.online);
-        const rawLat = data && data.lat != null ? data.lat : (params.get("lat") || "");
-        const rawLon = data && data.lon != null ? data.lon : (params.get("lon") || params.get("lng") || "");
+      function renderStatus(data) {
+        const isOnline = Boolean(data && (data.online !== undefined ? data.online : true));
+        const rawLat = (data && data.lat != null) ? data.lat : (params.get("lat") || "");
+        const rawLon = (data && data.lon != null) ? data.lon : (params.get("lon") || params.get("lng") || "");
 
         const lat = formatCoord(rawLat, "41.0");
         const lon = formatCoord(rawLon, "29.1");
 
-        const city = data && data.city ? data.city : (params.get("city") || "");
-        const country = data && data.country ? data.country : (params.get("country") || "");
-        const locationTag = (data && data.locationTag) || (city && country ? `${city}/${country}` : (city || country));
-        const weather = (data && data.weather) || params.get("weather") || "";
+        const city = (data && data.city) ? data.city : (params.get("city") || "");
+        const country = (data && data.country) ? data.country : (params.get("country") || "");
+        const locationTag = (data && data.locationTag) || (params.get("location")) || (city && country ? `${city}/${country}` : (city || country));
+        const weather = (data && data.weather) || params.get("weather") || params.get("temp") || "";
 
         currentOnlineState = isOnline;
         applyPlaceholder(false);
 
         if (isOnline) {
           const detectedGeo = normalizeCountryCode(
-            data?.country || data?.geo || params.get("country") || ""
+            data?.country || data?.geo || params.get("country") || locationTag || ""
           );
           if (!hasLoadedRemoteTrends || detectedGeo !== lastFetchedGeo) {
             lastFetchedGeo = detectedGeo;
@@ -683,7 +669,9 @@ function renderStatus(data) {
             : "0 0 8px rgba(248, 113, 113, 0.6)";
         }
         if (headerEl) {
-          headerEl.innerHTML = `WICCA CORE CONSOLE:<br>${lat}:${lon} (${locationTag}) • ${weather}`;
+          const locPart = locationTag ? ` (${locationTag})` : "";
+          const weatherPart = weather ? ` • ${weather}` : "";
+          headerEl.innerHTML = `WICCA CORE CONSOLE:<br>${lat}:${lon}${locPart}${weatherPart}`;
         }
         if (subEl) {
           subEl.textContent = isOnline
@@ -731,13 +719,21 @@ function renderStatus(data) {
           const data = await res.json();
           renderStatus(data);
         } catch (err) {
-          renderStatus({ online: false });
+          // Ktor servisine ulaşılamazsa veya mixed-content engeli varsa URL parametrelerinden beslen
+          const hasUrlParams = params.has("lat") || params.has("city") || params.has("location");
+          renderStatus({
+            online: hasUrlParams ? true : false,
+            lat: params.get("lat"),
+            lon: params.get("lon") || params.get("lng"),
+            city: params.get("city"),
+            locationTag: params.get("location"),
+            weather: params.get("weather")
+          });
         } finally {
           clearTimeout(timer);
         }
       }
 
-      renderStatus({ online: false });
       startTrendTicker();
       fetchStatus();
       setInterval(fetchStatus, 15000);
