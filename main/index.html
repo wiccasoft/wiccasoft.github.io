@@ -397,260 +397,365 @@
       <!-- AppServ'den gelecek borsa, haber ve arama kartları buraya eklenecek -->
     </section>
   </main>
+<script>
+  let lastFetchedGeo = null;
 
-  <script>
-    function openSite(url) {
-      if (!url) return;
-      if (window.WiccaApp && typeof window.WiccaApp.openUrl === "function") {
-        window.WiccaApp.openUrl(url);
-      } else {
-        window.location.href = url;
+  function normalizeCountryCode(raw) {
+    const part = String(raw || "").split("/").pop().trim().toUpperCase();
+    return /^[A-Z]{2}$/.test(part) ? part : "";
+  }
+
+  function openSite(url) {
+    if (!url) return;
+    if (window.WiccaApp && typeof window.WiccaApp.openUrl === "function") {
+      window.WiccaApp.openUrl(url);
+    } else {
+      window.location.href = url;
+    }
+  }
+
+  (function initWiccaConsole() {
+    const params = new URLSearchParams(window.location.search);
+    const pillEl = document.getElementById("wiccaSearchForm");
+    const dotEl = document.querySelector(".dot");
+    const statusTextEl = document.getElementById("statusLabel");
+    const headerEl = document.getElementById("consoleHeader");
+    const subEl = document.getElementById("consoleSub");
+    const inputEl = document.getElementById("wiccaSearchInput");
+
+    const DEFAULT_TRENDS = [
+      "İstanbul hava durumu",
+      "BIST 100 son dakika",
+      "Altın ve döviz kurları",
+      "Günün öne çıkan gelişmeleri"
+    ];
+
+    let trendEntries = DEFAULT_TRENDS.map((title) => ({ title, traffic: "", newsUrl: "" }));
+    let trendItems = DEFAULT_TRENDS.slice();
+    let trendIndex = 0;
+    let trendTimer = null;
+    let currentOnlineState = false;
+
+    function formatCoord(val, fallback) {
+      const num = Number(val);
+      if (Number.isFinite(num)) {
+        return num.toFixed(1);
+      }
+      return fallback;
+    }
+
+    function applyPlaceholder() {
+      if (!inputEl) return;
+
+      if (!currentOnlineState) {
+        inputEl.placeholder = "OFFLINE";
+        return;
+      }
+
+      const isEditing = document.activeElement === inputEl || inputEl.value.trim().length > 0;
+      if (isEditing) {
+        inputEl.placeholder = "CORE ONLINE";
+        return;
+      }
+
+      const currentTrend = trendItems[trendIndex] || "CORE ONLINE";
+      inputEl.placeholder = `🔥 Trend: ${currentTrend}`;
+    }
+
+    function startTrendTicker() {
+      if (trendTimer) clearInterval(trendTimer);
+      trendTimer = setInterval(() => {
+        if (!currentOnlineState || !trendItems.length) return;
+        if (document.activeElement === inputEl || inputEl.value.trim().length > 0) return;
+        trendIndex = (trendIndex + 1) % trendItems.length;
+        applyPlaceholder();
+      }, 3500);
+    }
+
+    async function fetchTrends(geoCode) {
+      try {
+        const cleanGeo = normalizeCountryCode(geoCode);
+        const endpoint = cleanGeo
+          ? `http://127.0.0.1:1337/trends?geo=${encodeURIComponent(cleanGeo)}`
+          : "http://127.0.0.1:1337/trends";
+
+        const res = await fetch(endpoint, { cache: "no-store" });
+        if (!res.ok) return;
+
+        const raw = await res.json();
+        const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.trends) ? raw.trends : []);
+
+        const parsed = list
+          .map((item) => {
+            if (typeof item === "string") {
+              return { title: item.trim(), traffic: "", newsUrl: "" };
+            }
+            return {
+              title: (item?.title || item?.query || "").trim(),
+              traffic: (item?.approxTraffic || "").trim(),
+              newsUrl: (item?.newsUrl || "").trim()
+            };
+          })
+          .filter((entry) => entry.title.length > 0);
+
+        if (parsed.length) {
+          trendEntries = parsed.slice(0, 12);
+          trendItems = trendEntries.map((x) => x.title);
+          trendIndex = 0;
+          applyPlaceholder();
+        }
+      } catch {
+        // Endpoint yanıt vermezse mevcut listede kalır
       }
     }
 
-    (function initWiccaConsole() {
-      const params = new URLSearchParams(window.location.search);
-      const pillEl = document.getElementById("wiccaSearchForm");
-      const dotEl = document.querySelector(".dot");
-      const statusTextEl = document.getElementById("statusLabel");
-      const headerEl = document.getElementById("consoleHeader");
-      const subEl = document.getElementById("consoleSub");
-      const inputEl = document.getElementById("wiccaSearchInput");
+    function renderStatus(data) {
+      const isOnline = Boolean(data && data.online);
+      const rawLat = data && data.lat != null ? data.lat : (params.get("lat") || "41.0");
+      const rawLon = data && data.lon != null ? data.lon : (params.get("lon") || params.get("lng") || "29.1");
 
-      function formatCoord(val, fallback) {
-        const num = Number(val);
-        if (Number.isFinite(num)) {
-          return num.toFixed(1);
+      const lat = formatCoord(rawLat, "41.0");
+      const lon = formatCoord(rawLon, "29.1");
+
+      const locationTag = (data && data.locationTag) ||
+        `${data && data.city ? data.city : (params.get("city") || "İstanbul")}/${data && data.country ? data.country : (params.get("country") || "TR")}`;
+      const weather = (data && data.weather) || params.get("weather") || "13.0°C ☀️";
+
+      currentOnlineState = isOnline;
+      applyPlaceholder();
+
+      if (isOnline) {
+        const detectedGeo = normalizeCountryCode(
+          data?.country || data?.geo || params.get("country") || ""
+        );
+        if (detectedGeo !== lastFetchedGeo || !trendItems.length) {
+          lastFetchedGeo = detectedGeo;
+          fetchTrends(detectedGeo);
         }
-        return fallback;
-      }
-
-      function renderStatus(data) {
-        const isOnline = Boolean(data && data.online);
-        const rawLat = data && data.lat != null ? data.lat : (params.get("lat") || "41.0");
-        const rawLon = data && data.lon != null ? data.lon : (params.get("lon") || params.get("lng") || "29.1");
-
-        const lat = formatCoord(rawLat, "41.0");
-        const lon = formatCoord(rawLon, "29.1");
-
-        const locationTag = (data && data.locationTag) ||
-          `${data && data.city ? data.city : (params.get("city") || "İstanbul")}/${data && data.country ? data.country : (params.get("country") || "TR")}`;
-        const weather = (data && data.weather) || params.get("weather") || "13.0°C ☀️";
-
-if (inputEl) {
-  inputEl.placeholder = isOnline ? "CORE ONLINE" : "OFFLINE";
-}
-
-        if (pillEl) {
-          pillEl.classList.toggle("is-online", isOnline);
-          pillEl.classList.toggle("is-offline", !isOnline);
-          pillEl.dataset.onlineState = isOnline ? "1" : "0";
-        }
-        if (statusTextEl) {
-          statusTextEl.textContent = isOnline ? "CORE ONLINE" : "OFFLINE / LOCAL";
-        }
-        if (dotEl) {
-          dotEl.style.background = isOnline ? "#4ade80" : "#f87171";
-          dotEl.style.boxShadow = isOnline
-            ? "0 0 8px rgba(74, 222, 128, 0.6)"
-            : "0 0 8px rgba(248, 113, 113, 0.6)";
-        }
-        if (headerEl) {
-          headerEl.innerHTML = `WICCA CORE CONSOLE:<br>${lat}:${lon} (${locationTag}) • ${weather}`;
-        }
-        if (subEl) {
-          subEl.textContent = isOnline
-            ? "System online. Use Search Console above to browse."
-            : "Local mode active. Use Search Console above to browse.";
-        }
-      }
-
-      function handleSearchSubmit(e) {
-        e.preventDefault();
-        if (!inputEl) return;
-        const query = inputEl.value.trim();
-        if (!query) return;
-
-        const looksLikeUrl = /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/.*)?$/i.test(query);
-        const targetUrl = looksLikeUrl
-          ? (/^https?:\/\//i.test(query) ? query : `https://${query}`)
-          : `https://www.google.com/search?q=${encodeURIComponent(query)}`;
-
-        openSite(targetUrl);
+      } else {
+        lastFetchedGeo = null;
       }
 
       if (pillEl) {
-        pillEl.addEventListener("submit", handleSearchSubmit);
+        pillEl.classList.toggle("is-online", isOnline);
+        pillEl.classList.toggle("is-offline", !isOnline);
+        pillEl.dataset.onlineState = isOnline ? "1" : "0";
       }
-
-      async function fetchStatus() {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 2500);
-        try {
-          const res = await fetch("http://127.0.0.1:1337/status", {
-            cache: "no-store",
-            signal: controller.signal
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const data = await res.json();
-          renderStatus(data);
-        } catch (err) {
-          renderStatus({ online: false });
-        } finally {
-          clearTimeout(timer);
-        }
+      if (statusTextEl) {
+        statusTextEl.textContent = isOnline ? "CORE ONLINE" : "OFFLINE / LOCAL";
       }
-
-      renderStatus({ online: false });
-      fetchStatus();
-      setInterval(fetchStatus, 15000);
-    })();
-
-    (function initFavoritesDock() {
-      const STORAGE_KEY = "wicca_favorites_v1";
-      const dockEl = document.getElementById("favDock");
-      const modalEl = document.getElementById("favModal");
-      const formEl = document.getElementById("favAddForm");
-      const titleInput = document.getElementById("favTitleInput");
-      const urlInput = document.getElementById("favUrlInput");
-      const cancelBtn = document.getElementById("favCancelBtn");
-      if (!dockEl) return;
-
-      const DEFAULT_FAVS = [
-        { title: "YouTube", url: "https://m.youtube.com/" },
-        { title: "Google", url: "https://www.google.com/" },
-        { title: "Wikipedia", url: "https://www.wikipedia.org/" },
-        { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
-      ];
-
-      let editMode = false;
-
-      function loadFavs() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return DEFAULT_FAVS.slice();
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed : DEFAULT_FAVS.slice();
-        } catch {
-          return DEFAULT_FAVS.slice();
-        }
+      if (dotEl) {
+        dotEl.style.background = isOnline ? "#4ade80" : "#f87171";
+        dotEl.style.boxShadow = isOnline
+          ? "0 0 8px rgba(74, 222, 128, 0.6)"
+          : "0 0 8px rgba(248, 113, 113, 0.6)";
       }
-
-      function saveFavs(list) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        } catch {}
+      if (headerEl) {
+        headerEl.innerHTML = `WICCA CORE CONSOLE:<br>${lat}:${lon} (${locationTag}) • ${weather}`;
       }
-
-      function getFaviconUrl(siteUrl) {
-        try {
-          const u = new URL(siteUrl);
-          return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(u.hostname)}&sz=64`;
-        } catch {
-          return "";
-        }
+      if (subEl) {
+        subEl.textContent = isOnline
+          ? "System online. Use Search Console above to browse."
+          : "Local mode active. Use Search Console above to browse.";
       }
+    }
 
-      function renderDock() {
-        const list = loadFavs();
-        dockEl.innerHTML = "";
+    function handleSearchSubmit(e) {
+      e.preventDefault();
+      if (!inputEl) return;
 
-        list.forEach((item, index) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "fav-item";
+      const typed = inputEl.value.trim();
+      const activeTrend = currentOnlineState && trendItems[trendIndex] ? trendItems[trendIndex] : "";
+      const query = typed || activeTrend;
+      if (!query) return;
 
-          const letter = (item.title || "?").trim().charAt(0).toUpperCase();
-          const iconUrl = getFaviconUrl(item.url);
+      const looksLikeUrl = /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/.*)?$/i.test(query);
+      const targetUrl = looksLikeUrl
+        ? (/^https?:\/\//i.test(query) ? query : `https://${query}`)
+        : `https://www.google.com/search?q=${encodeURIComponent(query)}`;
 
-          btn.innerHTML = `
-            <div class="fav-icon-box">
-              ${iconUrl ? `<img src="${iconUrl}" alt="" />` : ""}
-              <span>${letter}</span>
-            </div>
-            <span class="fav-name">${item.title}</span>
-            ${editMode ? `<span class="fav-del-badge">×</span>` : ""}
-          `;
+      openSite(targetUrl);
+    }
 
-          const img = btn.querySelector("img");
-          const fallbackLetter = btn.querySelector(".fav-icon-box span");
-          if (img && fallbackLetter) {
-            fallbackLetter.style.display = "none";
-            img.addEventListener("error", () => {
-              img.remove();
-              fallbackLetter.style.display = "inline";
-            });
-          }
+    if (inputEl) {
+      inputEl.addEventListener("focus", applyPlaceholder);
+      inputEl.addEventListener("blur", applyPlaceholder);
+      inputEl.addEventListener("input", applyPlaceholder);
+    }
 
-          let pressTimer = null;
-          btn.addEventListener("touchstart", () => {
-            pressTimer = setTimeout(() => {
-              editMode = !editMode;
-              renderDock();
-            }, 550);
-          }, { passive: true });
-          btn.addEventListener("touchend", () => clearTimeout(pressTimer));
+    if (pillEl) {
+      pillEl.addEventListener("submit", handleSearchSubmit);
+    }
 
-          btn.addEventListener("click", () => {
-            if (editMode) {
-              const updated = loadFavs().filter((_, i) => i !== index);
-              saveFavs(updated);
-              if (!updated.length) editMode = false;
-              renderDock();
-              return;
-            }
-            openSite(item.url);
-          });
-
-          dockEl.appendChild(btn);
+    async function fetchStatus() {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      try {
+        const res = await fetch("http://127.0.0.1:1337/status", {
+          cache: "no-store",
+          signal: controller.signal
         });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        renderStatus(data);
+      } catch (err) {
+        renderStatus({ online: false });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
-        const addBtn = document.createElement("button");
-        addBtn.type = "button";
-        addBtn.className = "fav-item";
-        addBtn.innerHTML = `
-          <div class="fav-icon-box fav-icon-add">+</div>
-          <span class="fav-name">Ekle</span>
+    renderStatus({ online: false });
+    startTrendTicker();
+    fetchStatus();
+    setInterval(fetchStatus, 15000);
+  })();
+
+  (function initFavoritesDock() {
+    const STORAGE_KEY = "wicca_favorites_v1";
+    const dockEl = document.getElementById("favDock");
+    const modalEl = document.getElementById("favModal");
+    const formEl = document.getElementById("favAddForm");
+    const titleInput = document.getElementById("favTitleInput");
+    const urlInput = document.getElementById("favUrlInput");
+    const cancelBtn = document.getElementById("favCancelBtn");
+    if (!dockEl) return;
+
+    const DEFAULT_FAVS = [
+      { title: "YouTube", url: "https://m.youtube.com/" },
+      { title: "Google", url: "https://www.google.com/" },
+      { title: "Wikipedia", url: "https://www.wikipedia.org/" },
+      { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
+    ];
+
+    let editMode = false;
+
+    function loadFavs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return DEFAULT_FAVS.slice();
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : DEFAULT_FAVS.slice();
+      } catch {
+        return DEFAULT_FAVS.slice();
+      }
+    }
+
+    function saveFavs(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    function getFaviconUrl(siteUrl) {
+      try {
+        const u = new URL(siteUrl);
+        return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(u.hostname)}&sz=64`;
+      } catch {
+        return "";
+      }
+    }
+
+    function renderDock() {
+      const list = loadFavs();
+      dockEl.innerHTML = "";
+
+      list.forEach((item, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "fav-item";
+
+        const letter = (item.title || "?").trim().charAt(0).toUpperCase();
+        const iconUrl = getFaviconUrl(item.url);
+
+        btn.innerHTML = `
+          <div class="fav-icon-box">
+            ${iconUrl ? `<img src="${iconUrl}" alt="" />` : ""}
+            <span>${letter}</span>
+          </div>
+          <span class="fav-name">${item.title}</span>
+          ${editMode ? `<span class="fav-del-badge">×</span>` : ""}
         `;
-        addBtn.addEventListener("click", () => {
-          editMode = false;
-          renderDock();
-          if (modalEl) {
-            modalEl.classList.add("open");
-            if (titleInput) titleInput.focus();
+
+        const img = btn.querySelector("img");
+        const fallbackLetter = btn.querySelector(".fav-icon-box span");
+        if (img && fallbackLetter) {
+          fallbackLetter.style.display = "none";
+          img.addEventListener("error", () => {
+            img.remove();
+            fallbackLetter.style.display = "inline";
+          });
+        }
+
+        let pressTimer = null;
+        btn.addEventListener("touchstart", () => {
+          pressTimer = setTimeout(() => {
+            editMode = !editMode;
+            renderDock();
+          }, 550);
+        }, { passive: true });
+        btn.addEventListener("touchend", () => clearTimeout(pressTimer));
+
+        btn.addEventListener("click", () => {
+          if (editMode) {
+            const updated = loadFavs().filter((_, i) => i !== index);
+            saveFavs(updated);
+            if (!updated.length) editMode = false;
+            renderDock();
+            return;
           }
+          openSite(item.url);
         });
-        dockEl.appendChild(addBtn);
-      }
 
-      if (cancelBtn && modalEl) {
-        cancelBtn.addEventListener("click", () => modalEl.classList.remove("open"));
-        modalEl.addEventListener("click", (e) => {
-          if (e.target === modalEl) modalEl.classList.remove("open");
-        });
-      }
+        dockEl.appendChild(btn);
+      });
 
-      if (formEl) {
-        formEl.addEventListener("submit", (e) => {
-          e.preventDefault();
-          const title = (titleInput.value || "").trim();
-          let url = (urlInput.value || "").trim();
-          if (!title || !url) return;
-          if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "fav-item";
+      addBtn.innerHTML = `
+        <div class="fav-icon-box fav-icon-add">+</div>
+        <span class="fav-name">Ekle</span>
+      `;
+      addBtn.addEventListener("click", () => {
+        editMode = false;
+        renderDock();
+        if (modalEl) {
+          modalEl.classList.add("open");
+          if (titleInput) titleInput.focus();
+        }
+      });
+      dockEl.appendChild(addBtn);
+    }
 
-          const list = loadFavs();
-          list.push({ title, url });
-          saveFavs(list);
+    if (cancelBtn && modalEl) {
+      cancelBtn.addEventListener("click", () => modalEl.classList.remove("open"));
+      modalEl.addEventListener("click", (e) => {
+        if (e.target === modalEl) modalEl.classList.remove("open");
+      });
+    }
 
-          titleInput.value = "";
-          urlInput.value = "";
-          modalEl.classList.remove("open");
-          renderDock();
-        });
-      }
+    if (formEl) {
+      formEl.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = (titleInput.value || "").trim();
+        let url = (urlInput.value || "").trim();
+        if (!title || !url) return;
+        if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
 
-      renderDock();
-    })();
-  </script>
+        const list = loadFavs();
+        list.push({ title, url });
+        saveFavs(list);
+
+        titleInput.value = "";
+        urlInput.value = "";
+        modalEl.classList.remove("open");
+        renderDock();
+      });
+    }
+
+    renderDock();
+  })();
+</script>
 </body>
 </html>
