@@ -291,6 +291,29 @@
       100% { transform: translateX(-50%); }
     }
 
+
+    .app-shell {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 0px) + 44px) clamp(14px, 4vw, 22px) calc(env(safe-area-inset-bottom, 0px) + 84px);
+      gap: 16px;
+    }
+
+    .regional-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .regional-pair .fin-chip {
+      min-width: 0;
+      overflow: hidden;
+    }
+
     .ticker-pill {
       display: inline-flex;
       align-items: center;
@@ -515,6 +538,8 @@
       <section class="fav-dock" id="favDock" aria-label="Favori Siteler"></section>
     </div>
 
+
+
     <div class="fav-modal-backdrop" id="favModal">
       <form class="fav-modal" id="favAddForm">
         <h3>Favorilere Ekle</h3>
@@ -526,6 +551,8 @@
         </div>
       </form>
     </div>
+
+    <div id="topTickerSlot"></div>
 
     <section class="core-console">
       <h1 class="core-title" id="consoleHeader">
@@ -1111,7 +1138,7 @@ let activeMarketGeo = "TR";
           }
         } catch (err) {
           console.warn("[Wicca-News] Hata:", err);
-        }
+        }  
       }
 
       triggerMarketsRefresh = refreshMarkets;
