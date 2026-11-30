@@ -885,6 +885,35 @@
       renderDock();
     })();
 
+
+    async function refreshFeeds() {
+  try {
+    const finRes = await fetch("http://127.0.0.1:1337/finance", { cache: "no-store" });
+    if (!finRes.ok) throw new Error("HTTP " + finRes.status);
+    const finData = await finRes.json();
+    renderFinance(finData);
+  } catch (err) {
+    console.warn("[Wicca-Finance] Hata:", err);
+    renderFinance({
+      USD: { satis: "-", degisim: "0" },
+      EUR: { satis: "-", degisim: "0" },
+      GA: { satis: "-", degisim: "0" },
+      BIST: { satis: "-", degisim: "0" },
+      BTC: { satis: "-", degisim: "0" }
+    });
+  }
+
+  try {
+    const newsRes = await fetch("http://127.0.0.1:1337/getnews", { cache: "no-store" });
+    if (newsRes.ok) {
+      const newsData = await newsRes.json();
+      renderNews(newsData);
+    }
+  } catch (err) {
+    console.warn("[Wicca-News] Hata:", err);
+  }
+}
+
     (function initFeedModules() {
       const feedEl = document.getElementById("feedContainer");
       if (!feedEl) return;
@@ -905,7 +934,8 @@
         { key: "BIST", name: "BIST 100" },
         { key: "BTC", name: "BITCOIN" }
       ];
-
+      
+       7
       function renderFinance(data) {
         if (!data || typeof data !== "object") return;
         const cardsHtml = FIN_LABELS.map(({ key, name }) => {
