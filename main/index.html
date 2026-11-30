@@ -33,20 +33,14 @@
       overflow-x: hidden;
     }
 
-
-
     .app-shell {
       width: 100%;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
       padding: calc(env(safe-area-inset-top, 0px) + 44px) clamp(14px, 4vw, 22px) calc(env(safe-area-inset-bottom, 0px) + 84px);
-      gap: 16px;
-    }
-
-    .core-console {
-      margin: 4px 0 6px;
+      gap: 14px;
     }
 
     .top-stack {
@@ -199,7 +193,7 @@
     }
 
     .core-console {
-      margin: auto 0;
+      margin: 4px 0 6px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -268,24 +262,64 @@
       border-radius: 12px;
       padding: 7px 0;
       position: relative;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+      mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
     }
 
     .global-ticker-track {
       display: flex;
-      align-items: center;
-      gap: 10px;
       width: max-content;
-      padding-left: 10px;
-      animation: wiccaMarquee 26s linear infinite;
+      will-change: transform;
+      animation: wiccaMarquee 28s linear infinite;
     }
 
-    .global-ticker-wrap:hover .global-ticker-track {
-      animation-play-state: paused;
+    .ticker-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-right: 10px;
     }
 
     @keyframes wiccaMarquee {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    .market-trio {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      width: 100%;
+    }
+
+    .market-trio .fin-chip {
+      min-width: 0;
+      overflow: hidden;
+      padding: 8px 9px;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    .market-trio .fin-chip.is-swapping {
+      opacity: 0.25;
+      transform: translateY(3px);
+    }
+
+    .market-trio .fin-code {
+      font-size: 0.65rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .market-trio .fin-val {
+      font-size: 0.82rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .market-trio .fin-chg {
+      font-size: 0.68rem;
     }
 
     .ticker-pill {
@@ -309,18 +343,6 @@
     .ticker-price {
       font-weight: 600;
       color: var(--text-main);
-    }
-
-    .regional-pair {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      width: 100%;
-    }
-
-    .regional-pair .fin-chip {
-      min-width: 0;
-      overflow: hidden;
     }
 
     .news-card {
@@ -531,18 +553,18 @@
       </form>
     </div>
 
-<section class="core-console">
-      <div id="aboveWeatherMarketSlot"></div>
+    <section class="core-console">
       <h1 class="core-title" id="consoleHeader">
         WICCA CORE CONSOLE:<br />
       </h1>
       <p class="core-sub" id="consoleSub">
         System online. Use Search Console above to browse.
       </p>
+      <div id="aboveWeatherMarketSlot"></div>
     </section>
 
     <section class="feed-grid" id="feedContainer">
-      <!-- AppServ'den gelecek bölgesel piyasa ve haber kartları buraya eklenecek -->
+      <!-- AppServ'den gelecek haber kartları buraya eklenecek -->
     </section>
   </main>
 
@@ -970,20 +992,14 @@
     (function initFeedModules() {
       const feedEl = document.getElementById("feedContainer");
       const topTickerSlot = document.getElementById("topTickerSlot");
+      const aboveWeatherSlot = document.getElementById("aboveWeatherMarketSlot");
       if (!feedEl) return;
-
-      const marketsSlot = document.createElement("div");
-      marketsSlot.id = "marketsSlot";
-      marketsSlot.style.display = "flex";
-      marketsSlot.style.flexDirection = "column";
-      marketsSlot.style.gap = "8px";
 
       const newsSlot = document.createElement("div");
       newsSlot.className = "feed-grid";
       newsSlot.id = "newsSlot";
 
       feedEl.innerHTML = "";
-      feedEl.appendChild(marketsSlot);
       feedEl.appendChild(newsSlot);
 
       function escapeHtml(str) {
@@ -1009,6 +1025,49 @@
           };
         }
         return { text: str, isDown: str.startsWith("-") };
+      }
+
+      let trioTimer = null;
+
+      function startTrioRotator(slot1Items, slot2Items, slot3Items) {
+        if (trioTimer) clearInterval(trioTimer);
+        let idx = 0;
+
+        const renderStep = (animate = false) => {
+          const cards = [
+            { el: document.getElementById("trioCard1"), item: slot1Items[idx % slot1Items.length] },
+            { el: document.getElementById("trioCard2"), item: slot2Items[idx % slot2Items.length] },
+            { el: document.getElementById("trioCard3"), item: slot3Items[idx % slot3Items.length] }
+          ];
+
+          cards.forEach(({ el, item }) => {
+            if (!el || !item) return;
+            const applyData = () => {
+              const chg = formatChangeBadge(item.change);
+              el.innerHTML = `
+                <span class="fin-code">${escapeHtml(item.label)}</span>
+                <span class="fin-val">${escapeHtml(item.price)}</span>
+                <span class="fin-chg ${chg.isDown ? "fin-down" : "fin-up"}">${escapeHtml(chg.text)}</span>
+              `;
+            };
+
+            if (animate) {
+              el.classList.add("is-swapping");
+              setTimeout(() => {
+                applyData();
+                el.classList.remove("is-swapping");
+              }, 200);
+            } else {
+              applyData();
+            }
+          });
+        };
+
+        renderStep(false);
+        trioTimer = setInterval(() => {
+          idx += 1;
+          renderStep(true);
+        }, 3000);
       }
 
       function renderMarkets(data) {
@@ -1038,49 +1097,61 @@
           ? `
             <div class="global-ticker-wrap" aria-label="Küresel Piyasalar">
               <div class="global-ticker-track">
-                ${singleTrackHtml}
-                ${singleTrackHtml}
+                <div class="ticker-group">${singleTrackHtml}</div>
+                <div class="ticker-group" aria-hidden="true">${singleTrackHtml}</div>
               </div>
             </div>
           `
           : "";
 
-        const lmName = escapeHtml(String(localMarket.name || localMarket.code || "YEREL ENDEKS").trim());
-        const lmPrice = escapeHtml(String(localMarket.price ?? "-").trim());
-        const lmChg = formatChangeBadge(localMarket.change);
+        const lmName = String(localMarket.name || localMarket.code || "YEREL ENDEKS").trim();
+        const lmPrice = String(localMarket.price ?? "-").trim();
 
-        const fxPair = escapeHtml(String(localFx.pair || "KUR").trim());
-        const fxPrice = escapeHtml(String(localFx.price ?? "-").trim());
-        const fxChg = formatChangeBadge(localFx.change);
+        const fxPair = String(localFx.pair || "KUR").trim();
+        const fxPrice = String(localFx.price ?? "-").trim();
 
-        const regionalHtml = `
-          <div class="regional-pair">
-            <div class="fin-chip">
-              <span class="fin-code">${lmName}</span>
-              <span class="fin-val">${lmPrice}</span>
-              <span class="fin-chg ${lmChg.isDown ? "fin-down" : "fin-up"}">${escapeHtml(lmChg.text)}</span>
-            </div>
-            <div class="fin-chip">
-              <span class="fin-code">${fxPair}</span>
-              <span class="fin-val">${fxPrice}</span>
-              <span class="fin-chg ${fxChg.isDown ? "fin-down" : "fin-up"}">${escapeHtml(fxChg.text)}</span>
-            </div>
+        const spxFromTicker = tickerList.find((x) => String(x?.code || "").toUpperCase() === "SPX");
+        const sp500Pool = Array.isArray(data.sp500) && data.sp500.length
+          ? data.sp500.map((s) => ({
+              label: `${s.symbol} • S&P`,
+              price: String(s.price ?? "-"),
+              change: s.change ?? "0.00%"
+            }))
+          : [
+              {
+                label: "S&P 500",
+                price: String(spxFromTicker?.price ?? "-"),
+                change: spxFromTicker?.change ?? "0.00%"
+              }
+            ];
+
+        const slot1List = [
+          { label: lmName, price: lmPrice, change: localMarket.change }
+        ];
+
+        const slot2List = [
+          { label: fxPair, price: fxPrice, change: localFx.change }
+        ];
+
+        const trioHtml = `
+          <div class="market-trio">
+            <div class="fin-chip" id="trioCard1"></div>
+            <div class="fin-chip" id="trioCard2"></div>
+            <div class="fin-chip" id="trioCard3"></div>
           </div>
         `;
 
         if (topTickerSlot) {
           topTickerSlot.innerHTML = tickerHtml;
-          marketsSlot.innerHTML = regionalHtml;
-        } else {
-          marketsSlot.innerHTML = `${tickerHtml}${regionalHtml}`;
         }
 
+        if (aboveWeatherSlot) {
+          aboveWeatherSlot.innerHTML = trioHtml;
+        } else {
+          feedEl.insertAdjacentHTML("afterbegin", trioHtml);
+        }
 
-        const aboveWeatherSlot = document.getElementById("aboveWeatherMarketSlot");
-if (aboveWeatherSlot) {
-  aboveWeatherSlot.innerHTML = `${tickerHtml}${regionalHtml}`;
-}
-
+        startTrioRotator(slot1List, slot2List, sp500Pool);
       }
 
       function renderNews(list) {
