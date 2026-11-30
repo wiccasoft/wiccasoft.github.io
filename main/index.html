@@ -639,7 +639,7 @@ if (headerEl) {
         }
       }
 
-      function renderStatus(data) {
+function renderStatus(data) {
         const isOnline = Boolean(data && data.online);
         const rawLat = data && data.lat != null ? data.lat : (params.get("lat") || "");
         const rawLon = data && data.lon != null ? data.lon : (params.get("lon") || params.get("lng") || "");
@@ -647,8 +647,9 @@ if (headerEl) {
         const lat = formatCoord(rawLat, "41.0");
         const lon = formatCoord(rawLon, "29.1");
 
-        const locationTag = (data && data.locationTag) ||
-          `${data && data.city ? data.city : (params.get("city") || "")}/${data && data.country ? data.country : (params.get("country") || "")}`;
+        const city = data && data.city ? data.city : (params.get("city") || "");
+        const country = data && data.country ? data.country : (params.get("country") || "");
+        const locationTag = (data && data.locationTag) || (city && country ? `${city}/${country}` : (city || country));
         const weather = (data && data.weather) || params.get("weather") || "";
 
         currentOnlineState = isOnline;
