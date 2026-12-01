@@ -28,7 +28,11 @@ body {
   width: 100vw;
 }
 
-
+#myCalendar.vanilla-calendar {
+  margin-top: 0 !important;
+  height: auto !important;
+  padding-bottom: 12px !important;
+}
 
 /* Takvim gövdesi ve boş/ay dışı kalan alanları tamamen siyah yap */
 .vanilla-calendar,
@@ -75,14 +79,27 @@ body {
 
   <script>
     
+
+    function adjustLayout() {
+  const sky = document.getElementById("sky");
+  const cal = document.getElementById("myCalendar");
+  if (!sky || !cal) return;
+  cal.style.display = "block";
+  const calHeight = cal.offsetHeight || 360;
+  sky.style.width = "100%";
+  sky.style.height = Math.max(160, window.innerHeight - calHeight) + "px";
+}
+
+
 window.onload = function() {
     console.log("ONLOAD CALISTI");
 
     document.getElementById("sky").style.width = '100%';
-    document.getElementById("sky").style.height =
-        (window.innerHeight - 420) + 'px';
+    //document.getElementById("sky").style.height =  (window.innerHeight - 420) + 'px';
 
-    document.getElementById("myCalendar").style.display = "block";
+    //document.getElementById("myCalendar").style.display = "block";
+
+    adjustLayout();
 }
 
 
@@ -93,7 +110,8 @@ function resizeIframe(obj) {
 }
             
 window.onresize = function() {
-    document.getElementById("sky").style.height = (window.innerHeight - 420) + 'px';
+    //document.getElementById("sky").style.height = (window.innerHeight - 420) + 'px';
+    window.onresize = adjustLayout;
 }
 
 window.fadeIn = function(obj) {
