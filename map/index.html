@@ -57,21 +57,18 @@
 
 <body>
 
-    
 <div id="map"></div>
 
 <div class="map-controls" id="mapControls">
   <button class="map-btn" id="btnZoomIn" title="Yakınlaş">+</button>
   <button class="map-btn" id="btnZoomOut" title="Uzaklaş">-</button>
   <button class="map-btn" id="btnCenter" title="Konumuma Dön">◎</button>
+  <button class="map-btn" id="btnLock" title="Harita Pan Kilidi">🔓</button>
 </div>
-
-<button class="map-btn" id="btnLock" title="Harita Pan Kilidi">🔓</button>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
-
 const mapEl = document.getElementById("map");
 const controlsEl = document.getElementById("mapControls");
 const urlParams = new URLSearchParams(window.location.search);
@@ -82,9 +79,9 @@ const city = urlParams.get('city') || 'ISTANBUL';
 const locationTag = urlParams.get('location') || 'GLOBAL';
 const weather = urlParams.get('weather') || '';
 
-const map = L.map('map').setView([initialLat, initialLng], 13);
-
-
+const map = L.map('map', {
+    zoomControl: false
+}).setView([initialLat, initialLng], 13);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
@@ -95,6 +92,15 @@ const nodeMarker = L.marker([initialLat, initialLng])
     .addTo(map)
     .bindPopup(`<b>${city} Node</b> (${locationTag})<br>Hava: ${weather}`)
     .openPopup();
+
+L.DomEvent.disableClickPropagation(controlsEl);
+L.DomEvent.disableScrollPropagation(controlsEl);
+
+document.getElementById("btnZoomIn").addEventListener("click", () => map.zoomIn());
+document.getElementById("btnZoomOut").addEventListener("click", () => map.zoomOut());
+document.getElementById("btnCenter").addEventListener("click", () => {
+    map.setView([initialLat, initialLng], 15, { animate: true });
+});
 
 async function syncLiveStatus() {
     try {
@@ -113,35 +119,38 @@ async function syncLiveStatus() {
     }
 }
 
-
-let mapPanLocked = true; // true: harita yatay/dikey serbest, swipe'a kaçmayı engellemeye çalışır
-
+let panLocked = true; // true: harita pan kilidi aktif (yatay/dikey haritada kalmaya çalışır)
 const btnLock = document.getElementById("btnLock");
 
-function updateLockButton() {
-    btnLock.textContent = mapPanLocked ? "🔓" : "🔒";
-    btnLock.style.borderColor = mapPanLocked
+function togglePanLock(forceState) {
+    panLocked = typeof forceState === "boolean" ? forceState : !panLocked;
+    btnLock.textContent = panLocked ? "🔓" : "🔒";
+    btnLock.dataset.mode = panLocked ? "pan" : "swipe";
+    btnLock.style.borderColor = panLocked
         ? "rgba(187, 134, 252, 0.75)"
         : "rgba(83, 143, 205, 0.55)";
+
+    if (window.AndroidBridge && typeof window.AndroidBridge.setMapPanLocked === "function") {
+        window.AndroidBridge.setMapPanLocked(panLocked);
+    }
 }
 
-btnLock.addEventListener("click", () => {
-    mapPanLocked = !mapPanLocked;
-    updateLockButton();
+btnLock.addEventListener("click", (e) => {
+    e.stopPropagation();
+    togglePanLock();
 });
 
-// Yatay hareket ağırlıklıysa üst kapsayıcıya sızmayı durdurmaya çalış
 let startX = 0;
 let startY = 0;
 
 mapEl.addEventListener("touchstart", (e) => {
-    if (!mapPanLocked || e.touches.length !== 1) return;
+    if (!panLocked || e.touches.length !== 1) return;
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
 }, { passive: true });
 
 mapEl.addEventListener("touchmove", (e) => {
-    if (!mapPanLocked || e.touches.length !== 1) return;
+    if (!panLocked || e.touches.length !== 1) return;
     const dx = Math.abs(e.touches[0].clientX - startX);
     const dy = Math.abs(e.touches[0].clientY - startY);
     if (dx > dy) {
@@ -149,9 +158,7 @@ mapEl.addEventListener("touchmove", (e) => {
     }
 }, { passive: true });
 
-updateLockButton();
-
-
-    </script>
+togglePanLock(true);
+</script>
 </body>
 </html>
