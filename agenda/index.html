@@ -1,189 +1,242 @@
 <!doctype html>
 <html>
-    <head>
-        <meta charset="utf-8">
-        <!-- 📱 MOBİL UYUMLULUK KALKANI: Küçük kalma sorununu kökten çözer -->
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-        <title>AGENDA</title>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AGENDA</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
 
-        <link rel="stylesheet" href="style.css">
-        <link rel="stylesheet" href="src/css/vanilla-calendar-min.css">
-        <script src="src/js/vanilla-calendar-min.js"></script>
-    </head>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0D0D11;
+            font-family: monospace;
+        }
 
-    <body onload="fadeIn(this)" draggable="false">
+        .content {
+            display: flex;
+            flex-direction: column;
+            width: 100vw;
+            height: 100vh;
+            padding-bottom: 46px; /* Alt navigasyon barı boşluğu */
+        }
 
-<style>
-body {
-  overflow: hidden;
-  margin: 0;
-  padding: 0;
-  background-color: #0D0D11; /* Siber arka plan */
-}
+        #sky {
+            width: 100%;
+            flex: 1;
+            min-height: 120px;
+            border: 0;
+            overflow: hidden;
+            display: block;
+        }
 
-.content {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  width: 100vw;
-  box-sizing: border-box;
-  padding-bottom: 46px; /* Sadece gerçek navbar yüksekliği kadar bırak */
-}
-#myCalendar * {
-  color: #E6E6E6 !important;
-  box-sizing: border-box !important;
-}
+        /* ÖZEL TAKVİM KUTUSU */
+        #customCalendar {
+            width: 100%;
+            background-color: #000000;
+            border-top: 1px solid #1c1c24;
+            padding: 6px 8px 8px 8px;
+            flex-shrink: 0;
+        }
 
-#myCalendar.vanilla-calendar {
-  margin: 0 !important;
-  padding: 0 !important;
-  width: 100% !important;
-  height: auto !important;
-  background-color: #000000 !important;
-  border: none !important;
-}
+        .cal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 10px 10px 10px;
+        }
 
-#myCalendar .vanilla-calendar-header {
-  padding: 8px 16px !important;
-  background-color: #000000 !important;
-}
+        .cal-title {
+            color: #FFFFFF;
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
 
-#myCalendar .vanilla-calendar-header__label,
-#myCalendar .vanilla-calendar-month,
-#myCalendar .vanilla-calendar-year {
-  color: #FFFFFF !important;
-  font-size: 16px !important;
-  font-weight: bold !important;
-}
+        .cal-nav {
+            background: transparent;
+            border: 1px solid #2b2b36;
+            color: #BB86FC;
+            font-size: 16px;
+            width: 34px;
+            height: 30px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
 
-/* Sol / Sağ Oklar */
-#myCalendar .vanilla-calendar-btn,
-#myCalendar .vanilla-calendar-arrow,
-#myCalendar button {
-  color: #BB86FC !important;
-  fill: #BB86FC !important;
-  background: transparent !important;
-}
+        .cal-nav:active {
+            background-color: #1e1a2b;
+        }
 
-/* Gün isimleri (DOM, SEG...) */
-#myCalendar .vanilla-calendar-week {
-  background-color: #000000 !important;
-}
+        .cal-weekdays, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+        }
 
-#myCalendar .vanilla-calendar-week span,
-#myCalendar .vanilla-calendar-week__day {
-  padding: 6px 0 !important;
-  color: #BB86FC !important;
-  font-size: 13px !important;
-}
+        .cal-weekdays div {
+            color: #BB86FC;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 0 8px 0;
+        }
 
-#myCalendar .vanilla-calendar-body {
-  background-color: #000000 !important;
-  padding-bottom: 4px !important;
-}
+        .cal-day {
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #E6E6E6;
+            font-size: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
 
-/* Gün kutuları ve içindeki span/button'lar */
-#myCalendar .vanilla-calendar-date,
-#myCalendar .vanilla-calendar-date span,
-#myCalendar .vanilla-calendar-date button {
-  background-color: #000000 !important;
-  color: #FFFFFF !important;
-  height: 38px !important;
-  padding: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  font-size: 15px !important;
-  font-family: monospace !important;
-}
+        .cal-day.empty {
+            cursor: default;
+        }
 
-/* Bugünkü gün (1) mavi kutu + siyah yazı */
-#myCalendar .vanilla-calendar-date--today,
-#myCalendar .vanilla-calendar-date--today span,
-#myCalendar .vanilla-calendar-date--today button,
-#myCalendar .vanilla-calendar-date--today.vanilla-calendar-date--active,
-#myCalendar .vanilla-calendar-date--today.vanilla-calendar-date--active span {
-  background-color: #538fcd !important;
-  color: #111111 !important;
-  font-weight: bold !important;
-}
+        .cal-day.weekend {
+            color: #9e9eb3;
+        }
 
-.bg {
-  position: absolute;
-  object-fit: cover;
-  width: 100%;
-  height: 100%;
-  left: 0px;
-  top: 0px;
-  z-index: -1;
-}
-</style>
+        .cal-day.today {
+            background-color: #538fcd;
+            color: #111111;
+            font-weight: bold;
+        }
 
-        <div class="content">
-            <!-- Üstteki gökyüzü animasyonu veya siber alanı kapsar -->
-            <iframe id="sky" src="sky.html" onload="resizeIframe(this)" style="display:none; width:100%; border: 0; overflow: hidden;"></iframe>
-            
-            <!-- Takvim Alanı -->
-            <div id="myCalendar" class="vanilla-calendar" style="display:none; "></div>
+        .cal-day.selected:not(.today) {
+            border: 1px solid #BB86FC;
+            background-color: #171324;
+            color: #FFFFFF;
+        }
+    </style>
+</head>
+<body draggable="false">
+
+    <div class="content">
+        <iframe id="sky" src="sky.html"></iframe>
+
+        <div id="customCalendar">
+            <div class="cal-header">
+                <button class="cal-nav" id="prevMonth" aria-label="Önceki Ay">&#8592;</button>
+                <div class="cal-title" id="calTitle">DEZEMBRO 2026</div>
+                <button class="cal-nav" id="nextMonth" aria-label="Sonraki Ay">&#8594;</button>
+            </div>
+            <div class="cal-weekdays">
+                <div>DOM</div>
+                <div>SEG</div>
+                <div>TER</div>
+                <div>QUA</div>
+                <div>QUI</div>
+                <div>SEX</div>
+                <div>SÁB</div>
+            </div>
+            <div class="cal-days" id="calDays"></div>
         </div>
+    </div>
 
-  <script>
-    
-function adjustLayout() {
-  const sky = document.getElementById("sky");
-  const cal = document.getElementById("myCalendar");
-  if (!sky || !cal) return;
-  cal.style.display = "block";
-  const calHeight = cal.offsetHeight || 280;
-  const navBarHeight = 46;
-  sky.style.width = "100%";
-  sky.style.height = Math.max(120, window.innerHeight - calHeight - navBarHeight) + "px";
-}
+    <script>
+        const MONTHS = [
+            "JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO",
+            "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"
+        ];
 
-window.onload = function() {
-    console.log("ONLOAD CALISTI");
+        function calcTime(offset) {
+            const d = new Date();
+            const utc = d.getTime() + (d.getTimezoneOffset() * 60000);
+            return new Date(utc + (3600000 * offset));
+        }
 
-    document.getElementById("sky").style.width = '100%';
-    document.getElementById("sky").style.height =  (window.innerHeight - 420) + 'px';
+        const today = calcTime('+3'); // İstanbul saati (+3)
+        let currentYear = today.getFullYear();
+        let currentMonth = today.getMonth();
+        let selectedDateStr = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
 
-    document.getElementById("myCalendar").style.display = "block";
+        function renderCalendar(year, month) {
+            const titleEl = document.getElementById("calTitle");
+            const daysEl = document.getElementById("calDays");
 
-    adjustLayout();
-}
+            titleEl.textContent = `${MONTHS[month]} ${year}`;
+            daysEl.innerHTML = "";
 
+            const firstDayIndex = new Date(year, month, 1).getDay(); // 0 = Pazar (DOM)
+            const totalDays = new Date(year, month + 1, 0).getDate();
 
-function resizeIframe(obj) {
-    obj.style.display = "block";
-    // Eğer sky tam ekran olacaksa alt satır kalabilir, yoksa yükseklik yukarıdaki window.onload'dan yönetiliyor
-    obj.style.width = '100%';
-}
-            
-window.onresize = adjustLayout;
+            // Ay başındaki boş hücreler
+            for (let i = 0; i < firstDayIndex; i++) {
+                const emptyCell = document.createElement("div");
+                emptyCell.className = "cal-day empty";
+                daysEl.appendChild(emptyCell);
+            }
 
-window.fadeIn = function(obj) {
-    $(obj).toggleClass('bg');
-    $(obj).fadeIn(666);
-}
+            // Ayın günleri (1..31)
+            for (let day = 1; day <= totalDays; day++) {
+                const cell = document.createElement("div");
+                cell.className = "cal-day";
+                cell.textContent = day;
 
-function calcTime(offset) {
-    d = new Date();
-    utc = d.getTime() + (d.getTimezoneOffset() * 60000);
-    nd = new Date(utc + (3600000 * offset));
-    return nd;
-}
+                const dayOfWeek = (firstDayIndex + day - 1) % 7;
+                if (dayOfWeek === 0 || dayOfWeek === 6) {
+                    cell.classList.add("weekend");
+                }
 
-let pastDates = true, availableDates = false, availableWeekDays = false
-            
-let calendar = new VanillaCalendar({
-    selector: "#myCalendar", 
-    date: new Date(calcTime('+2')),
-    todaysDate: new Date(calcTime('+2')),
-    months: ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"],
-    shortWeekday: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
-    onSelect: (data, elem) => {
-        console.log(data, elem)
-    }
-})
-        </script>
-    </body>
+                const dateKey = `${year}-${month + 1}-${day}`;
+
+                if (
+                    year === today.getFullYear() &&
+                    month === today.getMonth() &&
+                    day === today.getDate()
+                ) {
+                    cell.classList.add("today");
+                }
+
+                if (dateKey === selectedDateStr) {
+                    cell.classList.add("selected");
+                }
+
+                cell.addEventListener("click", () => {
+                    selectedDateStr = dateKey;
+                    renderCalendar(currentYear, currentMonth);
+                    console.log("Seçilen tarih:", dateKey);
+                });
+
+                daysEl.appendChild(cell);
+            }
+        }
+
+        document.getElementById("prevMonth").addEventListener("click", () => {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            renderCalendar(currentYear, currentMonth);
+        });
+
+        document.getElementById("nextMonth").addEventListener("click", () => {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            renderCalendar(currentYear, currentMonth);
+        });
+
+        renderCalendar(currentYear, currentMonth);
+    </script>
+</body>
 </html>
