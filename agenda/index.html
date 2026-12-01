@@ -27,52 +27,66 @@ body {
   height: 100vh;
   width: 100vw;
   box-sizing: border-box;
-  padding-bottom: 56px; /* Alt barın kapladığı alan */
+  padding-bottom: 56px; /* Sadece alt navigasyon barı kadar boşluk */
 }
 
 #myCalendar.vanilla-calendar {
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
   height: auto !important;
-  padding-bottom: 8px !important;
-}
-/* Takvim gövdesi ve boş/ay dışı kalan alanları tamamen siyah yap */
-.vanilla-calendar,
-.vanilla-calendar .vanilla-calendar-body {
   background-color: #000000 !important;
-  background: #000000 !important;
+  border: none !important;
 }
 
-.vanilla-calendar .vanilla-calendar-date {
-  padding: 10px 0 !important;
-}
-
-.vanilla-calendar .vanilla-calendar-date {
+.vanilla-calendar .vanilla-calendar-header {
+  padding: 10px 16px !important;
   background-color: #000000 !important;
-  background: #000000 !important;
-  padding: 12px 0 !important;
-  min-height: 44px !important;
 }
 
-/* Bugünkü gün (1) mavi kalsın */
-.vanilla-calendar .vanilla-calendar-date--today,
-.vanilla-calendar .vanilla-calendar-date--today.vanilla-calendar-date--active {
-  background-color: #538fcd !important;
-  color: #111111 !important;
+.vanilla-calendar .vanilla-calendar-header__label {
+  color: #FFFFFF !important;
+  font-size: 16px !important;
 }
 
-/* İstersen haftanın günleri (DOM-SÁB) şeridini de siyaha çek */
+.vanilla-calendar .vanilla-calendar-btn {
+  color: #BB86FC !important;
+  font-size: 18px !important;
+}
+
 .vanilla-calendar .vanilla-calendar-week {
   background-color: #000000 !important;
 }
 
-
 .vanilla-calendar .vanilla-calendar-week span {
   padding: 8px 0 !important;
+  color: #BB86FC !important;
+  font-size: 13px !important;
 }
 
+.vanilla-calendar .vanilla-calendar-body {
+  background-color: #000000 !important;
+  padding-bottom: 4px !important;
+}
+
+/* 🎯 PARMAĞA TAM OTURAN GÜN KUTULARI */
 .vanilla-calendar .vanilla-calendar-date {
-  padding: 6px 0 !important;
+  background-color: #000000 !important;
+  height: 46px !important;        /* Her satır net 46px yüksekliğinde */
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 16px !important;
+  font-family: monospace !important;
+}
+
+/* Bugünkü gün (1) mavi */
+.vanilla-calendar .vanilla-calendar-date--today,
+.vanilla-calendar .vanilla-calendar-date--today.vanilla-calendar-date--active {
+  background-color: #538fcd !important;
+  color: #111111 !important;
+  font-weight: bold !important;
 }
 
 .bg {
@@ -102,12 +116,14 @@ function adjustLayout() {
   const cal = document.getElementById("myCalendar");
   if (!sky || !cal) return;
   cal.style.display = "block";
-  const calHeight = cal.offsetHeight || 360;
-  const bottomOffset = 100; // #sky'ı biraz daha daraltıp 27-31 satırını yukarı alır
+  
+  // .content zaten alttan 56px padding bıraktığı için kullanılabilir alan:
+  const usableHeight = window.innerHeight - 56;
+  const calHeight = cal.offsetHeight;
+  
   sky.style.width = "100%";
-  sky.style.height = Math.max(120, window.innerHeight - calHeight - bottomOffset) + "px";
+  sky.style.height = Math.max(140, usableHeight - calHeight) + "px";
 }
-
 
 window.onload = function() {
     console.log("ONLOAD CALISTI");
