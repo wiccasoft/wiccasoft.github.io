@@ -79,8 +79,11 @@ const city = urlParams.get('city') || 'ISTANBUL';
 const locationTag = urlParams.get('location') || 'GLOBAL';
 const weather = urlParams.get('weather') || '';
 
+
+
 const map = L.map('map', {
-    zoomControl: false
+    zoomControl: false,
+    doubleClickZoom: false
 }).setView([initialLat, initialLng], 13);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -119,38 +122,53 @@ async function syncLiveStatus() {
     }
 }
 
-let panUnlocked = false; // false: swipe serbest, harita kilitli; true: haritada pan/zoom aktif
+let panUnlocked = false; // false: swipe öncelikli (harita kilitli), true: harita pan/zoom aktif
 const btnLock = document.getElementById("btnLock");
-
-function applyPanLockState(unlocked) {
-    panUnlocked = unlocked;
+function setMapPanUnlocked(unlocked) {
+    panUnlocked = Boolean(unlocked);
 
     if (panUnlocked) {
         map.dragging.enable();
         map.touchZoom.enable();
-        btnLock.textContent = "🔓";
-        btnLock.title = "Harita Serbest (Kilitlemek İçin Bas)";
-        btnLock.style.borderColor = "rgba(83, 143, 205, 0.85)";
+        map.doubleClickZoom.enable();
+        if (btnLock) {
+            btnLock.textContent = "🔓";
+            btnLock.title = "Harita Serbest (Kilitlemek İçin Bas)";
+            btnLock.style.borderColor = "rgba(83, 143, 205, 0.85)";
+        }
     } else {
         map.dragging.disable();
         map.touchZoom.disable();
-        btnLock.textContent = "🔒";
-        btnLock.title = "Swipe Modu (Haritayı Açmak İçin Bas)";
-        btnLock.style.borderColor = "rgba(187, 134, 252, 0.65)";
+        map.doubleClickZoom.disable();
+        if (btnLock) {
+            btnLock.textContent = "🔒";
+            btnLock.title = "Swipe Modu (Haritayı Açmak İçin Bas)";
+            btnLock.style.borderColor = "rgba(187, 134, 252, 0.65)";
+        }
     }
 
-    if (window.AndroidBridge && typeof window.AndroidBridge.setMapPanLocked === "function") {
-        window.AndroidBridge.setMapPanLocked(panUnlocked);
-    }
+    sendPanLockToKotlin(panUnlocked);
 }
 
-btnLock.addEventListener("click", (e) => {
-    e.stopPropagation();
-    applyPanLockState(!panUnlocked);
+// Butona tıklayınca aç/kapa
+if (btnLock) {
+    btnLock.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setMapPanUnlocked(!panUnlocked);
+    });
+}
+
+// Haritanın boş alanına tıklayınca aç/kapa (marker veya pop-up tıklamalarını bozmadan)
+map.on("click", (e) => {
+    const target = e.originalEvent && e.originalEvent.target;
+    if (target && target.closest(".leaflet-popup, .leaflet-marker-icon, .map-controls, .map-btn")) {
+        return;
+    }
+    setMapPanUnlocked(!panUnlocked);
 });
 
-// İlk açılışta swipe modunda başlat
-applyPanLockState(false);
+// İlk açılışta swipe modunda başlat ve Kotlin'e bildir
+setMapPanUnlocked(false);
 
 </script>
 </body>
