@@ -30,18 +30,28 @@ body {
 
 
 
-/* Tüm gün hücre ve sayılarının zeminini koyu/siyah yap */
-.vanilla-calendar .vanilla-calendar-days .vanilla-calendar-day,
-.vanilla-calendar .vanilla-calendar-days .vanilla-calendar-date {
-  background-color: #0D0D11 !important;
-  background: #0D0D11 !important;
+/* Takvim gövdesi ve boş/ay dışı kalan alanları tamamen siyah yap */
+.vanilla-calendar,
+.vanilla-calendar .vanilla-calendar-body {
+  background-color: #000000 !important;
+  background: #000000 !important;
 }
 
-/* Bugünkü / seçili günü öne çıkar */
+.vanilla-calendar .vanilla-calendar-date {
+  background-color: #000000 !important;
+  background: #000000 !important;
+}
+
+/* Bugünkü gün (1) mavi kalsın */
 .vanilla-calendar .vanilla-calendar-date--today,
-.vanilla-calendar .vanilla-calendar-date--selected {
-  background-color: #3B5B92 !important;
-  color: #FFFFFF !important;
+.vanilla-calendar .vanilla-calendar-date--today.vanilla-calendar-date--active {
+  background-color: #538fcd !important;
+  color: #111111 !important;
+}
+
+/* İstersen haftanın günleri (DOM-SÁB) şeridini de siyaha çek */
+.vanilla-calendar .vanilla-calendar-week {
+  background-color: #000000 !important;
 }
 
 .bg {
