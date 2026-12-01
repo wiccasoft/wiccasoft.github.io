@@ -15,39 +15,40 @@
         }
 
         #map {
-    width: 100%;
-    height: 100%;
-    touch-action: none; /* Tarayıcı/üst katman swipe çakışmasını azaltır */
-  }
+            width: 100%;
+            height: 100%;
+            touch-action: none; /* Tarayıcı/üst katman swipe çakışmasını azaltır */
+        }
 
-  .map-controls {
-    position: fixed;
-    right: 12px;
-    bottom: 72px; /* Alt banner ve navbar'ın üstünde kalsın */
-    z-index: 1000;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
+        .map-controls {
+            position: fixed;
+            right: 12px;
+            bottom: 72px; /* Alt banner ve navbar'ın üstünde kalsın */
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
 
-  .map-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
-    border: 1px solid rgba(187, 134, 252, 0.45);
-    background: rgba(13, 13, 17, 0.92);
-    color: #ffffff;
-    font-size: 18px;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
+        .map-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            border: 1px solid rgba(187, 134, 252, 0.45);
+            background: rgba(13, 13, 17, 0.92);
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
 
-  .map-btn:active {
-    background: rgba(83, 143, 205, 0.35);
-  }
+        .map-btn:active {
+            background: rgba(83, 143, 205, 0.35);
+        }
+
         /* Karanlık kokpit temasına uyum için hafif ters çevirme */
         .leaflet-tile-pane {
             filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
@@ -63,7 +64,7 @@
   <button class="map-btn" id="btnZoomIn" title="Yakınlaş">+</button>
   <button class="map-btn" id="btnZoomOut" title="Uzaklaş">-</button>
   <button class="map-btn" id="btnCenter" title="Konumuma Dön">◎</button>
-  <button class="map-btn" id="btnLock" title="Harita Pan Kilidi">🔓</button>
+  <button class="map-btn" id="btnLock" title="Harita Pan Kilidi">🔒</button>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -78,8 +79,6 @@ const initialLng = parseFloat(urlParams.get('lng') || urlParams.get('lon')) || 2
 const city = urlParams.get('city') || 'ISTANBUL';
 const locationTag = urlParams.get('location') || 'GLOBAL';
 const weather = urlParams.get('weather') || '';
-
-
 
 const map = L.map('map', {
     zoomControl: false,
@@ -105,6 +104,19 @@ document.getElementById("btnCenter").addEventListener("click", () => {
     map.setView([initialLat, initialLng], 15, { animate: true });
 });
 
+function sendPanLockToKotlin(unlocked) {
+    const state = Boolean(unlocked);
+    const bridges = [window.AndroidBridge, window.Android, window.WiccaApp];
+
+    for (const bridge of bridges) {
+        if (bridge && typeof bridge.setMapPanUnlocked === "function") {
+            try {
+                bridge.setMapPanUnlocked(state);
+            } catch (_) {}
+        }
+    }
+}
+
 async function syncLiveStatus() {
     try {
         const res = await fetch('http://127.0.0.1:1337/status', { cache: 'no-store' });
@@ -116,7 +128,9 @@ async function syncLiveStatus() {
         if (Number.isNaN(lat) || Number.isNaN(lon)) return;
 
         nodeMarker.setLatLng([lat, lon]);
-        map.panTo([lat, lon], { animate: true });
+        if (panUnlocked) {
+            map.panTo([lat, lon], { animate: true });
+        }
     } catch (_) {
         // Lokal sunucu henüz hazır değilse sessizce geç
     }
@@ -124,6 +138,7 @@ async function syncLiveStatus() {
 
 let panUnlocked = false; // false: swipe öncelikli (harita kilitli), true: harita pan/zoom aktif
 const btnLock = document.getElementById("btnLock");
+
 function setMapPanUnlocked(unlocked) {
     panUnlocked = Boolean(unlocked);
 
@@ -169,7 +184,6 @@ map.on("click", (e) => {
 
 // İlk açılışta swipe modunda başlat ve Kotlin'e bildir
 setMapPanUnlocked(false);
-
 </script>
 </body>
 </html>
