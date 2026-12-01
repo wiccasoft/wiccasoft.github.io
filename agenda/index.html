@@ -116,22 +116,17 @@ function adjustLayout() {
   const cal = document.getElementById("myCalendar");
   if (!sky || !cal) return;
   cal.style.display = "block";
-  
-  // .content zaten alttan 56px padding bıraktığı için kullanılabilir alan:
-  const usableHeight = window.innerHeight - 56;
-  const calHeight = cal.offsetHeight;
-  
   sky.style.width = "100%";
-  sky.style.height = Math.max(140, usableHeight - calHeight) + "px";
+  sky.style.height = (window.innerHeight - 420) + "px";
 }
 
 window.onload = function() {
     console.log("ONLOAD CALISTI");
 
     document.getElementById("sky").style.width = '100%';
-    //document.getElementById("sky").style.height =  (window.innerHeight - 420) + 'px';
+    document.getElementById("sky").style.height =  (window.innerHeight - 420) + 'px';
 
-    //document.getElementById("myCalendar").style.display = "block";
+    document.getElementById("myCalendar").style.display = "block";
 
     adjustLayout();
 }
