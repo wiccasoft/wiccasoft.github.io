@@ -6,19 +6,20 @@
     <title>WICCA MAP</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
-        html, body, #map {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            background-color: #0D0D11;
-        }
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: #0D0D11;
+    }
 
-        #map {
-            width: 100%;
-            height: 100%;
-            touch-action: none; /* Tarayıcı/üst katman swipe çakışmasını azaltır */
-        }
+#map {
+    width: 100%;
+    height: 100%;
+    touch-action: pan-x pan-y;
+}
 
         .map-controls {
             position: fixed;
@@ -142,16 +143,16 @@ const btnLock = document.getElementById("btnLock");
 function setMapPanUnlocked(unlocked) {
     panUnlocked = Boolean(unlocked);
 
-    if (panUnlocked) {
-        map.dragging.enable();
-        map.touchZoom.enable();
-        map.doubleClickZoom.enable();
-        if (btnLock) {
-            btnLock.textContent = "🔓";
-            btnLock.title = "Harita Serbest (Kilitlemek İçin Bas)";
-            btnLock.style.borderColor = "rgba(83, 143, 205, 0.85)";
-        }
-    } else {
+if (panUnlocked) {
+    map.dragging.enable();
+    map.touchZoom.enable();
+    map.doubleClickZoom.enable();
+    map.invalidateSize();
+    if (map.dragging && map.dragging._draggable) {
+        map.dragging._draggable._enabled = false;
+        map.dragging._draggable.enable();
+    }
+}else {
         map.dragging.disable();
         map.touchZoom.disable();
         map.doubleClickZoom.disable();
