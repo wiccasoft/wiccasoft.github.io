@@ -119,10 +119,7 @@ function resizeIframe(obj) {
     obj.style.width = '100%';
 }
             
-window.onresize = function() {
-    //document.getElementById("sky").style.height = (window.innerHeight - 420) + 'px';
-    window.onresize = adjustLayout;
-}
+window.onresize = adjustLayout;
 
 window.fadeIn = function(obj) {
     $(obj).toggleClass('bg');
