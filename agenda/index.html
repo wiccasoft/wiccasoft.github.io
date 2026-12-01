@@ -105,19 +105,20 @@ body {
             <iframe id="sky" src="sky.html" onload="resizeIframe(this)" style="display:none; width:100%; border: 0; overflow: hidden;"></iframe>
             
             <!-- Takvim Alanı -->
-            <div id="myCalendar" class="vanilla-calendar" style="display:none; margin-top: auto;"></div>
+            <div id="myCalendar" class="vanilla-calendar" style="display:none; "></div>
         </div>
 
   <script>
     
-
 function adjustLayout() {
   const sky = document.getElementById("sky");
   const cal = document.getElementById("myCalendar");
   if (!sky || !cal) return;
   cal.style.display = "block";
+  const calHeight = cal.offsetHeight || 280;
+  const navBarHeight = 56;
   sky.style.width = "100%";
-  sky.style.height = (window.innerHeight - 420) + "px";
+  sky.style.height = Math.max(120, window.innerHeight - calHeight - navBarHeight) + "px";
 }
 
 window.onload = function() {
