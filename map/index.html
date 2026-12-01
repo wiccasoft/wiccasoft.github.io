@@ -119,46 +119,39 @@ async function syncLiveStatus() {
     }
 }
 
-let panLocked = true; // true: harita pan kilidi aktif (yatay/dikey haritada kalmaya çalışır)
+let panUnlocked = false; // false: swipe serbest, harita kilitli; true: haritada pan/zoom aktif
 const btnLock = document.getElementById("btnLock");
 
-function togglePanLock(forceState) {
-    panLocked = typeof forceState === "boolean" ? forceState : !panLocked;
-    btnLock.textContent = panLocked ? "🔓" : "🔒";
-    btnLock.dataset.mode = panLocked ? "pan" : "swipe";
-    btnLock.style.borderColor = panLocked
-        ? "rgba(187, 134, 252, 0.75)"
-        : "rgba(83, 143, 205, 0.55)";
+function applyPanLockState(unlocked) {
+    panUnlocked = unlocked;
+
+    if (panUnlocked) {
+        map.dragging.enable();
+        map.touchZoom.enable();
+        btnLock.textContent = "🔓";
+        btnLock.title = "Harita Serbest (Kilitlemek İçin Bas)";
+        btnLock.style.borderColor = "rgba(83, 143, 205, 0.85)";
+    } else {
+        map.dragging.disable();
+        map.touchZoom.disable();
+        btnLock.textContent = "🔒";
+        btnLock.title = "Swipe Modu (Haritayı Açmak İçin Bas)";
+        btnLock.style.borderColor = "rgba(187, 134, 252, 0.65)";
+    }
 
     if (window.AndroidBridge && typeof window.AndroidBridge.setMapPanLocked === "function") {
-        window.AndroidBridge.setMapPanLocked(panLocked);
+        window.AndroidBridge.setMapPanLocked(panUnlocked);
     }
 }
 
 btnLock.addEventListener("click", (e) => {
     e.stopPropagation();
-    togglePanLock();
+    applyPanLockState(!panUnlocked);
 });
 
-let startX = 0;
-let startY = 0;
+// İlk açılışta swipe modunda başlat
+applyPanLockState(false);
 
-mapEl.addEventListener("touchstart", (e) => {
-    if (!panLocked || e.touches.length !== 1) return;
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-}, { passive: true });
-
-mapEl.addEventListener("touchmove", (e) => {
-    if (!panLocked || e.touches.length !== 1) return;
-    const dx = Math.abs(e.touches[0].clientX - startX);
-    const dy = Math.abs(e.touches[0].clientY - startY);
-    if (dx > dy) {
-        e.stopPropagation();
-    }
-}, { passive: true });
-
-togglePanLock(true);
 </script>
 </body>
 </html>
