@@ -66,6 +66,8 @@
   <button class="map-btn" id="btnCenter" title="Konumuma Dön">◎</button>
 </div>
 
+<button class="map-btn" id="btnLock" title="Harita Pan Kilidi">🔓</button>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
@@ -110,6 +112,46 @@ async function syncLiveStatus() {
         // Lokal sunucu henüz hazır değilse sessizce geç
     }
 }
+
+
+let mapPanLocked = true; // true: harita yatay/dikey serbest, swipe'a kaçmayı engellemeye çalışır
+
+const btnLock = document.getElementById("btnLock");
+
+function updateLockButton() {
+    btnLock.textContent = mapPanLocked ? "🔓" : "🔒";
+    btnLock.style.borderColor = mapPanLocked
+        ? "rgba(187, 134, 252, 0.75)"
+        : "rgba(83, 143, 205, 0.55)";
+}
+
+btnLock.addEventListener("click", () => {
+    mapPanLocked = !mapPanLocked;
+    updateLockButton();
+});
+
+// Yatay hareket ağırlıklıysa üst kapsayıcıya sızmayı durdurmaya çalış
+let startX = 0;
+let startY = 0;
+
+mapEl.addEventListener("touchstart", (e) => {
+    if (!mapPanLocked || e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+}, { passive: true });
+
+mapEl.addEventListener("touchmove", (e) => {
+    if (!mapPanLocked || e.touches.length !== 1) return;
+    const dx = Math.abs(e.touches[0].clientX - startX);
+    const dy = Math.abs(e.touches[0].clientY - startY);
+    if (dx > dy) {
+        e.stopPropagation();
+    }
+}, { passive: true });
+
+updateLockButton();
+
+
     </script>
 </body>
 </html>
