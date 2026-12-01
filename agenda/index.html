@@ -30,24 +30,18 @@ body {
 
 
 
-/* 🎯 TAKVİMİN MOBİL GENİŞLEME MOTORU */
-.vanilla-calendar {
-  width: 100% !important;
-  height: 420px !important; /* 👈 Takvimin dikey havuzunu 420px'e çıkardık aga */
-  box-sizing: border-box;
-  background: #16161F !important;
-  border: none !important;
-}
-
-/* 1'den önce ve 31'den sonraki (ay dışı / pasif) gün hücrelerini siyah yap */
-.vanilla-calendar .vanilla-calendar-day--other-month,
-.vanilla-calendar .vanilla-calendar-day--other-month .vanilla-calendar-date,
-.vanilla-calendar .vanilla-calendar-date--other,
-.vanilla-calendar .vanilla-calendar-date--disabled,
-.vanilla-calendar .vanilla-calendar-month__day--other {
+/* Tüm gün hücre ve sayılarının zeminini koyu/siyah yap */
+.vanilla-calendar .vanilla-calendar-days .vanilla-calendar-day,
+.vanilla-calendar .vanilla-calendar-days .vanilla-calendar-date {
   background-color: #0D0D11 !important;
   background: #0D0D11 !important;
-  color: #555566 !important;
+}
+
+/* Bugünkü / seçili günü öne çıkar */
+.vanilla-calendar .vanilla-calendar-date--today,
+.vanilla-calendar .vanilla-calendar-date--selected {
+  background-color: #3B5B92 !important;
+  color: #FFFFFF !important;
 }
 
 .bg {
