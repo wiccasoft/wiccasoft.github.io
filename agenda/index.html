@@ -29,19 +29,66 @@ body {
   box-sizing: border-box;
   padding-bottom: 46px; /* Sadece gerçek navbar yüksekliği kadar bırak */
 }
-
-/* Oklar görünür olsun */
-.vanilla-calendar .vanilla-calendar-btn {
-  color: #BB86FC !important;
-  fill: #BB86FC !important;
-  font-size: 18px !important;
+#myCalendar * {
+  color: #E6E6E6 !important;
+  box-sizing: border-box !important;
 }
 
-/* 🎯 PARMAĞA TAM OTURAN GÜN KUTULARI + BEYAZ YAZI */
-.vanilla-calendar .vanilla-calendar-date {
+#myCalendar.vanilla-calendar {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  height: auto !important;
   background-color: #000000 !important;
-  color: #E6E6E6 !important;        /* <--- Siyah üstünde kaybolmayı çözer */
-  height: 40px !important;          /* 5-6 haftalık aylarda taşmaması için 40px ideal */
+  border: none !important;
+}
+
+#myCalendar .vanilla-calendar-header {
+  padding: 8px 16px !important;
+  background-color: #000000 !important;
+}
+
+#myCalendar .vanilla-calendar-header__label,
+#myCalendar .vanilla-calendar-month,
+#myCalendar .vanilla-calendar-year {
+  color: #FFFFFF !important;
+  font-size: 16px !important;
+  font-weight: bold !important;
+}
+
+/* Sol / Sağ Oklar */
+#myCalendar .vanilla-calendar-btn,
+#myCalendar .vanilla-calendar-arrow,
+#myCalendar button {
+  color: #BB86FC !important;
+  fill: #BB86FC !important;
+  background: transparent !important;
+}
+
+/* Gün isimleri (DOM, SEG...) */
+#myCalendar .vanilla-calendar-week {
+  background-color: #000000 !important;
+}
+
+#myCalendar .vanilla-calendar-week span,
+#myCalendar .vanilla-calendar-week__day {
+  padding: 6px 0 !important;
+  color: #BB86FC !important;
+  font-size: 13px !important;
+}
+
+#myCalendar .vanilla-calendar-body {
+  background-color: #000000 !important;
+  padding-bottom: 4px !important;
+}
+
+/* Gün kutuları ve içindeki span/button'lar */
+#myCalendar .vanilla-calendar-date,
+#myCalendar .vanilla-calendar-date span,
+#myCalendar .vanilla-calendar-date button {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+  height: 38px !important;
   padding: 0 !important;
   display: flex !important;
   align-items: center !important;
@@ -50,14 +97,12 @@ body {
   font-family: monospace !important;
 }
 
-/* Hafta sonları hafif morumsu/gri ayrılsın istersen */
-.vanilla-calendar .vanilla-calendar-date--weekend {
-  color: #BB86FC !important;
-}
-
-/* Bugünkü gün (1) mavi */
-.vanilla-calendar .vanilla-calendar-date--today,
-.vanilla-calendar .vanilla-calendar-date--today.vanilla-calendar-date--active {
+/* Bugünkü gün (1) mavi kutu + siyah yazı */
+#myCalendar .vanilla-calendar-date--today,
+#myCalendar .vanilla-calendar-date--today span,
+#myCalendar .vanilla-calendar-date--today button,
+#myCalendar .vanilla-calendar-date--today.vanilla-calendar-date--active,
+#myCalendar .vanilla-calendar-date--today.vanilla-calendar-date--active span {
   background-color: #538fcd !important;
   color: #111111 !important;
   font-weight: bold !important;
