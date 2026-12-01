@@ -27,55 +27,32 @@ body {
   height: 100vh;
   width: 100vw;
   box-sizing: border-box;
-  padding-bottom: 56px; /* Sadece alt navigasyon barı kadar boşluk */
+  padding-bottom: 46px; /* Sadece gerçek navbar yüksekliği kadar bırak */
 }
 
-#myCalendar.vanilla-calendar {
-  margin: 0 !important;
-  padding: 0 !important;
-  width: 100% !important;
-  height: auto !important;
-  background-color: #000000 !important;
-  border: none !important;
-}
-
-.vanilla-calendar .vanilla-calendar-header {
-  padding: 10px 16px !important;
-  background-color: #000000 !important;
-}
-
-.vanilla-calendar .vanilla-calendar-header__label {
-  color: #FFFFFF !important;
-  font-size: 16px !important;
-}
-
+/* Oklar görünür olsun */
 .vanilla-calendar .vanilla-calendar-btn {
   color: #BB86FC !important;
+  fill: #BB86FC !important;
   font-size: 18px !important;
 }
 
-.vanilla-calendar .vanilla-calendar-week {
-  background-color: #000000 !important;
-}
-
-.vanilla-calendar .vanilla-calendar-week span {
-  padding: 8px 0 !important;
-  color: #BB86FC !important;
-  font-size: 13px !important;
-}
-
-
-
-/* 🎯 PARMAĞA TAM OTURAN GÜN KUTULARI */
+/* 🎯 PARMAĞA TAM OTURAN GÜN KUTULARI + BEYAZ YAZI */
 .vanilla-calendar .vanilla-calendar-date {
   background-color: #000000 !important;
-  height: 46px !important;        /* Her satır net 46px yüksekliğinde */
+  color: #E6E6E6 !important;        /* <--- Siyah üstünde kaybolmayı çözer */
+  height: 40px !important;          /* 5-6 haftalık aylarda taşmaması için 40px ideal */
   padding: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  font-size: 16px !important;
+  font-size: 15px !important;
   font-family: monospace !important;
+}
+
+/* Hafta sonları hafif morumsu/gri ayrılsın istersen */
+.vanilla-calendar .vanilla-calendar-date--weekend {
+  color: #BB86FC !important;
 }
 
 /* Bugünkü gün (1) mavi */
