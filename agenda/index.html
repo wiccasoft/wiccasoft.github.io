@@ -39,46 +39,15 @@ body {
   border: none !important;
 }
 
-/* 🎯 OK/YÖN BUTONLARI (BAYRAKLAR) VE ÜST PANEL OPTİMİZASYONU */
-.vanilla-calendar .vanilla-calendar-header {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  padding: 12px 16px !important;
+/* 1'den önce ve 31'den sonraki (ay dışı / pasif) gün hücrelerini siyah yap */
+.vanilla-calendar .vanilla-calendar-day--other-month,
+.vanilla-calendar .vanilla-calendar-day--other-month .vanilla-calendar-date,
+.vanilla-calendar .vanilla-calendar-date--other,
+.vanilla-calendar .vanilla-calendar-date--disabled,
+.vanilla-calendar .vanilla-calendar-month__day--other {
   background-color: #0D0D11 !important;
-}
-
-/* Gizlenen veya küçük kalan ileri/geri butonlarını görünür ve siber mor yapıyoruz aga */
-.vanilla-calendar .vanilla-calendar-btn {
-  display: inline-block !important;
-  color: #BB86FC !important; /* Ok renkleri mor */
-  font-size: 20px !important;  /* Ok boyutları büyütüldü */
-  font-weight: bold !important;
-  cursor: pointer !important;
-  padding: 8px !important;
-  z-index: 10 !important;
-}
-
-/* 📅 AY VE YIL BAŞLIĞI FONTU (NOVEMBRO 2026) */
-.vanilla-calendar .vanilla-calendar-header__label {
-  font-size: 18px !important;  /* Başlık fontu büyütüldü */
-  font-weight: 700 !important;
-  color: #FFFFFF !important; /* İstersen #BB86FC yapabilirsin */
-  letter-spacing: 1px !important;
-}
-
-/* 🗓️ HAFTANIN GÜNLERİ FONTU (DOM, SEG, TER...) */
-.vanilla-calendar .vanilla-calendar-week-day {
-  font-size: 14px !important;  /* Gün kısaltmaları büyütüldü */
-  font-weight: bold !important;
-  color: #BB86FC !important;  /* Siber temaya uygun mor font */
-}
-
-/* 🔢 AYIN GÜNLERİ (SAYILAR) FONTU */
-.vanilla-calendar .vanilla-calendar-date {
-  font-size: 16px !important;  /* Sayıların boyutu okunabilir yapıldı */
-  font-weight: 500 !important;
-  font-family: monospace !important; /* Siber konsol havası için mono font */
+  background: #0D0D11 !important;
+  color: #555566 !important;
 }
 
 .bg {
