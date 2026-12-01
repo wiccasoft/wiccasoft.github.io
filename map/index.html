@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WICCA MAP</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        html, body, #map {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0D0D11;
+        }
+
+        /* Karanlık kokpit temasına uyum için hafif ters çevirme */
+        .leaflet-tile-pane {
+            filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+       const urlParams = new URLSearchParams(window.location.search);
+
+const initialLat = parseFloat(urlParams.get('lat')) || 41.01;
+const initialLng = parseFloat(urlParams.get('lng') || urlParams.get('lon')) || 28.97;
+const city = urlParams.get('city') || 'ISTANBUL';
+const locationTag = urlParams.get('location') || 'GLOBAL';
+const weather = urlParams.get('weather') || '';
+
+const map = L.map('map').setView([initialLat, initialLng], 13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+const nodeMarker = L.marker([initialLat, initialLng])
+    .addTo(map)
+    .bindPopup(`<b>${city} Node</b> (${locationTag})<br>Hava: ${weather}`)
+    .openPopup();
+
+async function syncLiveStatus() {
+    try {
+        const res = await fetch('http://127.0.0.1:1337/status', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        const lat = parseFloat(data.lat);
+        const lon = parseFloat(data.lon ?? data.lng);
+        if (Number.isNaN(lat) || Number.isNaN(lon)) return;
+
+        nodeMarker.setLatLng([lat, lon]);
+        map.panTo([lat, lon], { animate: true });
+    } catch (_) {
+        // Lokal sunucu henüz hazır değilse sessizce geç
+    }
+}
+    </script>
+</body>
+</html>
