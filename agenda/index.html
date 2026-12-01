@@ -80,14 +80,15 @@ body {
   <script>
     
 
-    function adjustLayout() {
+function adjustLayout() {
   const sky = document.getElementById("sky");
   const cal = document.getElementById("myCalendar");
   if (!sky || !cal) return;
   cal.style.display = "block";
   const calHeight = cal.offsetHeight || 360;
+  const bottomOffset = 60; // Alt bar ve 31. gün satırı için ekstra boşluk
   sky.style.width = "100%";
-  sky.style.height = Math.max(160, window.innerHeight - calHeight) + "px";
+  sky.style.height = Math.max(160, window.innerHeight - calHeight - bottomOffset) + "px";
 }
 
 
