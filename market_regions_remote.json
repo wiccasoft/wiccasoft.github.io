@@ -1,0 +1,144 @@
+{
+  "default": {
+    "indexCode": "SPX",
+    "indexName": "S&P 500",
+    "symbol": "^spx",
+    "fxPair": "USD/EUR",
+    "fxBase": "USD",
+    "fxQuote": "EUR"
+  },
+  "continents": {
+    "NA": {
+      "indexCode": "SPX",
+      "indexName": "S&P 500",
+      "symbol": "^spx",
+      "fxPair": "EUR/USD",
+      "fxBase": "EUR",
+      "fxQuote": "USD"
+    },
+    "EU": {
+      "indexCode": "STOXX50",
+      "indexName": "EURO STOXX 50",
+      "symbol": "^sx5e",
+      "fxPair": "USD/EUR",
+      "fxBase": "USD",
+      "fxQuote": "EUR"
+    },
+    "AS": {
+      "indexCode": "N225",
+      "indexName": "NIKKEI 225",
+      "symbol": "^nkx",
+      "fxPair": "USD/JPY",
+      "fxBase": "USD",
+      "fxQuote": "JPY"
+    },
+    "SA": {
+      "indexCode": "BVSP",
+      "indexName": "IBOVESPA",
+      "symbol": "^bvsp",
+      "fxPair": "USD/BRL",
+      "fxBase": "USD",
+      "fxQuote": "BRL"
+    },
+    "AF": {
+      "indexCode": "J203",
+      "indexName": "FTSE/JSE ALL SHARE",
+      "symbol": "^j203",
+      "fxPair": "USD/ZAR",
+      "fxBase": "USD",
+      "fxQuote": "ZAR"
+    },
+    "OC": {
+      "indexCode": "XJO",
+      "indexName": "S&P/ASX 200",
+      "symbol": "^axjo",
+      "fxPair": "USD/AUD",
+      "fxBase": "USD",
+      "fxQuote": "AUD"
+    }
+  },
+  "countryContinents": {
+    "TR": "EU",
+    "US": "NA",
+    "CA": "NA",
+    "MX": "NA",
+    "GB": "EU",
+    "DE": "EU",
+    "FR": "EU",
+    "IT": "EU",
+    "ES": "EU",
+    "NL": "EU",
+    "CH": "EU",
+    "JP": "AS",
+    "CN": "AS",
+    "HK": "AS",
+    "KR": "AS",
+    "IN": "AS",
+    "SG": "AS",
+    "BR": "SA",
+    "AR": "SA",
+    "ZA": "AF",
+    "NG": "AF",
+    "EG": "AF",
+    "AU": "OC",
+    "NZ": "OC"
+  },
+  "countries": {
+    "TR": {
+      "indexCode": "BIST100",
+      "indexName": "BIST 100 / İMKB",
+      "symbol": "xu100.is",
+      "fxPair": "USD/TRY",
+      "fxBase": "USD",
+      "fxQuote": "TRY"
+    },
+    "GB": {
+      "indexCode": "FTSE",
+      "indexName": "FTSE 100",
+      "symbol": "^ukx",
+      "fxPair": "USD/GBP",
+      "fxBase": "USD",
+      "fxQuote": "GBP"
+    },
+    "DE": {
+      "indexCode": "DAX",
+      "indexName": "DAX 40",
+      "symbol": "^dax",
+      "fxPair": "USD/EUR",
+      "fxBase": "USD",
+      "fxQuote": "EUR"
+    },
+    "JP": {
+      "indexCode": "N225",
+      "indexName": "NIKKEI 225",
+      "symbol": "^nkx",
+      "fxPair": "USD/JPY",
+      "fxBase": "USD",
+      "fxQuote": "JPY"
+    },
+    "HK": {
+      "indexCode": "HSI",
+      "indexName": "HANG SENG",
+      "symbol": "^hsi",
+      "fxPair": "USD/HKD",
+      "fxBase": "USD",
+      "fxQuote": "HKD"
+    },
+    "KR": {
+      "indexCode": "KOSPI",
+      "indexName": "KOSPI",
+      "symbol": "^ks11",
+      "fxPair": "USD/KRW",
+      "fxBase": "USD",
+      "fxQuote": "KRW"
+    },
+    "IN": {
+      "indexCode": "SENSEX",
+      "indexName": "SENSEX",
+      "symbol": "^bsesn",
+      "fxPair": "USD/INR",
+      "fxBase": "USD",
+      "fxQuote": "INR"
+    }
+  }
+}
