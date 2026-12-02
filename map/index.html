@@ -217,6 +217,70 @@ async function updateMarkerAlmanac(lat, lng) {
 
 updateMarkerAlmanac(initialLat, initialLng);
 
+
+let liveMarker = nodeMarker;
+let liveWatchId = null;
+
+function applyLivePosition(lat, lon, shouldPan = true) {
+  const numLat = Number(lat);
+  const numLon = Number(lon);
+  if (!Number.isFinite(numLat) || !Number.isFinite(numLon)) return;
+
+  if (liveMarker) {
+    liveMarker.setLatLng([numLat, numLon]);
+  }
+  if (shouldPan) {
+    map.setView([numLat, numLon], map.getZoom(), { animate: true });
+  }
+}
+
+async function syncLiveStatus() {
+  try {
+    const res = await fetch('http://127.0.0.1:1337/status', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const lat = parseFloat(data.lat);
+    const lon = parseFloat(data.lon ?? data.lng);
+    if (Number.isFinite(lat) && Number.isFinite(lon)) {
+      applyLivePosition(lat, lon, !panUnlocked);
+    }
+  } catch (_) {}
+}
+
+function startLiveGpsTracking() {
+  syncLiveStatus();
+  setInterval(syncLiveStatus, 4000);
+
+  if ("geolocation" in navigator && liveWatchId === null) {
+    liveWatchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords || {};
+        applyLivePosition(latitude, longitude, !panUnlocked);
+      },
+      () => {},
+      {
+        enableHighAccuracy: true,
+        maximumAge: 2000,
+        timeout: 10000
+      }
+    );
+  }
+}
+
+const btnCenterEl = document.getElementById("btnCenter");
+if (btnCenterEl) {
+  btnCenterEl.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const ll = liveMarker ? liveMarker.getLatLng() : map.getCenter();
+    map.setView([ll.lat, ll.lng], Math.max(map.getZoom(), 15), { animate: true });
+    syncLiveStatus();
+  });
+}
+
+startLiveGpsTracking();
+
+
 function sendPanLockToKotlin(unlocked) {
     const state = Boolean(unlocked);
     const bridges = [window.AndroidBridge, window.Android, window.WiccaApp];
@@ -389,17 +453,7 @@ async function fetchWikiFallbackPopulation(title) {
     }
 }
 
-// İki koordinat arası kuş uçuşu mesafe (km)
-function getDistanceKm(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
+
 
 async function fetchWikidataByQuery(searchText, provinceName, districtName, centerLat, centerLng) {
     // Aramayı ilçe ve il ile sınırlandırarak başlat
