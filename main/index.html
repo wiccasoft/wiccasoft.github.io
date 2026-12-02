@@ -1115,10 +1115,12 @@
         `;
       }
 
-      let sp500RotatorTimer = null;
+   let sp500RotatorTimer = null;
       let sp500FadeTimer = null;
       let currentSp500Pool = [];
       let sp500Index = 0;
+      let lastSp500StepAt = 0;
+      const SP500_INTERVAL_MS = 3000;
 
       function stopSp500Rotator() {
         if (sp500RotatorTimer !== null) {
@@ -1158,22 +1160,32 @@
           requestAnimationFrame(() => {
             target.classList.remove("is-fading");
           });
-        }, 250);
+        }, 220);
       }
 
-function startSp500Interval() {
+ function advanceSp500Step(force = false) {
+        if (document.hidden || currentSp500Pool.length <= 1) return;
+        const now = Date.now();
+        if (!force && lastSp500StepAt > 0 && now - lastSp500StepAt < SP500_INTERVAL_MS - 120) {
+          return;
+        }
+        lastSp500StepAt = now;
+        sp500Index = (sp500Index + 1) % currentSp500Pool.length;
+        applySp500Text(currentSp500Pool[sp500Index], true);
+      }
+
+      function startSp500Interval() {
         stopSp500Rotator();
         if (document.hidden || currentSp500Pool.length <= 1) return;
 
+        lastSp500StepAt = Date.now();
         const timerId = setInterval(() => {
           if (sp500RotatorTimer !== timerId) {
             clearInterval(timerId);
             return;
           }
-          if (document.hidden || currentSp500Pool.length <= 1) return;
-          sp500Index = (sp500Index + 1) % currentSp500Pool.length;
-          applySp500Text(currentSp500Pool[sp500Index], true);
-        }, 5000);
+          advanceSp500Step(false);
+        }, SP500_INTERVAL_MS);
 
         sp500RotatorTimer = timerId;
       }
@@ -1183,6 +1195,7 @@ function startSp500Interval() {
         if (!nextPool.length) {
           currentSp500Pool = [];
           sp500Index = 0;
+          lastSp500StepAt = 0;
           stopSp500Rotator();
           return;
         }
@@ -1190,26 +1203,15 @@ function startSp500Interval() {
         const prevSig = currentSp500Pool.map((x) => `${x.label}|${x.price}|${x.change}`).join("||");
         const nextSig = nextPool.map((x) => `${x.label}|${x.price}|${x.change}`).join("||");
 
-        if (prevSig !== nextSig) {
-          currentSp500Pool = nextPool;
-          if (sp500Index >= currentSp500Pool.length) {
-            sp500Index = 0;
-          }
-          applySp500Text(currentSp500Pool[sp500Index], false);
-        }
-
-        if (sp500RotatorTimer === null) {
-          startSp500Interval();
-        }
-      }
-
-        const sameLength = currentSp500Pool.length === nextPool.length;
         currentSp500Pool = nextPool;
-        if (!sameLength || sp500Index >= currentSp500Pool.length) {
+        if (sp500Index >= currentSp500Pool.length) {
           sp500Index = 0;
         }
 
-        applySp500Text(currentSp500Pool[sp500Index], false);
+        if (prevSig !== nextSig) {
+          applySp500Text(currentSp500Pool[sp500Index], false);
+        }
+
         if (sp500RotatorTimer === null) {
           startSp500Interval();
         }
@@ -1498,15 +1500,14 @@ function startSp500Interval() {
           refreshNews(wiccaNewsMode);
         });
       }
-
-      window.addEventListener("wicca:geo-changed", () => {
+window.addEventListener("wicca:geo-changed", () => {
         if (wiccaNewsMode === "local") {
           syncNewsModeBadge();
           refreshNews("local");
         }
       });
 
-document.addEventListener("visibilitychange", () => {
+      document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
           stopSp500Rotator();
           stopNewsRotator();
