@@ -1115,11 +1115,11 @@
         `;
       }
 
-   let sp500RotatorTimer = null;
+      // --- S&P 500 ROTATOR ---
+      let sp500RotatorTimer = null;
       let sp500FadeTimer = null;
       let currentSp500Pool = [];
       let sp500Index = 0;
-      let lastSp500StepAt = 0;
       const SP500_INTERVAL_MS = 3000;
 
       function stopSp500Rotator() {
@@ -1163,28 +1163,17 @@
         }, 220);
       }
 
- function advanceSp500Step(force = false) {
-        if (document.hidden || currentSp500Pool.length <= 1) return;
-        const now = Date.now();
-        if (!force && lastSp500StepAt > 0 && now - lastSp500StepAt < SP500_INTERVAL_MS - 120) {
-          return;
-        }
-        lastSp500StepAt = now;
-        sp500Index = (sp500Index + 1) % currentSp500Pool.length;
-        applySp500Text(currentSp500Pool[sp500Index], true);
-      }
-
       function startSp500Interval() {
         stopSp500Rotator();
         if (document.hidden || currentSp500Pool.length <= 1) return;
 
-        lastSp500StepAt = Date.now();
         const timerId = setInterval(() => {
-          if (sp500RotatorTimer !== timerId) {
+          if (sp500RotatorTimer !== timerId || document.hidden) {
             clearInterval(timerId);
             return;
           }
-          advanceSp500Step(false);
+          sp500Index = (sp500Index + 1) % currentSp500Pool.length;
+          applySp500Text(currentSp500Pool[sp500Index], true);
         }, SP500_INTERVAL_MS);
 
         sp500RotatorTimer = timerId;
@@ -1195,23 +1184,16 @@
         if (!nextPool.length) {
           currentSp500Pool = [];
           sp500Index = 0;
-          lastSp500StepAt = 0;
           stopSp500Rotator();
           return;
         }
-
-        const prevSig = currentSp500Pool.map((x) => `${x.label}|${x.price}|${x.change}`).join("||");
-        const nextSig = nextPool.map((x) => `${x.label}|${x.price}|${x.change}`).join("||");
 
         currentSp500Pool = nextPool;
         if (sp500Index >= currentSp500Pool.length) {
           sp500Index = 0;
         }
 
-        if (prevSig !== nextSig) {
-          applySp500Text(currentSp500Pool[sp500Index], false);
-        }
-
+        applySp500Text(currentSp500Pool[sp500Index], false);
         if (sp500RotatorTimer === null) {
           startSp500Interval();
         }
@@ -1321,10 +1303,13 @@
         syncSp500Rotator(sp500Pool);
       }
 
+      // --- HABER ROTATOR & ASYNC EVENT ---
       let lastFeedSyncAt = 0;
       let feedPollTimer = null;
+      let newsBootTimer = null;
+      let newsBootAttempts = 0;
 
-      let wiccaNewsMode = "global"; // "global" | "local"
+      let wiccaNewsMode = "global";
       const modeBtn = document.getElementById("newsFlagToggleBtn");
       const modeLabel = document.getElementById("newsModeLabel");
 
@@ -1421,11 +1406,11 @@
         if (document.hidden || newsPool.length <= 1) return;
 
         const timerId = setInterval(() => {
-          if (newsRotatorTimer !== timerId) {
+          if (newsRotatorTimer !== timerId || document.hidden) {
             clearInterval(timerId);
             return;
           }
-          if (document.hidden || !newsPool.length) return;
+          if (!newsPool.length) return;
           newsIndex = (newsIndex + 1) % newsPool.length;
           applyNewsSlide(newsPool[newsIndex], true);
         }, 5000);
@@ -1433,14 +1418,39 @@
         newsRotatorTimer = timerId;
       }
 
+      function scheduleNewsRetry() {
+        if (newsPool.length > 0 || newsBootAttempts >= 6 || document.hidden) return;
+        newsBootAttempts += 1;
+        clearTimeout(newsBootTimer);
+        newsBootTimer = setTimeout(() => {
+          refreshNews(wiccaNewsMode);
+        }, 1500);
+      }
+
       function renderNews(list) {
-        const items = Array.isArray(list) ? list : (Array.isArray(list?.items) ? list.items : []);
+        const items = Array.isArray(list)
+          ? list
+          : (Array.isArray(list?.items) ? list.items : []);
         newsPool = items.filter((x) => String(x?.title || "").trim().length > 0);
-        if (!newsPool.length) return;
+
+        if (!newsPool.length) {
+          scheduleNewsRetry();
+          return;
+        }
+
+        newsBootAttempts = 0;
+        clearTimeout(newsBootTimer);
         newsIndex = 0;
         applyNewsSlide(newsPool[0], false);
         startNewsRotator();
       }
+
+      window.addEventListener("wicca:news-ready", (ev) => {
+        const payload = ev?.detail?.data;
+        if (payload !== undefined) {
+          renderNews(payload);
+        }
+      });
 
       async function refreshMarkets(geoCode = activeMarketGeo) {
         const cleanGeo = /^[A-Z]{2}$/.test(String(geoCode || "").trim().toUpperCase())
@@ -1469,10 +1479,13 @@
             const newsData = await newsRes.json();
             lastFeedSyncAt = Date.now();
             syncNewsModeBadge();
-            renderNews(newsData);
+            window.dispatchEvent(new CustomEvent("wicca:news-ready", { detail: { data: newsData } }));
+          } else {
+            scheduleNewsRetry();
           }
         } catch (err) {
           console.warn("[Wicca-News] Hata:", err);
+          scheduleNewsRetry();
         }
       }
 
@@ -1500,18 +1513,20 @@
           refreshNews(wiccaNewsMode);
         });
       }
-window.addEventListener("wicca:geo-changed", () => {
+
+      window.addEventListener("wicca:geo-changed", () => {
         if (wiccaNewsMode === "local") {
           syncNewsModeBadge();
           refreshNews("local");
         }
       });
 
-     document.addEventListener("visibilitychange", () => {
+      document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
           stopSp500Rotator();
           stopNewsRotator();
           stopFeedPoll();
+          clearTimeout(newsBootTimer);
           return;
         }
 
@@ -1527,6 +1542,8 @@ window.addEventListener("wicca:geo-changed", () => {
           if (newsPool.length > 1 && newsRotatorTimer === null) {
             startNewsRotator();
           }
+        } else {
+          refreshNews(wiccaNewsMode);
         }
 
         if (Date.now() - lastFeedSyncAt >= 60000) {
@@ -1546,6 +1563,8 @@ window.addEventListener("wicca:geo-changed", () => {
       refreshNews(wiccaNewsMode);
       startFeedPoll();
     })();
+
+    
   </script>
 </body>
 </html>
