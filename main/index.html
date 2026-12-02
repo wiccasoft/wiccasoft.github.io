@@ -1115,89 +1115,47 @@
         `;
       }
 
-      // --- S&P 500 ROTATOR ---
-      let sp500RotatorTimer = null;
-      let sp500FadeTimer = null;
+// --- S&P 500 ROTATOR ---
+      let sp500Timer = null;
       let currentSp500Pool = [];
       let sp500Index = 0;
-      const SP500_INTERVAL_MS = 3000;
 
       function stopSp500Rotator() {
-        if (sp500RotatorTimer !== null) {
-          clearInterval(sp500RotatorTimer);
-          sp500RotatorTimer = null;
-        }
-        if (sp500FadeTimer !== null) {
-          clearTimeout(sp500FadeTimer);
-          sp500FadeTimer = null;
-        }
+        clearInterval(sp500Timer);
+        sp500Timer = null;
       }
 
-      function applySp500Text(item, withTransition = false) {
+      function applySp500Text(item) {
         const slotEl = document.getElementById("sp500TextSlot");
         if (!slotEl || !item) return;
-
-        if (sp500FadeTimer !== null) {
-          clearTimeout(sp500FadeTimer);
-          sp500FadeTimer = null;
-        }
-
-        const nextHtml = buildChipInnerHtml(item);
-        if (!withTransition) {
-          slotEl.classList.remove("is-fading");
-          if (slotEl.innerHTML !== nextHtml) {
-            slotEl.innerHTML = nextHtml;
-          }
-          return;
-        }
-
-        slotEl.classList.add("is-fading");
-        sp500FadeTimer = setTimeout(() => {
-          sp500FadeTimer = null;
-          const target = document.getElementById("sp500TextSlot");
-          if (!target) return;
-          target.innerHTML = nextHtml;
-          requestAnimationFrame(() => {
-            target.classList.remove("is-fading");
-          });
-        }, 220);
+        slotEl.classList.remove("is-fading");
+        slotEl.innerHTML = buildChipInnerHtml(item);
       }
 
       function startSp500Interval() {
         stopSp500Rotator();
         if (document.hidden || currentSp500Pool.length <= 1) return;
 
-        const timerId = setInterval(() => {
-          if (sp500RotatorTimer !== timerId || document.hidden) {
-            clearInterval(timerId);
-            return;
-          }
+        sp500Timer = setInterval(() => {
+          if (document.hidden || currentSp500Pool.length <= 1) return;
           sp500Index = (sp500Index + 1) % currentSp500Pool.length;
-          applySp500Text(currentSp500Pool[sp500Index], true);
-        }, SP500_INTERVAL_MS);
-
-        sp500RotatorTimer = timerId;
+          applySp500Text(currentSp500Pool[sp500Index]);
+        }, 3000);
       }
 
       function syncSp500Rotator(sp500Pool) {
-        const nextPool = Array.isArray(sp500Pool) ? sp500Pool : [];
-        if (!nextPool.length) {
-          currentSp500Pool = [];
-          sp500Index = 0;
+        currentSp500Pool = Array.isArray(sp500Pool) ? sp500Pool : [];
+        sp500Index = 0;
+
+        if (!currentSp500Pool.length) {
           stopSp500Rotator();
           return;
         }
 
-        currentSp500Pool = nextPool;
-        if (sp500Index >= currentSp500Pool.length) {
-          sp500Index = 0;
-        }
-
-        applySp500Text(currentSp500Pool[sp500Index], false);
-        if (sp500RotatorTimer === null) {
-          startSp500Interval();
-        }
+        applySp500Text(currentSp500Pool[0]);
+        startSp500Interval();
       }
+
 
       function ensureTrioSkeleton() {
         const targetContainer = aboveWeatherSlot || feedEl;
@@ -1521,7 +1479,7 @@
         }
       });
 
-      document.addEventListener("visibilitychange", () => {
+document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
           stopSp500Rotator();
           stopNewsRotator();
@@ -1531,8 +1489,8 @@
         }
 
         if (currentSp500Pool.length) {
-          applySp500Text(currentSp500Pool[sp500Index], false);
-          if (currentSp500Pool.length > 1 && sp500RotatorTimer === null) {
+          applySp500Text(currentSp500Pool[sp500Index]);
+          if (currentSp500Pool.length > 1 && sp500Timer === null) {
             startSp500Interval();
           }
         }
