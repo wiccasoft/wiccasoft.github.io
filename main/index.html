@@ -354,35 +354,56 @@
       color: var(--text-main);
     }
 
-    .news-card {
+    .news-single-box {
+      width: 100%;
       background: var(--surface);
       border: 1px solid var(--surface-border);
       border-radius: var(--radius);
-      padding: 12px 14px;
+      padding: 14px 16px;
+      min-height: 112px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      justify-content: center;
+      gap: 6px;
       cursor: pointer;
       transition: border-color 0.15s ease, transform 0.12s ease;
     }
 
-    .news-card:active {
+    .news-single-box:active {
       transform: scale(0.985);
       border-color: var(--accent);
     }
 
-    .news-meta {
-      font-size: 0.7rem;
+    .news-slide-slot {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .news-slide-slot.is-fading {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+
+    .news-single-box .news-meta {
+      font-size: clamp(0.76rem, 2.6vw, 0.88rem);
       letter-spacing: 0.04em;
       color: var(--accent);
       text-transform: uppercase;
     }
 
-    .news-title {
-      font-size: 0.88rem;
-      font-weight: 500;
+    .news-single-box .news-title {
+      font-size: clamp(1.06rem, 4.2vw, 1.32rem);
+      font-weight: 600;
       color: var(--text-main);
-      line-height: 1.38;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
     }
 
     .fav-dock {
@@ -517,42 +538,6 @@
       gap: 8px;
       margin-top: 4px;
     }
-
-
-.news-single-box {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-      min-height: 78px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.12s ease;
-    }
-
-    .news-single-box:active {
-      transform: scale(0.985);
-      border-color: var(--accent);
-    }
-
-    .news-slide-slot {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-
-    .news-slide-slot.is-fading {
-      opacity: 0;
-      transform: translateY(-5px);
-    }
-
   </style>
 </head>
 <body>
@@ -609,7 +594,7 @@
     </section>
 
     <section class="feed-grid" id="feedContainer">
-      <!-- AppServ'den gelecek haber kartları buraya eklenecek -->
+      <!-- AppServ'den gelecek haber kutusu buraya eklenecek -->
     </section>
 
     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;">
@@ -625,7 +610,6 @@
         🌐 GLOBAL
       </button>
     </div>
-
   </main>
 
   <script>
@@ -1302,181 +1286,10 @@
         syncSp500Rotator(sp500Pool);
       }
 
-
-
       let lastFeedSyncAt = 0;
       let feedPollTimer = null;
 
-      async function refreshMarkets(geoCode = activeMarketGeo) {
-        const cleanGeo = /^[A-Z]{2}$/.test(String(geoCode || "").trim().toUpperCase())
-          ? String(geoCode).trim().toUpperCase()
-          : "TR";
-        activeMarketGeo = cleanGeo;
-
-        try {
-          const res = await fetch(`http://127.0.0.1:1337/markets?geo=${encodeURIComponent(cleanGeo)}`, {
-            cache: "no-store"
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const data = await res.json();
-          lastFeedSyncAt = Date.now();
-          renderMarkets(data);
-        } catch (err) {
-          console.warn("[Wicca-Markets] Hata:", err);
-        }
-      }
-
-      async function refreshNews() {
-        try {
-          const newsRes = await fetch("http://127.0.0.1:1337/getnews", { cache: "no-store" });
-          if (newsRes.ok) {
-            const newsData = await newsRes.json();
-            lastFeedSyncAt = Date.now();
-            renderNews(newsData);
-          }
-        } catch (err) {
-          console.warn("[Wicca-News] Hata:", err);
-        }
-      }
-
-      function stopFeedPoll() {
-        if (feedPollTimer) {
-          clearInterval(feedPollTimer);
-          feedPollTimer = null;
-        }
-      }
-
-      function startFeedPoll() {
-        stopFeedPoll();
-        if (document.hidden) return;
-        feedPollTimer = setInterval(() => {
-          if (document.hidden) return;
-          refreshMarkets(activeMarketGeo);
-          refreshNews();
-        }, 60000);
-      }
-
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-          stopSp500Rotator();
-          stopFeedPoll();
-        } else {
-          if (currentSp500Pool.length) {
-            applySp500Text(currentSp500Pool[sp500Index], false);
-            startSp500Interval();
-          }
-          if (Date.now() - lastFeedSyncAt >= 60000) {
-            refreshMarkets(activeMarketGeo);
-            refreshNews();
-          }
-          startFeedPoll();
-        }
-      });
-
-      triggerMarketsRefresh = refreshMarkets;
-
-
-      let newsPool = [];
-      let newsIndex = 0;
-      let newsRotatorTimer = null;
-      let newsFadeTimer = null;
-
-      function renderSingleNewsItem(item) {
-        if (!item) return "";
-        const title = String(item?.title || "").trim();
-        const link = String(item?.link || "").trim();
-        const source = String(item?.source || "").trim();
-        const dateStr = String(item?.pubDate || "").replace(/\+\d{4}$/, "").trim();
-        if (!title) return "";
-
-        const metaParts = [source || "SON DAKİKA"];
-        if (dateStr) metaParts.push(dateStr);
-
-        return `
-          <div class="news-single-box" data-url="${escapeHtml(link)}">
-            <div class="news-slide-slot" id="newsSlideSlot">
-              <span class="news-meta">${escapeHtml(metaParts.join(" • "))}</span>
-              <div class="news-title">${escapeHtml(title)}</div>
-            </div>
-          </div>
-        `;
-      }
-
-      function bindNewsBoxClick() {
-        const box = newsSlot.querySelector(".news-single-box");
-        if (!box) return;
-        box.addEventListener("click", () => {
-          const target = box.getAttribute("data-url");
-          if (target) openSite(target);
-        });
-      }
-
-      function applyNewsSlide(item, withTransition = false) {
-        if (!item) return;
-        if (newsFadeTimer) {
-          clearTimeout(newsFadeTimer);
-          newsFadeTimer = null;
-        }
-
-        if (!withTransition || !document.getElementById("newsSlideSlot")) {
-          newsSlot.innerHTML = renderSingleNewsItem(item);
-          bindNewsBoxClick();
-          return;
-        }
-
-        const slot = document.getElementById("newsSlideSlot");
-        slot.classList.add("is-fading");
-
-        newsFadeTimer = setTimeout(() => {
-          newsSlot.innerHTML = renderSingleNewsItem(item);
-          bindNewsBoxClick();
-          const nextSlot = document.getElementById("newsSlideSlot");
-          if (nextSlot) {
-            nextSlot.classList.add("is-fading");
-            requestAnimationFrame(() => {
-              nextSlot.classList.remove("is-fading");
-            });
-          }
-        }, 240);
-      }
-
-      function stopNewsRotator() {
-        if (newsRotatorTimer) {
-          clearInterval(newsRotatorTimer);
-          newsRotatorTimer = null;
-        }
-        if (newsFadeTimer) {
-          clearTimeout(newsFadeTimer);
-          newsFadeTimer = null;
-        }
-      }
-
-      function startNewsRotator() {
-        stopNewsRotator();
-        if (document.hidden || newsPool.length <= 1) return;
-
-        newsRotatorTimer = setInterval(() => {
-          if (document.hidden || !newsPool.length) return;
-          newsIndex = (newsIndex + 1) % newsPool.length;
-          applyNewsSlide(newsPool[newsIndex], true);
-        }, 3000);
-      }
-
-      function renderNews(list) {
-        if (!Array.isArray(list) || !list.length) return;
-        newsPool = list.filter((x) => String(x?.title || "").trim().length > 0);
-        if (!newsPool.length) return;
-        newsIndex = 0;
-        applyNewsSlide(newsPool[0], false);
-        startNewsRotator();
-      }
-
-      refreshMarkets(activeMarketGeo);
-      refreshNews();
-      startFeedPoll();
-    })();
-
-let wiccaNewsMode = "global"; // "global" | "local"
+      let wiccaNewsMode = "global"; // "global" | "local"
       const modeBtn = document.getElementById("newsFlagToggleBtn");
       const modeLabel = document.getElementById("newsModeLabel");
 
@@ -1587,6 +1400,25 @@ let wiccaNewsMode = "global"; // "global" | "local"
         startNewsRotator();
       }
 
+      async function refreshMarkets(geoCode = activeMarketGeo) {
+        const cleanGeo = /^[A-Z]{2}$/.test(String(geoCode || "").trim().toUpperCase())
+          ? String(geoCode).trim().toUpperCase()
+          : "TR";
+        activeMarketGeo = cleanGeo;
+
+        try {
+          const res = await fetch(`http://127.0.0.1:1337/markets?geo=${encodeURIComponent(cleanGeo)}`, {
+            cache: "no-store"
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          lastFeedSyncAt = Date.now();
+          renderMarkets(data);
+        } catch (err) {
+          console.warn("[Wicca-Markets] Hata:", err);
+        }
+      }
+
       async function refreshNews(mode = wiccaNewsMode) {
         try {
           const query = `mode=${encodeURIComponent(mode)}&country=${encodeURIComponent(activeMarketGeo)}`;
@@ -1600,6 +1432,23 @@ let wiccaNewsMode = "global"; // "global" | "local"
         } catch (err) {
           console.warn("[Wicca-News] Hata:", err);
         }
+      }
+
+      function stopFeedPoll() {
+        if (feedPollTimer) {
+          clearInterval(feedPollTimer);
+          feedPollTimer = null;
+        }
+      }
+
+      function startFeedPoll() {
+        stopFeedPoll();
+        if (document.hidden) return;
+        feedPollTimer = setInterval(() => {
+          if (document.hidden) return;
+          refreshMarkets(activeMarketGeo);
+          refreshNews(wiccaNewsMode);
+        }, 60000);
       }
 
       if (modeBtn) {
@@ -1619,19 +1468,33 @@ let wiccaNewsMode = "global"; // "global" | "local"
 
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
+          stopSp500Rotator();
           stopNewsRotator();
-        } else if (newsPool.length) {
-          applyNewsSlide(newsPool[newsIndex], false);
-          startNewsRotator();
+          stopFeedPoll();
+        } else {
+          if (currentSp500Pool.length) {
+            applySp500Text(currentSp500Pool[sp500Index], false);
+            startSp500Interval();
+          }
+          if (newsPool.length) {
+            applyNewsSlide(newsPool[newsIndex], false);
+            startNewsRotator();
+          }
+          if (Date.now() - lastFeedSyncAt >= 60000) {
+            refreshMarkets(activeMarketGeo);
+            refreshNews(wiccaNewsMode);
+          }
+          startFeedPoll();
         }
       });
+
+      triggerMarketsRefresh = refreshMarkets;
 
       syncNewsModeBadge();
       refreshMarkets(activeMarketGeo);
       refreshNews(wiccaNewsMode);
       startFeedPoll();
     })();
-
   </script>
 </body>
 </html>
