@@ -6,17 +6,15 @@
     <title>WICCA MAP</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
-    html, body {
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        background-color: #0D0D11;
-    }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0D0D11;
+        }
 
-
-    
         #map {
             width: 100%;
             height: 100%;
@@ -26,7 +24,7 @@
         .map-controls {
             position: fixed;
             right: 12px;
-            bottom: 72px; /* Alt banner ve navbar'ın üstünde kalsın */
+            bottom: 72px;
             z-index: 1000;
             display: flex;
             flex-direction: column;
@@ -52,51 +50,51 @@
             background: rgba(83, 143, 205, 0.35);
         }
 
-        /* Karanlık kokpit temasına uyum için hafif ters çevirme */
         .leaflet-tile-pane {
             filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
         }
 
-
-
         .top-almanac {
-    position: fixed;
-    top: 10px;
-    left: 10px;
-    right: 10px;
-    z-index: 1050;
-    background: rgba(13, 13, 17, 0.92);
-    border: 1px solid rgba(187, 134, 252, 0.45);
-    border-radius: 12px;
-    color: #fff;
-    font-family: system-ui, sans-serif;
-    backdrop-filter: blur(8px);
-  }
-  .top-almanac-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 12px;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .top-almanac-body {
-    display: none;
-    padding: 8px 12px 12px;
-    border-top: 1px solid rgba(255,255,255,0.12);
-    font-size: 12px;
-    line-height: 1.45;
-  }
-  .top-almanac.open .top-almanac-body {
-    display: block;
-  }
-  .almanac-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px 12px;
-    margin-top: 6px;
-  }
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            z-index: 1050;
+            background: rgba(13, 13, 17, 0.92);
+            border: 1px solid rgba(187, 134, 252, 0.45);
+            border-radius: 12px;
+            color: #fff;
+            font-family: system-ui, sans-serif;
+            backdrop-filter: blur(8px);
+        }
 
+        .top-almanac-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .top-almanac-body {
+            display: none;
+            padding: 8px 12px 12px;
+            border-top: 1px solid rgba(255,255,255,0.12);
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .top-almanac.open .top-almanac-body {
+            display: block;
+        }
+
+        .almanac-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 12px;
+            margin-top: 6px;
+        }
     </style>
 </head>
 
@@ -159,12 +157,8 @@ document.getElementById("btnCenter").addEventListener("click", () => {
     map.setView([initialLat, initialLng], 15, { animate: true });
 });
 
-
-
-
 async function fetchAlmanacData(lat, lng, fallbackCity) {
     try {
-        // 1. GPS koordinatına en yakın Wikipedia maddesini bul
         const geoUrl =
             `https://tr.wikipedia.org/w/api.php?action=query&list=geosearch` +
             `&gscoord=${lat}|${lng}&gsradius=3000&gslimit=3&format=json&origin=*`;
@@ -176,7 +170,6 @@ async function fetchAlmanacData(lat, lng, fallbackCity) {
         const title = hits[0]?.title || fallbackCity;
         const distMeters = hits[0]?.dist ? Math.round(hits[0].dist) : null;
 
-        // 2. Madde özetini ve ham metnini çek
         const detailUrl =
             `https://tr.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages|revisions` +
             `&rvprop=content&rvslots=main&exintro=1&explaintext=1&pithumbsize=240` +
@@ -194,7 +187,6 @@ async function fetchAlmanacData(lat, lng, fallbackCity) {
         const extract = (page.extract || "").slice(0, 220);
         const wikitext = page.revisions?.[0]?.slots?.main?.["*"] || "";
 
-        // Wikitext bilgi kutularından olası nüfus satırını yakalamaya çalışır
         const popMatch =
             wikitext.match(/\|\s*nüfus(?:_toplam|_şehir|_merkez)?\s*=\s*([^\n|]+)/i) ||
             extract.match(/nüfusu\s+([\d.\s]+)(?:\s+olan|\s+kişi)?/i);
@@ -213,7 +205,6 @@ async function fetchAlmanacData(lat, lng, fallbackCity) {
         return null;
     }
 }
-
 
 async function updateMarkerAlmanac(lat, lng) {
     const almanac = await fetchAlmanacData(lat, lng, city);
@@ -263,27 +254,30 @@ async function syncLiveStatus() {
         if (panUnlocked) {
             map.panTo([lat, lon], { animate: true });
         }
-    } catch (_) {
-        // Lokal sunucu henüz hazır değilse sessizce geç
-    }
+    } catch (_) {}
 }
 
-let panUnlocked = false; // false: swipe öncelikli (harita kilitli), true: harita pan/zoom aktif
+let panUnlocked = false;
 const btnLock = document.getElementById("btnLock");
 
 function setMapPanUnlocked(unlocked) {
     panUnlocked = Boolean(unlocked);
 
-if (panUnlocked) {
-    map.dragging.enable();
-    map.touchZoom.enable();
-    map.doubleClickZoom.enable();
-    map.invalidateSize();
-    if (map.dragging && map.dragging._draggable) {
-        map.dragging._draggable._enabled = false;
-        map.dragging._draggable.enable();
-    }
-}else {
+    if (panUnlocked) {
+        map.dragging.enable();
+        map.touchZoom.enable();
+        map.doubleClickZoom.enable();
+        map.invalidateSize();
+        if (map.dragging && map.dragging._draggable) {
+            map.dragging._draggable._enabled = false;
+            map.dragging._draggable.enable();
+        }
+        if (btnLock) {
+            btnLock.textContent = "🔓";
+            btnLock.title = "Harita Serbest (Kilitlemek İçin Bas)";
+            btnLock.style.borderColor = "rgba(83, 143, 205, 0.85)";
+        }
+    } else {
         map.dragging.disable();
         map.touchZoom.disable();
         map.doubleClickZoom.disable();
@@ -297,7 +291,6 @@ if (panUnlocked) {
     sendPanLockToKotlin(panUnlocked);
 }
 
-// Butona tıklayınca aç/kapa
 if (btnLock) {
     btnLock.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -305,7 +298,6 @@ if (btnLock) {
     });
 }
 
-// Haritanın boş alanına tıklayınca aç/kapa (marker veya pop-up tıklamalarını bozmadan)
 map.on("click", (e) => {
     const target = e.originalEvent && e.originalEvent.target;
     if (target && target.closest(".leaflet-popup, .leaflet-marker-icon, .map-controls, .map-btn")) {
@@ -314,10 +306,7 @@ map.on("click", (e) => {
     setMapPanUnlocked(!panUnlocked);
 });
 
-// İlk açılışta swipe modunda başlat ve Kotlin'e bildir
 setMapPanUnlocked(false);
-
-
 
 const topAlmanacEl = document.getElementById("topAlmanac");
 const almanacToggleEl = document.getElementById("almanacToggle");
@@ -326,7 +315,6 @@ const almanacArrowEl = document.getElementById("almanacArrow");
 const almanacDescEl = document.getElementById("almanacDesc");
 const almanacStatsEl = document.getElementById("almanacStats");
 
-// Header içindeki tıklamaların haritaya/swipe'a karışmasını engelle
 L.DomEvent.disableClickPropagation(topAlmanacEl);
 L.DomEvent.disableScrollPropagation(topAlmanacEl);
 
@@ -342,102 +330,16 @@ function getZoomScaleLabel(zoom) {
     return { tier: "İl / Bölge", radiusMeters: 25000 };
 }
 
-async function fetchWikidataByQuery(searchText) {
-    const url =
-        `https://www.wikidata.org/w/api.php?action=wbsearchentities` +
-        `&search=${encodeURIComponent(searchText)}&language=tr&uselang=tr&limit=1&format=json&origin=*`;
-    const res = await fetch(url);
-    const data = await res.json();
-    const hit = data?.search?.[0];
-    if (!hit?.id) return null;
-
-    const entityUrl =
-        `https://www.wikidata.org/wiki/Special:EntityData/${hit.id}.json`;
-    const entRes = await fetch(entityUrl);
-    const entData = await entRes.json();
-    const entity = entData?.entities?.[hit.id];
-    if (!entity) return null;
-
-    const claims = entity.claims || {};
-    const getFirstAmount = (prop) => {
-        const val = claims[prop]?.[0]?.mainsnak?.datavalue?.value;
-        if (!val) return null;
-        if (typeof val.amount === "string") return val.amount.replace(/^\+/, "");
-        return null;
-    };
-
-    return {
-        qid: hit.id,
-        label: entity.labels?.tr?.value || hit.label || searchText,
-        description: entity.descriptions?.tr?.value || hit.description || "Açıklama yok",
-        population: getFirstAmount("P1082"),
-        areaKm2: getFirstAmount("P2046"),
-        elevationM: getFirstAmount("P2044")
-    };
+function getDistanceKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
-
-async function resolvePlaceByZoom(lat, lng, zoom) {
-    const scale = getZoomScaleLabel(zoom);
-    almanacTitleEl.textContent = `📍 ${scale.tier} · Z${zoom}`;
-
-    try {
-        // Nominatim ile koordinatın idari kırılımlarını al
-        const nomUrl =
-            `https://nominatim.openstreetmap.org/reverse?format=jsonv2` +
-            `&lat=${lat}&lon=${lng}&zoom=${Math.min(18, Math.max(3, zoom))}&accept-language=tr`;
-        const nomRes = await fetch(nomUrl);
-        const nom = await nomRes.json();
-        const addr = nom?.address || {};
-
-        let candidateName = city;
-        if (zoom >= 16) {
-            candidateName = addr.road || addr.neighbourhood || addr.suburb || addr.district || city;
-        } else if (zoom >= 14) {
-            candidateName = addr.neighbourhood || addr.suburb || addr.quarter || addr.district || city;
-        } else if (zoom >= 11) {
-            candidateName = addr.town || addr.city_district || addr.district || addr.county || city;
-        } else {
-            candidateName = addr.province || addr.state || addr.region || city;
-        }
-
-        almanacTitleEl.textContent = `📍 ${candidateName} · ${scale.tier}`;
-
-        const wd = await fetchWikidataByQuery(candidateName);
-        if (!wd) {
-            almanacDescEl.textContent = "Bu kademe için Wikidata kaydı bulunamadı.";
-            almanacStatsEl.innerHTML = "";
-            return;
-        }
-
-        almanacDescEl.textContent = `${wd.label} (${wd.qid}) — ${wd.description}`;
-        const rows = [
-        ["Nüfus", wd.populationText || "—"],
-        ["Alan", wd.areaKm2 ? `${Number(wd.areaKm2).toLocaleString("tr-TR")} km²` : "—"],
-        ["Rakım", wd.elevationM ? `${Number(wd.elevationM).toLocaleString("tr-TR")} m` : "—"],
-        ["Kademe", `${scale.tier} (Z${zoom})`]
-    ];
-
-        almanacStatsEl.innerHTML = rows
-            .map(([k, v]) => `<div><span style="opacity:0.65;">${k}:</span> <b>${v}</b></div>`)
-            .join("");
-    } catch (_) {
-        almanacDescEl.textContent = "Veri çekilirken ağ/servis gecikmesi oluştu.";
-    }
-}
-
-let almanacDebounceTimer = null;
-function scheduleAlmanacUpdate() {
-    clearTimeout(almanacDebounceTimer);
-    almanacDebounceTimer = setTimeout(() => {
-        const center = map.getCenter();
-        resolvePlaceByZoom(center.lat, center.lng, map.getZoom());
-    }, 650);
-}
-
-map.on("moveend", scheduleAlmanacUpdate);
-map.on("zoomend", scheduleAlmanacUpdate);
-resolvePlaceByZoom(initialLat, initialLng, map.getZoom());
-
 
 function extractBestPopulation(claims) {
     const list = claims?.P1082;
@@ -471,54 +373,6 @@ function extractBestPopulation(claims) {
     return valid[0];
 }
 
-
-async function fetchWikidataByQuery(searchText) {
-    const url =
-        `https://www.wikidata.org/w/api.php?action=wbsearchentities` +
-        `&search=${encodeURIComponent(searchText)}&language=tr&uselang=tr&limit=1&format=json&origin=*`;
-    const res = await fetch(url);
-    const data = await res.json();
-    const hit = data?.search?.[0];
-    if (!hit?.id) return null;
-
-    const entityUrl =
-        `https://www.wikidata.org/wiki/Special:EntityData/${hit.id}.json`;
-    const entRes = await fetch(entityUrl);
-    const entData = await entRes.json();
-    const entity = entData?.entities?.[hit.id];
-    if (!entity) return null;
-
-    const claims = entity.claims || {};
-    const getFirstAmount = (prop) => {
-        const val = claims[prop]?.[0]?.mainsnak?.datavalue?.value;
-        if (!val) return null;
-        if (typeof val.amount === "string") return val.amount.replace(/^\+/, "");
-        return null;
-    };
-
-    const popData = extractBestPopulation(claims);
-    let populationText = "—";
-    if (popData) {
-        const formatted = popData.num.toLocaleString("tr-TR");
-        populationText = popData.year ? `${formatted} (${popData.year})` : formatted;
-    } else {
-        const fallbackPop = await fetchWikiFallbackPopulation(entity.labels?.tr?.value || searchText);
-        if (fallbackPop) {
-            populationText = fallbackPop.toLocaleString("tr-TR");
-        }
-    }
-
-    return {
-        qid: hit.id,
-        label: entity.labels?.tr?.value || hit.label || searchText,
-        description: entity.descriptions?.tr?.value || hit.description || "Açıklama yok",
-        populationText,
-        areaKm2: getFirstAmount("P2046"),
-        elevationM: getFirstAmount("P2044")
-    };
-}
-
-// 1. Sadece Wikipedia'dan yedek nüfus sayısını çeken fonksiyon
 async function fetchWikiFallbackPopulation(title) {
     try {
         const url =
@@ -545,32 +399,138 @@ async function fetchWikiFallbackPopulation(title) {
     }
 }
 
-// 2. Bunu kendi fetchWikidataByQuery / resolvePlaceByZoom bloğunun içine koy
-async function buildStatsRows(entity, wd, scale, zoom, searchText) {
-    const claims = entity?.claims || {};
+async function fetchWikidataByQuery(searchText, provinceName, districtName, centerLat, centerLng) {
+    const queryText = `${searchText} ${districtName || ""} ${provinceName || ""}`.trim();
+    const url =
+        `https://www.wikidata.org/w/api.php?action=wbsearchentities` +
+        `&search=${encodeURIComponent(queryText)}&language=tr&uselang=tr&limit=5&format=json&origin=*`;
+
+    const res = await fetch(url);
+    const data = await res.json();
+    const hits = data?.search || [];
+    if (hits.length === 0) return null;
+
+    const provLower = (provinceName || "").toLocaleLowerCase("tr-TR");
+    const distLower = (districtName || "").toLocaleLowerCase("tr-TR");
+
+    const validHits = hits.filter((h) => {
+        const desc = (h.description || "").toLocaleLowerCase("tr-TR");
+        if (provLower && !provLower.includes("bursa") && desc.includes("bursa")) return false;
+        return (provLower && desc.includes(provLower)) || (distLower && desc.includes(distLower));
+    });
+
+    const candidateHit = validHits[0] || hits[0];
+    if (!candidateHit?.id) return null;
+
+    const entityUrl = `https://www.wikidata.org/wiki/Special:EntityData/${candidateHit.id}.json`;
+    const entRes = await fetch(entityUrl);
+    const entData = await entRes.json();
+    const entity = entData?.entities?.[candidateHit.id];
+    if (!entity) return null;
+
+    const claims = entity.claims || {};
+
+    const coordVal = claims.P625?.[0]?.mainsnak?.datavalue?.value;
+    if (coordVal && typeof coordVal.latitude === "number" && typeof coordVal.longitude === "number") {
+        const distKm = getDistanceKm(centerLat, centerLng, coordVal.latitude, coordVal.longitude);
+        if (distKm > 30) {
+            return null;
+        }
+    } else if (validHits.length === 0) {
+        return null;
+    }
+
+    const getFirstAmount = (prop) => {
+        const val = claims[prop]?.[0]?.mainsnak?.datavalue?.value;
+        if (!val) return null;
+        return typeof val.amount === "string" ? val.amount.replace(/^\+/, "") : null;
+    };
+
     const popData = extractBestPopulation(claims);
     let populationText = "—";
-
     if (popData) {
         const formatted = popData.num.toLocaleString("tr-TR");
         populationText = popData.year ? `${formatted} (${popData.year})` : formatted;
     } else {
-        const fallbackPop = await fetchWikiFallbackPopulation(entity?.labels?.tr?.value || searchText);
+        const fallbackPop = await fetchWikiFallbackPopulation(entity.labels?.tr?.value || searchText);
         if (fallbackPop) {
             populationText = fallbackPop.toLocaleString("tr-TR");
         }
     }
 
-    return [
-        ["Nüfus", populationText],
-        ["Alan", wd.areaKm2 ? `${Number(wd.areaKm2).toLocaleString("tr-TR")} km²` : "—"],
-        ["Rakım", wd.elevationM ? `${Number(wd.elevationM).toLocaleString("tr-TR")} m` : "—"],
-        ["Kademe", `${scale.tier} (Z${zoom})`]
-    ];
+    return {
+        qid: candidateHit.id,
+        label: entity.labels?.tr?.value || candidateHit.label || searchText,
+        description: entity.descriptions?.tr?.value || candidateHit.description || "Açıklama yok",
+        populationText,
+        areaKm2: getFirstAmount("P2046"),
+        elevationM: getFirstAmount("P2044")
+    };
 }
 
+async function resolvePlaceByZoom(lat, lng, zoom) {
+    const scale = getZoomScaleLabel(zoom);
+    almanacTitleEl.textContent = `📍 ${scale.tier} · Z${zoom}`;
 
+    try {
+        const nomUrl =
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2` +
+            `&lat=${lat}&lon=${lng}&zoom=${Math.min(18, Math.max(3, zoom))}&accept-language=tr`;
+        const nomRes = await fetch(nomUrl);
+        const nom = await nomRes.json();
+        const addr = nom?.address || {};
 
+        let candidateName = city;
+        if (zoom >= 16) {
+            candidateName = addr.road || addr.neighbourhood || addr.suburb || addr.district || city;
+        } else if (zoom >= 14) {
+            candidateName = addr.neighbourhood || addr.suburb || addr.quarter || addr.district || city;
+        } else if (zoom >= 11) {
+            candidateName = addr.town || addr.city_district || addr.district || addr.county || city;
+        } else {
+            candidateName = addr.province || addr.state || addr.region || city;
+        }
+
+        almanacTitleEl.textContent = `📍 ${candidateName} · ${scale.tier}`;
+
+        const provinceName = addr.province || addr.state || city;
+        const districtName = addr.town || addr.city_district || addr.district || "";
+
+        const wd = await fetchWikidataByQuery(candidateName, provinceName, districtName, lat, lng);
+        if (!wd) {
+            almanacDescEl.textContent = `${provinceName}${districtName ? ` / ${districtName}` : ""} sınırları içinde bu kademe için ek Wikidata kaydı yok.`;
+            almanacStatsEl.innerHTML = "";
+            return;
+        }
+
+        almanacDescEl.textContent = `${wd.label} (${wd.qid}) — ${wd.description}`;
+        const rows = [
+            ["Nüfus", wd.populationText || "—"],
+            ["Alan", wd.areaKm2 ? `${Number(wd.areaKm2).toLocaleString("tr-TR")} km²` : "—"],
+            ["Rakım", wd.elevationM ? `${Number(wd.elevationM).toLocaleString("tr-TR")} m` : "—"],
+            ["Kademe", `${scale.tier} (Z${zoom})`]
+        ];
+
+        almanacStatsEl.innerHTML = rows
+            .map(([k, v]) => `<div><span style="opacity:0.65;">${k}:</span> <b>${v}</b></div>`)
+            .join("");
+    } catch (_) {
+        almanacDescEl.textContent = "Veri çekilirken ağ/servis gecikmesi oluştu.";
+    }
+}
+
+let almanacDebounceTimer = null;
+function scheduleAlmanacUpdate() {
+    clearTimeout(almanacDebounceTimer);
+    almanacDebounceTimer = setTimeout(() => {
+        const center = map.getCenter();
+        resolvePlaceByZoom(center.lat, center.lng, map.getZoom());
+    }, 650);
+}
+
+map.on("moveend", scheduleAlmanacUpdate);
+map.on("zoomend", scheduleAlmanacUpdate);
+resolvePlaceByZoom(initialLat, initialLng, map.getZoom());
 </script>
 </body>
 </html>
