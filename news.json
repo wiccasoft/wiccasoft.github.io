@@ -1,17 +1,23 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "global": [
     {
-      "title": "Küresel piyasalarda teknoloji hisseleri yakından izleniyor",
-      "link": "https://wiccasoft.xyz/",
-      "pubDate": "02 Dec 2026 14:50",
-      "source": "Wicca Global"
+      "title": "Global leaders convene on energy and trade stability",
+      "link": "https://www.bbc.com/news/world",
+      "pubDate": "02 Dec 2026 14:30",
+      "source": "BBC World"
     },
     {
-      "title": "Yapay zeka ve mobil yazılım tarafında yeni sürümler öne çıkıyor",
-      "link": "https://wiccasoft.xyz/",
-      "pubDate": "02 Dec 2026 14:30",
-      "source": "Wicca Tech"
+      "title": "Climate summit sets new targets for grid resilience",
+      "link": "https://www.theguardian.com/world",
+      "pubDate": "02 Dec 2026 14:15",
+      "source": "The Guardian"
+    },
+    {
+      "title": "Markets weigh central bank signals amid shifting supply chains",
+      "link": "https://www.nytimes.com/section/world",
+      "pubDate": "02 Dec 2026 14:00",
+      "source": "NYT World"
     }
   ],
   "local": {
@@ -19,13 +25,13 @@
       {
         "title": "İstanbul'da günün öne çıkan gündem ve ulaşım gelişmeleri",
         "link": "https://wiccasoft.xyz/",
-        "pubDate": "02 Dec 2026 14:45",
+        "pubDate": "02 Dec 2026 14:40",
         "source": "Wicca TR"
       },
       {
         "title": "Borsa İstanbul ve kur piyasasında son hareketler",
         "link": "https://wiccasoft.xyz/",
-        "pubDate": "02 Dec 2026 14:20",
+        "pubDate": "02 Dec 2026 14:10",
         "source": "Wicca Piyasa"
       }
     ]
