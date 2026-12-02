@@ -1165,7 +1165,7 @@
           if (document.hidden || !currentSp500Pool.length) return;
           sp500Index = (sp500Index + 1) % currentSp500Pool.length;
           applySp500Text(currentSp500Pool[sp500Index], true);
-        }, 3000);
+        }, 5000);
       }
 
       function syncSp500Rotator(sp500Pool) {
@@ -1388,7 +1388,7 @@
           if (document.hidden || !newsPool.length) return;
           newsIndex = (newsIndex + 1) % newsPool.length;
           applyNewsSlide(newsPool[newsIndex], true);
-        }, 3000);
+        }, 6000);
       }
 
       function renderNews(list) {
