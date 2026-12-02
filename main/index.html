@@ -1507,27 +1507,35 @@ window.addEventListener("wicca:geo-changed", () => {
         }
       });
 
-      document.addEventListener("visibilitychange", () => {
+     document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
           stopSp500Rotator();
           stopNewsRotator();
           stopFeedPoll();
-        } else {
-          if (currentSp500Pool.length && sp500RotatorTimer === null) {
-            applySp500Text(currentSp500Pool[sp500Index], false);
+          return;
+        }
+
+        if (currentSp500Pool.length) {
+          applySp500Text(currentSp500Pool[sp500Index], false);
+          if (currentSp500Pool.length > 1 && sp500RotatorTimer === null) {
             startSp500Interval();
           }
-          if (newsPool.length && newsRotatorTimer === null) {
-            applyNewsSlide(newsPool[newsIndex], false);
+        }
+
+        if (newsPool.length) {
+          applyNewsSlide(newsPool[newsIndex], false);
+          if (newsPool.length > 1 && newsRotatorTimer === null) {
             startNewsRotator();
           }
-          if (Date.now() - lastFeedSyncAt >= 60000) {
-            refreshMarkets(activeMarketGeo);
-            refreshNews(wiccaNewsMode);
-          }
-          if (feedPollTimer === null) {
-            startFeedPoll();
-          }
+        }
+
+        if (Date.now() - lastFeedSyncAt >= 60000) {
+          refreshMarkets(activeMarketGeo);
+          refreshNews(wiccaNewsMode);
+        }
+
+        if (feedPollTimer === null) {
+          startFeedPoll();
         }
       });
 
