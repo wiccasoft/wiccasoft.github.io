@@ -575,6 +575,21 @@
     <section class="feed-grid" id="feedContainer">
       <!-- AppServ'den gelecek haber kartları buraya eklenecek -->
     </section>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;">
+      <span id="newsModeLabel" style="font-size:0.75rem; color:var(--text-muted); letter-spacing:0.05em;">
+        HABER AKIŞI • GLOBAL
+      </span>
+      <button
+        type="button"
+        id="newsFlagToggleBtn"
+        class="search-btn"
+        style="height:32px; padding:0 12px; font-size:0.75rem; border-radius:999px;"
+      >
+        🌐 GLOBAL
+      </button>
+    </div>
+
   </main>
 
   <script>
@@ -1350,6 +1365,81 @@
       refreshNews();
       startFeedPoll();
     })();
+
+let wiccaNewsMode = "global"; // "global" | "local"
+      const modeBtn = document.getElementById("newsFlagToggleBtn");
+      const modeLabel = document.getElementById("newsModeLabel");
+
+      function syncNewsModeBadge() {
+        const isLocal = wiccaNewsMode === "local";
+        if (modeBtn) {
+          modeBtn.textContent = isLocal ? `🇹🇷 LOCAL (${activeMarketGeo})` : "🌐 GLOBAL";
+        }
+        if (modeLabel) {
+          modeLabel.textContent = isLocal
+            ? `HABER AKIŞI • LOCAL (${activeMarketGeo})`
+            : "HABER AKIŞI • GLOBAL";
+        }
+      }
+
+      function renderNews(list) {
+        if (!Array.isArray(list) || !list.length) return;
+        newsSlot.innerHTML = list.slice(0, 8).map((item) => {
+          const title = String(item?.title || "").trim();
+          const link = String(item?.link || "").trim();
+          const source = String(item?.source || "").trim();
+          const dateStr = String(item?.pubDate || "").replace(/\+\d{4}$/, "").trim();
+          if (!title) return "";
+
+          const metaParts = [source || "SON DAKİKA"];
+          if (dateStr) metaParts.push(dateStr);
+
+          return `
+            <article class="news-card" data-url="${escapeHtml(link)}">
+              <span class="news-meta">${escapeHtml(metaParts.join(" • "))}</span>
+              <div class="news-title">${escapeHtml(title)}</div>
+            </article>
+          `;
+        }).join("");
+
+        newsSlot.querySelectorAll(".news-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const target = card.getAttribute("data-url");
+            if (target) openSite(target);
+          });
+        });
+      }
+
+      async function refreshNews(mode = wiccaNewsMode) {
+        try {
+          const query = `mode=${encodeURIComponent(mode)}&country=${encodeURIComponent(activeMarketGeo)}`;
+          const newsRes = await fetch(`http://127.0.0.1:1337/getnews?${query}`, { cache: "no-store" });
+          if (newsRes.ok) {
+            const newsData = await newsRes.json();
+            lastFeedSyncAt = Date.now();
+            syncNewsModeBadge();
+            renderNews(newsData);
+          }
+        } catch (err) {
+          console.warn("[Wicca-News] Hata:", err);
+        }
+      }
+
+      if (modeBtn) {
+        modeBtn.addEventListener("click", () => {
+          wiccaNewsMode = wiccaNewsMode === "global" ? "local" : "global";
+          syncNewsModeBadge();
+          refreshNews(wiccaNewsMode);
+        });
+      }
+
+      window.addEventListener("wicca:geo-changed", () => {
+        if (wiccaNewsMode === "local") {
+          syncNewsModeBadge();
+          refreshNews("local");
+        }
+      });
+
   </script>
 </body>
 </html>
