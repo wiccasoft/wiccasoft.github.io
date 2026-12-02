@@ -411,11 +411,11 @@ async function resolvePlaceByZoom(lat, lng, zoom) {
 
         almanacDescEl.textContent = `${wd.label} (${wd.qid}) — ${wd.description}`;
         const rows = [
-            ["Nüfus", wd.population ? Number(wd.population).toLocaleString("tr-TR") : "—"],
-            ["Alan", wd.areaKm2 ? `${Number(wd.areaKm2).toLocaleString("tr-TR")} km²` : "—"],
-            ["Rakım", wd.elevationM ? `${Number(wd.elevationM).toLocaleString("tr-TR")} m` : "—"],
-            ["Kademe", `${scale.tier} (Z${zoom})`]
-        ];
+        ["Nüfus", wd.populationText || "—"],
+        ["Alan", wd.areaKm2 ? `${Number(wd.areaKm2).toLocaleString("tr-TR")} km²` : "—"],
+        ["Rakım", wd.elevationM ? `${Number(wd.elevationM).toLocaleString("tr-TR")} m` : "—"],
+        ["Kademe", `${scale.tier} (Z${zoom})`]
+    ];
 
         almanacStatsEl.innerHTML = rows
             .map(([k, v]) => `<div><span style="opacity:0.65;">${k}:</span> <b>${v}</b></div>`)
@@ -469,6 +469,53 @@ function extractBestPopulation(claims) {
 
     valid.sort((a, b) => b.year - a.year);
     return valid[0];
+}
+
+
+async function fetchWikidataByQuery(searchText) {
+    const url =
+        `https://www.wikidata.org/w/api.php?action=wbsearchentities` +
+        `&search=${encodeURIComponent(searchText)}&language=tr&uselang=tr&limit=1&format=json&origin=*`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const hit = data?.search?.[0];
+    if (!hit?.id) return null;
+
+    const entityUrl =
+        `https://www.wikidata.org/wiki/Special:EntityData/${hit.id}.json`;
+    const entRes = await fetch(entityUrl);
+    const entData = await entRes.json();
+    const entity = entData?.entities?.[hit.id];
+    if (!entity) return null;
+
+    const claims = entity.claims || {};
+    const getFirstAmount = (prop) => {
+        const val = claims[prop]?.[0]?.mainsnak?.datavalue?.value;
+        if (!val) return null;
+        if (typeof val.amount === "string") return val.amount.replace(/^\+/, "");
+        return null;
+    };
+
+    const popData = extractBestPopulation(claims);
+    let populationText = "—";
+    if (popData) {
+        const formatted = popData.num.toLocaleString("tr-TR");
+        populationText = popData.year ? `${formatted} (${popData.year})` : formatted;
+    } else {
+        const fallbackPop = await fetchWikiFallbackPopulation(entity.labels?.tr?.value || searchText);
+        if (fallbackPop) {
+            populationText = fallbackPop.toLocaleString("tr-TR");
+        }
+    }
+
+    return {
+        qid: hit.id,
+        label: entity.labels?.tr?.value || hit.label || searchText,
+        description: entity.descriptions?.tr?.value || hit.description || "Açıklama yok",
+        populationText,
+        areaKm2: getFirstAmount("P2046"),
+        elevationM: getFirstAmount("P2044")
+    };
 }
 
 // 1. Sadece Wikipedia'dan yedek nüfus sayısını çeken fonksiyon
