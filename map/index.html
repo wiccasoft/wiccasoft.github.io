@@ -399,7 +399,20 @@ async function fetchWikiFallbackPopulation(title) {
     }
 }
 
+// İki koordinat arası kuş uçuşu mesafe (km)
+function getDistanceKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
 async function fetchWikidataByQuery(searchText, provinceName, districtName, centerLat, centerLng) {
+    // Aramayı ilçe ve il ile sınırlandırarak başlat
     const queryText = `${searchText} ${districtName || ""} ${provinceName || ""}`.trim();
     const url =
         `https://www.wikidata.org/w/api.php?action=wbsearchentities` +
@@ -413,12 +426,15 @@ async function fetchWikidataByQuery(searchText, provinceName, districtName, cent
     const provLower = (provinceName || "").toLocaleLowerCase("tr-TR");
     const distLower = (districtName || "").toLocaleLowerCase("tr-TR");
 
-    const validHits = hits.filter((h) => {
+    // 1. Önce açıklamasında (description) il veya ilçe adı geçenleri filtrele
+    const validHits = hits.filter(h => {
         const desc = (h.description || "").toLocaleLowerCase("tr-TR");
-        if (provLower && !provLower.includes("bursa") && desc.includes("bursa")) return false;
+        // Başka bir şehir adı geçiyorsa (örneğin Bursa) ve bizim ilimiz İstanbul ise direkt ele
+        if (provLower && desc.includes("bursa") && !provLower.includes("bursa")) return false;
         return (provLower && desc.includes(provLower)) || (distLower && desc.includes(distLower));
     });
 
+    // Eğer açıklamadan il/ilçe eşleşmesi çıkmadıysa ilk adayı koordinat testine sok
     const candidateHit = validHits[0] || hits[0];
     if (!candidateHit?.id) return null;
 
@@ -430,13 +446,16 @@ async function fetchWikidataByQuery(searchText, provinceName, districtName, cent
 
     const claims = entity.claims || {};
 
+    // 2. KATI COĞRAFİ SINIR KONTROLÜ (P625 Koordinat Doğrulaması)
     const coordVal = claims.P625?.[0]?.mainsnak?.datavalue?.value;
     if (coordVal && typeof coordVal.latitude === "number" && typeof coordVal.longitude === "number") {
         const distKm = getDistanceKm(centerLat, centerLng, coordVal.latitude, coordVal.longitude);
+        // Harita merkezinden 30 km'den uzaktaysa (başka il/bölge ise) reddet!
         if (distKm > 30) {
             return null;
         }
     } else if (validHits.length === 0) {
+        // Koordinatı yoksa ve açıklamasında da İstanbul/ilçe geçmiyorsa riske atma, gösterme
         return null;
     }
 
