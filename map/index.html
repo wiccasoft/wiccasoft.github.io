@@ -540,6 +540,42 @@ function scheduleAlmanacUpdate() {
 map.on("moveend", scheduleAlmanacUpdate);
 map.on("zoomend", scheduleAlmanacUpdate);
 resolvePlaceByZoom(initialLat, initialLng, map.getZoom());
+
+
+let lastZoomActionAt = 0;
+
+function triggerZoom(delta) {
+    const now = Date.now();
+    if (now - lastZoomActionAt < 180) return;
+    lastZoomActionAt = now;
+
+    const currentZoom = map.getZoom();
+    const minZ = map.getMinZoom();
+    const maxZ = map.getMaxZoom();
+    const nextZoom = Math.max(minZ, Math.min(maxZ, currentZoom + delta));
+
+    if (nextZoom !== currentZoom) {
+        map.setZoom(nextZoom, { animate: true });
+    }
+}
+
+function bindZoomButton(id, delta) {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+
+    const handler = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerZoom(delta);
+    };
+
+    btn.addEventListener("pointerup", handler);
+    btn.addEventListener("click", handler);
+}
+
+bindZoomButton("btnZoomIn", 1);
+bindZoomButton("btnZoomOut", -1);
+
 </script>
 </body>
 </html>
