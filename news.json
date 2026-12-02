@@ -1,0 +1,28 @@
+private fun readNewsCache(context: Context?, cacheKey: String): JSONObject? {
+    if (context == null) return null
+    return try {
+        val file = java.io.File(context.cacheDir, "$cacheKey.json")
+        if (!file.exists()) return null
+        JSONObject(file.readText(Charsets.UTF_8))
+    } catch (_: Exception) {
+        null
+    }
+}
+
+private fun writeNewsCache(
+    context: Context?,
+    cacheKey: String,
+    version: String,
+    items: JSONArray
+) {
+    if (context == null) return
+    try {
+        val file = java.io.File(context.cacheDir, "$cacheKey.json")
+        val payload = JSONObject().apply {
+            put("version", version)
+            put("savedAt", System.currentTimeMillis())
+            put("items", items)
+        }
+        file.writeText(payload.toString(), Charsets.UTF_8)
+    } catch (_: Exception) { }
+}
