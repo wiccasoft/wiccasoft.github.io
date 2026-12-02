@@ -815,7 +815,7 @@
         if (headerEl) {
           const locPart = locationTag ? ` (${locationTag})` : "";
           const weatherPart = weather ? ` • ${weather}` : "";
-          headerEl.innerHTML = `WICCA CORE CONSOLE:<br>${lat}:${lon}${locPart}${weatherPart}`;
+          headerEl.innerHTML = `${lat}:${lon}${locPart}${weatherPart}`;
         }
         if (subEl) {
           subEl.textContent = isOnline
