@@ -585,10 +585,10 @@
 
     <section class="core-console">
       <h1 class="core-title" id="consoleHeader">
-        WICCA CORE CONSOLE:<br />
+    
       </h1>
       <p class="core-sub" id="consoleSub">
-        System online. Use Search Console above to browse.
+       
       </p>
       <div id="aboveWeatherMarketSlot"></div>
     </section>
@@ -1165,7 +1165,7 @@
           if (document.hidden || !currentSp500Pool.length) return;
           sp500Index = (sp500Index + 1) % currentSp500Pool.length;
           applySp500Text(currentSp500Pool[sp500Index], true);
-        }, 5000);
+        }, 3000);
       }
 
       function syncSp500Rotator(sp500Pool) {
@@ -1388,7 +1388,7 @@
           if (document.hidden || !newsPool.length) return;
           newsIndex = (newsIndex + 1) % newsPool.length;
           applyNewsSlide(newsPool[newsIndex], true);
-        }, 6000);
+        }, 5000);
       }
 
       function renderNews(list) {
