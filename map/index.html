@@ -105,6 +105,63 @@ document.getElementById("btnCenter").addEventListener("click", () => {
     map.setView([initialLat, initialLng], 15, { animate: true });
 });
 
+
+
+
+async function fetchAlmanacData(lat, lng, fallbackCity) {
+    try {
+        // 1. GPS koordinatına en yakın Wikipedia maddesini bul
+        const geoUrl =
+            `https://tr.wikipedia.org/w/api.php?action=query&list=geosearch` +
+            `&gscoord=${lat}|${lng}&gsradius=3000&gslimit=3&format=json&origin=*`;
+
+        const geoRes = await fetch(geoUrl);
+        const geoJson = await geoRes.json();
+        const hits = geoJson?.query?.geosearch || [];
+
+        const title = hits[0]?.title || fallbackCity;
+        const distMeters = hits[0]?.dist ? Math.round(hits[0].dist) : null;
+
+        // 2. Madde özetini ve ham metnini çek
+        const detailUrl =
+            `https://tr.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages|revisions` +
+            `&rvprop=content&rvslots=main&exintro=1&explaintext=1&pithumbsize=240` +
+            `&titles=${encodeURIComponent(title)}&format=json&origin=*`;
+
+        const detailRes = await fetch(detailUrl);
+        const detailJson = await detailRes.json();
+        const pages = detailJson?.query?.pages || {};
+        const page = Object.values(pages)[0];
+
+        if (!page || page.missing !== undefined) {
+            return null;
+        }
+
+        const extract = (page.extract || "").slice(0, 220);
+        const wikitext = page.revisions?.[0]?.slots?.main?.["*"] || "";
+
+        // Wikitext bilgi kutularından olası nüfus satırını yakalamaya çalışır
+        const popMatch =
+            wikitext.match(/\|\s*nüfus(?:_toplam|_şehir|_merkez)?\s*=\s*([^\n|]+)/i) ||
+            extract.match(/nüfusu\s+([\d.\s]+)(?:\s+olan|\s+kişi)?/i);
+
+        const population = popMatch ? popMatch[1].replace(/[{}[\]]/g, "").trim() : "Bilgi kutusunda yok";
+
+        return {
+            title: page.title,
+            distMeters,
+            population,
+            extract,
+            thumb: page.thumbnail?.source || null,
+            url: `https://tr.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`
+        };
+    } catch (_) {
+        return null;
+    }
+}
+
+
+
 function sendPanLockToKotlin(unlocked) {
     const state = Boolean(unlocked);
     const bridges = [window.AndroidBridge, window.Android, window.WiccaApp];
