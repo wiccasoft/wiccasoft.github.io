@@ -1161,7 +1161,7 @@
         }, 250);
       }
 
-      function startSp500Interval() {
+function startSp500Interval() {
         stopSp500Rotator();
         if (document.hidden || currentSp500Pool.length <= 1) return;
 
@@ -1173,7 +1173,7 @@
           if (document.hidden || currentSp500Pool.length <= 1) return;
           sp500Index = (sp500Index + 1) % currentSp500Pool.length;
           applySp500Text(currentSp500Pool[sp500Index], true);
-        }, 3000);
+        }, 5000);
 
         sp500RotatorTimer = timerId;
       }
@@ -1186,6 +1186,22 @@
           stopSp500Rotator();
           return;
         }
+
+        const prevSig = currentSp500Pool.map((x) => `${x.label}|${x.price}|${x.change}`).join("||");
+        const nextSig = nextPool.map((x) => `${x.label}|${x.price}|${x.change}`).join("||");
+
+        if (prevSig !== nextSig) {
+          currentSp500Pool = nextPool;
+          if (sp500Index >= currentSp500Pool.length) {
+            sp500Index = 0;
+          }
+          applySp500Text(currentSp500Pool[sp500Index], false);
+        }
+
+        if (sp500RotatorTimer === null) {
+          startSp500Interval();
+        }
+      }
 
         const sameLength = currentSp500Pool.length === nextPool.length;
         currentSp500Pool = nextPool;
@@ -1490,17 +1506,17 @@
         }
       });
 
-      document.addEventListener("visibilitychange", () => {
+document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
           stopSp500Rotator();
           stopNewsRotator();
           stopFeedPoll();
         } else {
-          if (currentSp500Pool.length) {
+          if (currentSp500Pool.length && sp500RotatorTimer === null) {
             applySp500Text(currentSp500Pool[sp500Index], false);
             startSp500Interval();
           }
-          if (newsPool.length) {
+          if (newsPool.length && newsRotatorTimer === null) {
             applyNewsSlide(newsPool[newsIndex], false);
             startNewsRotator();
           }
@@ -1508,7 +1524,9 @@
             refreshMarkets(activeMarketGeo);
             refreshNews(wiccaNewsMode);
           }
-          startFeedPoll();
+          if (feedPollTimer === null) {
+            startFeedPoll();
+          }
         }
       });
 
