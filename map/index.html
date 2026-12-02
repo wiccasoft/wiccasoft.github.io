@@ -439,6 +439,91 @@ map.on("zoomend", scheduleAlmanacUpdate);
 resolvePlaceByZoom(initialLat, initialLng, map.getZoom());
 
 
+function extractBestPopulation(claims) {
+    const list = claims?.P1082;
+    if (!Array.isArray(list) || list.length === 0) return null;
+
+    const valid = list
+        .map((item) => {
+            const amountStr = item?.mainsnak?.datavalue?.value?.amount;
+            const num = amountStr ? Number(String(amountStr).replace(/^\+/, "")) : NaN;
+            const timeStr = item?.qualifiers?.P585?.[0]?.datavalue?.value?.time || "";
+            const yearMatch = timeStr.match(/\+?(\d{4})/);
+            const year = yearMatch ? Number(yearMatch[1]) : 0;
+            return {
+                num,
+                year,
+                rank: item?.rank || "normal"
+            };
+        })
+        .filter((x) => !Number.isNaN(x.num) && x.num > 0);
+
+    if (valid.length === 0) return null;
+
+    const preferred = valid
+        .filter((x) => x.rank === "preferred")
+        .sort((a, b) => b.year - a.year);
+    if (preferred.length > 0) {
+        return preferred[0];
+    }
+
+    valid.sort((a, b) => b.year - a.year);
+    return valid[0];
+}
+
+// 1. Sadece Wikipedia'dan yedek nüfus sayısını çeken fonksiyon
+async function fetchWikiFallbackPopulation(title) {
+    try {
+        const url =
+            `https://tr.wikipedia.org/w/api.php?action=query&prop=revisions` +
+            `&rvprop=content&rvslots=main&titles=${encodeURIComponent(title)}&format=json&origin=*`;
+        const res = await fetch(url);
+        const json = await res.json();
+        const page = Object.values(json?.query?.pages || {})[0];
+        const wikitext = page?.revisions?.[0]?.slots?.main?.["*"] || "";
+
+        const match = wikitext.match(/\|\s*(?:nüfus|toplam_nüfus|nüfus_toplam)\s*=\s*([^\n|]+)/i);
+        if (!match) return null;
+
+        const cleaned = match[1]
+            .replace(/<ref[^>]*>.*?<\/ref>/gi, "")
+            .replace(/<[^>]+>/g, "")
+            .replace(/[{}[\]]/g, "")
+            .trim();
+
+        const digits = cleaned.replace(/[^\d]/g, "");
+        return digits ? Number(digits) : null;
+    } catch (_) {
+        return null;
+    }
+}
+
+// 2. Bunu kendi fetchWikidataByQuery / resolvePlaceByZoom bloğunun içine koy
+async function buildStatsRows(entity, wd, scale, zoom, searchText) {
+    const claims = entity?.claims || {};
+    const popData = extractBestPopulation(claims);
+    let populationText = "—";
+
+    if (popData) {
+        const formatted = popData.num.toLocaleString("tr-TR");
+        populationText = popData.year ? `${formatted} (${popData.year})` : formatted;
+    } else {
+        const fallbackPop = await fetchWikiFallbackPopulation(entity?.labels?.tr?.value || searchText);
+        if (fallbackPop) {
+            populationText = fallbackPop.toLocaleString("tr-TR");
+        }
+    }
+
+    return [
+        ["Nüfus", populationText],
+        ["Alan", wd.areaKm2 ? `${Number(wd.areaKm2).toLocaleString("tr-TR")} km²` : "—"],
+        ["Rakım", wd.elevationM ? `${Number(wd.elevationM).toLocaleString("tr-TR")} m` : "—"],
+        ["Kademe", `${scale.tier} (Z${zoom})`]
+    ];
+}
+
+
+
 </script>
 </body>
 </html>
