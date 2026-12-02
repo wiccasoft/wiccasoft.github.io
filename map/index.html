@@ -161,6 +161,26 @@ async function fetchAlmanacData(lat, lng, fallbackCity) {
 }
 
 
+async function updateMarkerAlmanac(lat, lng) {
+    const almanac = await fetchAlmanacData(lat, lng, city);
+    let extraHtml = `<br><small style="opacity:0.75;">Almanaş verisi alınamadı</small>`;
+
+    if (almanac) {
+        extraHtml = `
+            <hr style="margin:6px 0;opacity:0.25;">
+            <div><b>Bölge:</b> ${almanac.title}${almanac.distMeters !== null ? ` (${almanac.distMeters} m)` : ""}</div>
+            <div><b>Nüfus:</b> ${almanac.population}</div>
+            <div style="margin-top:4px;font-size:12px;line-height:1.35;">${almanac.extract}${almanac.extract.length >= 220 ? "..." : ""}</div>
+            <div style="margin-top:6px;"><a href="${almanac.url}" target="_blank" style="color:#8ab4f8;">Wikipedia'da Aç</a></div>
+        `;
+    }
+
+    nodeMarker.setPopupContent(
+        `<b>${city} Node</b> (${locationTag})<br>Hava: ${weather || "-"}${extraHtml}`
+    );
+}
+
+updateMarkerAlmanac(initialLat, initialLng);
 
 function sendPanLockToKotlin(unlocked) {
     const state = Boolean(unlocked);
