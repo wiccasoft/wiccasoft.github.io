@@ -145,17 +145,7 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 const nodeMarker = L.marker([initialLat, initialLng])
     .addTo(map)
-    .bindPopup(`<b>${city} Node</b> (${locationTag})<br>Hava: ${weather}`)
-    .openPopup();
-
-L.DomEvent.disableClickPropagation(controlsEl);
-L.DomEvent.disableScrollPropagation(controlsEl);
-
-document.getElementById("btnZoomIn").addEventListener("click", () => map.zoomIn());
-document.getElementById("btnZoomOut").addEventListener("click", () => map.zoomOut());
-document.getElementById("btnCenter").addEventListener("click", () => {
-    map.setView([initialLat, initialLng], 15, { animate: true });
-});
+    .bindPopup(`<b>${city} Node</b> (${locationTag})`);
 
 async function fetchAlmanacData(lat, lng, fallbackCity) {
     try {
