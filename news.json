@@ -1,10 +1,14 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "rss_sources": {
     "global": [
+      { "label": "REUTERS", "url": "https://www.reutersagency.com/feed/?best-topics=world&post_type=best" },
+      { "label": "AL JAZEERA", "url": "https://www.aljazeera.com/xml/rss/all.xml" },
+      { "label": "LE MONDE", "url": "https://www.lemonde.fr/rss/une.xml" },
       { "label": "THE GUARDIAN", "url": "https://www.theguardian.com/world/rss" },
       { "label": "BBC", "url": "https://feeds.bbci.co.uk/news/world/rss.xml" },
       { "label": "NYT", "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml" }
+    ]
     ],
     "local": {
       "TR": [
