@@ -1,5 +1,10 @@
 {
   "version": "1.0.2",
+  "rss_sources": [
+    { "label": "THE GUARDIAN", "url": "https://www.theguardian.com/world/rss" },
+    { "label": "BBC", "url": "https://feeds.bbci.co.uk/news/world/rss.xml" },
+    { "label": "NYT", "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml" }
+  ],
   "global": [
     {
       "title": "Global leaders convene on energy and trade stability",
