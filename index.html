@@ -1,1528 +1,402 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>WICCA CORE CONSOLE</title>
-  <style>
-    :root {
-      --bg: #0b0a10;
-      --surface: #14121d;
-      --surface-elevated: #1b1827;
-      --surface-border: rgba(169, 139, 255, 0.18);
-      --accent: #a98bff;
-      --accent-strong: #9370ff;
-      --text-main: #ede9fe;
-      --text-muted: #9892ab;
-      --radius: 14px;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100%;
-      background-color: var(--bg);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow-x: hidden;
-    }
-
-    .app-shell {
-      width: 100%;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      padding: calc(env(safe-area-inset-top, 0px) + 44px) clamp(14px, 4vw, 22px) calc(env(safe-area-inset-bottom, 0px) + 84px);
-      gap: 14px;
-    }
-
-    .top-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      width: 100%;
-    }
-
-    .search-btn {
-      height: 46px;
-      padding: 0 18px;
-      border: none;
-      border-radius: 16px;
-      background: var(--accent);
-      color: #120e1f;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .search-btn:active {
-      background: var(--accent-strong);
-      transform: scale(0.98);
-    }
-
-    .status-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      letter-spacing: 0.04em;
-      padding: 0 2px;
-    }
-
-    .search-box-wrap {
-      position: relative;
-      width: 100%;
-    }
-
-    .search-pill {
-      position: relative;
-      display: flex;
-      align-items: center;
-      width: 100%;
-      height: 48px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      transition: border-color 0.2s ease, box-shadow 0.25s ease, background 0.2s ease;
-    }
-
-    .search-pill.is-online {
-      border-color: rgba(250, 204, 21, 0.72);
-      box-shadow: 0 0 16px rgba(250, 204, 21, 0.28), inset 0 0 10px rgba(250, 204, 21, 0.08);
-    }
-
-    .search-pill.is-offline {
-      border-color: var(--surface-border);
-      box-shadow: none;
-    }
-
-    .search-ticker-clip {
-      position: absolute;
-      left: 16px;
-      right: 68px;
-      top: 4px;
-      bottom: 4px;
-      overflow: hidden;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-    }
-
-    .search-placeholder-ticker {
-      width: 100%;
-      font-size: 0.92rem;
-      color: var(--accent);
-      opacity: 0.92;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transform: translateY(0);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-    }
-
-    .search-placeholder-ticker.is-offline {
-      color: #f87171;
-      opacity: 1;
-    }
-
-    .search-placeholder-ticker.is-hidden {
-      opacity: 0;
-      transform: translateY(-45%);
-    }
-
-    .search-placeholder-ticker.slide-out-up {
-      opacity: 0;
-      transform: translateY(-95%);
-    }
-
-    .search-placeholder-ticker.slide-in-prepare {
-      opacity: 0;
-      transform: translateY(95%);
-      transition: none;
-    }
-
-    .search-pill .search-input {
-      width: 100%;
-      height: 100%;
-      border: none;
-      background: transparent;
-      padding: 0 68px 0 16px;
-      color: var(--text-main);
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    .search-pill .search-btn-inside {
-      position: absolute;
-      right: 5px;
-      top: 50%;
-      transform: translateY(-50%);
-      height: 38px;
-      padding: 0 15px;
-      border: none;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #120e1f;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .search-pill .search-btn-inside:active {
-      background: var(--accent-strong);
-      transform: translateY(-50%) scale(0.97);
-    }
-
-    .dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #4ade80;
-      margin-right: 6px;
-      box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
-    }
-
-    .core-console {
-      margin: 4px 0 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .core-title {
-      margin: 0;
-      font-size: clamp(1.3rem, 5.4vw, 1.8rem);
-      font-weight: 500;
-      line-height: 1.28;
-      color: var(--accent);
-      letter-spacing: 0.01em;
-      overflow-wrap: anywhere;
-    }
-
-    .core-sub {
-      margin: 0;
-      font-size: clamp(0.88rem, 3.4vw, 1rem);
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    .feed-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      width: 100%;
-    }
-
-    .fin-chip {
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      border-radius: 12px;
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .fin-code {
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-    }
-
-    .fin-val {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .fin-chg {
-      font-size: 0.72rem;
-      font-weight: 600;
-    }
-
-    .fin-up { color: #4ade80; }
-    .fin-down { color: #f87171; }
-
-    .global-ticker-wrap {
-      width: 100%;
-      overflow: hidden;
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      border-radius: 12px;
-      padding: 7px 0;
-      position: relative;
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
-      mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
-    }
-
-    .global-ticker-track {
-      display: flex;
-      width: max-content;
-      will-change: transform;
-      animation: wiccaMarquee 28s linear infinite;
-    }
-
-    .ticker-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding-right: 10px;
-    }
-
-    @keyframes wiccaMarquee {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-50%, 0, 0); }
-    }
-
-    .market-trio {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
-      width: 100%;
-    }
-
-    .market-trio .fin-chip {
-      min-width: 0;
-      overflow: hidden;
-      padding: 8px 9px;
-    }
-
-    .market-trio .fin-code {
-      font-size: 0.65rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .market-trio .fin-val {
-      font-size: 0.82rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .market-trio .fin-chg {
-      font-size: 0.68rem;
-    }
-
-    .sp500-text-slot {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      opacity: 1;
-      transform: translateY(0);
-      will-change: opacity, transform;
-      transition: opacity 0.28s ease, transform 0.28s ease;
-    }
-
-    .sp500-text-slot.is-fading {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
-
-    .ticker-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface-elevated);
-      border: 1px solid rgba(169, 139, 255, 0.14);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.76rem;
-      white-space: nowrap;
-    }
-
-    .ticker-code {
-      font-weight: 700;
-      color: var(--accent);
-      letter-spacing: 0.04em;
-    }
-
-    .ticker-price {
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .news-single-box {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      min-height: 112px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.12s ease;
-    }
-
-    .news-single-box:active {
-      transform: scale(0.985);
-      border-color: var(--accent);
-    }
-
-    .news-slide-slot {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-
-    .news-slide-slot.is-fading {
-      opacity: 0;
-      transform: translateY(-5px);
-    }
-
-    .news-single-box .news-meta {
-      font-size: clamp(0.76rem, 2.6vw, 0.88rem);
-      letter-spacing: 0.04em;
-      color: var(--accent);
-      text-transform: uppercase;
-    }
-
-    .news-single-box .news-title {
-      font-size: clamp(1.06rem, 4.2vw, 1.32rem);
-      font-weight: 600;
-      color: var(--text-main);
-      line-height: 1.35;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-      overflow: hidden;
-    }
-
-    .fav-dock {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 12px 8px;
-      width: 100%;
-      margin-top: 6px;
-    }
-
-    .fav-item {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      background: transparent;
-      border: none;
-      padding: 0;
-      color: var(--text-main);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .fav-icon-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--surface-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--accent);
-      transition: transform 0.12s ease, border-color 0.15s ease;
-    }
-
-    .fav-item:active .fav-icon-box {
-      transform: scale(0.94);
-      border-color: var(--accent);
-    }
-
-    .fav-icon-box img {
-      width: 28px;
-      height: 28px;
-      object-fit: contain;
-      border-radius: 6px;
-    }
-
-    .fav-icon-add {
-      border-style: dashed;
-      color: var(--text-muted);
-      font-size: 1.4rem;
-      font-weight: 400;
-    }
-
-    .fav-name {
-      width: 100%;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .fav-del-badge {
-      position: absolute;
-      top: -4px;
-      right: 4px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #ef4444;
-      color: #fff;
-      font-size: 0.7rem;
-      line-height: 18px;
-      text-align: center;
-      font-weight: 700;
-    }
-
-    .fav-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(0, 0, 0, 0.72);
-    }
-
-    .fav-modal-backdrop.open {
-      display: flex;
-    }
-
-    .fav-modal {
-      width: 100%;
-      max-width: 340px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--surface-border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .fav-modal h3 {
-      margin: 0 0 2px;
-      font-size: 0.95rem;
-      color: var(--text-main);
-    }
-
-    .fav-modal input {
-      height: 42px;
-      padding: 0 12px;
-      border-radius: 12px;
-      border: 1px solid var(--surface-border);
-      background: var(--bg);
-      color: var(--text-main);
-      font-size: 0.88rem;
-      outline: none;
-    }
-
-    .fav-modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 4px;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <base href="https://wiccasoft.xyz/">
+    <link rel="canonical" href="https://wiccasoft.xyz" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="favicon.png" type="image/png">
+    <title>Wiccasoft | Metatron Core Solutions</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+@font-face {
+    font-family: 'WiccaCustomFont'; /* Fonta vereceğimiz özel isim */
+    src: url('./assets/FORTE.woff2') format('woff2'), /* Ana web formatı */
+         url('./assets/FORTE.TTF') format('truetype'); /* Bilgisayarındaki orijinal format */
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap; /* Sayfa yükleme hızını uçuran kritik kural */
+}
+
+
+body, html, h1, h2, h3, p, a, button, .btn {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+        
+        /* 🌊 ASTRO SMOOTH SCROLL & BODY CONFIG */
+        body, html { 
+            width: 100%; 
+            min-height: 100vh; 
+            overflow-x: hidden; 
+            overflow-y: auto; /* Aşağı kaymayı açtık */
+            scroll-behavior: smooth; /* Astro tarzı akıcı geçiş */
+            font-family: system-ui, -apple-system, sans-serif; 
+            background-color: #050505; 
+            color: #ffffff; 
+        }
+
+        /* 🍿 WEBKIT SCROLLBAR */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000000; }
+        ::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.2); border-radius: 4px; }
+
+
+        /* 🩻 BRAND LOGO: TOMOGRAFİ TARAMA MODU */
+        .brand-logo {
+            height: 35px;
+            width: auto;
+            filter: none; /* 🌈 Açılışta kendi orijinal renkleriyle yüklenir */
+            opacity: 0.9;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Akıcı geçiş */
+        }
+
+        .brand-logo:hover {
+            opacity: 1;
+            /* 🩺 X-Ray / Tomografi Efekti: Renkleri ters yüz edip, medikal yeşil/mavi siber ışık basar */
+            filter: invert(1) hue-rotate(90deg) brightness(1.5) drop-shadow(0 0 12px #00ffcc);
+            transform: scale(1.03); /* Hafif bir nabız/büyüme hareketi */
+        }
+
+        .logo-link { 
+            display: flex; 
+            align-items: center; 
+            text-decoration: none; 
+        }
+        
+        
+        /* 👑 HEADER *invert(0.5); /* 🌟 Renkli logoyu saf premium beyaza çevirir */
+        header { position: fixed; top: 0; left: 0; width: 100%; height: 70px; background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(8px); display: flex; justify-content: space-between; align-items: center; padding: 0 40px; z-index: 10; border-bottom: 1px solid rgba(168, 85, 247, 0.1); }
+        .brand-logo { height: 35px; width: auto; }
+        nav { display: flex; gap: 25px; }
+        nav a { color: #cccccc; text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color 0.3s; }
+        nav a:hover { color: #a855f7; }
+
+        /* 🏗️ ANA VİEWPORT (İlk Ekran Bölümü) */
+        .main-viewport { position: relative; width: 100vw; height: 100vh; overflow: hidden; display: flex; justify-content: center; align-items: center; background-color: #050505; }
+
+        .main-viewport {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    /* 🚀 HEPSİNİ TEK YERDEN AŞAĞI KAYDIRAN SİHİRLİ SATIR: */
+    margin-top: 0vh !important; /* İhtiyaca göre 12vh veya 15vh de yapabilirsin */
+}
+
+       /* 🖼 ORIGINAL SALVADOR (MASAÜSTÜ VE GENEL MERKEZLEME AYARI) */
+/* 🖼 ORIGINAL SALVADOR (MASAÜSTÜ ANA AYARI) */
+.salvador-image {
+    position: absolute;
+    width: 70% !important;
+    max-width: 380px !important; /* Masaüstünde taşmasını engelleyen katı sınır */
+    height: auto !important;
+    top: 40% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    object-fit: contain;
+    z-index: 1;
+    opacity: 0.99 !important;
+    filter: brightness(1.1) !important;
+    mask-image: radial-gradient(ellipse 65% 75% at 50% 55%, rgba(0, 0, 0, 1) 60%, rgba(0, 0, 0, 0) 100%);
+    -webkit-mask-image: radial-gradient(ellipse 65% 75% at 50% 55%, rgba(0, 0, 0, 1) 60%, rgba(0, 0, 0, 0) 100%);
+}
+        /* 🛸 METATRON 3D ÇEKİRDEK */
+        .metatron-three-iframe-holder { position: absolute; top: 60%; left: 50%; transform: translate(-50%, -50%) scale(0.9); width: 100vw; height: 100vh; z-index: 2; pointer-events: none; display: flex; justify-content: center; align-items: center; }
+        .metatron-iframe { width: 100%; height: 100%; border: none; }
+
+
+        /* 🛸 YENİ MERKEZİ SANAT KAPSAYICISI VE MOBİL DÜZENLEMELER */
+.art-core-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    pointer-events: none;
+}
+        /* 🌌 SİBERPUNK MASK TABAKASI */
+        .cyber-dark-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(5, 5, 5, 0.4) 25%, rgba(5, 5, 5, 0.85) 75%);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* 👑 ÖN PLAN KATMANI */
+        .hero-content-layer { position: relative; z-index: 4; text-align: center; max-width: 350px; padding: 20px; pointer-events: auto; margin-top: 70px; }
+
+
+        /* 🎯 BAŞLIK KİLİDİ */
+        h1 { 
+            font-size: 3.6rem; 
+            font-weight: 900; 
+            color: #ffffff; 
+            margin-bottom: 15px; 
+            letter-spacing: -1px;
+            text-shadow: 0 0 20px rgba(168, 85, 247, 0.6), 0 4px 10px rgba(0, 0, 0, 0.9); 
+        }
+        h1 span { color: #a855f7; }
+
+        p { font-size: 1.15rem; color: #e2e8f0; margin-bottom: 35px; line-height: 1.6; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); }
+
+        /* 🕹️ BUTONLAR */
+        .btn-container { display: flex; gap: 15px; justify-content: center; }
+        .btn { padding: 12px 28px; font-size: 1rem; font-weight: 600; text-decoration: none; border-radius: 8px; transition: all 0.3s ease; }
+
+        /* Features Butonu */
+        .btn-features { background-color: #a855f7; color: white; }
+        .btn-features:hover { background-color: #9333ea; box-shadow: 0 0 15px rgba(168, 85, 247, 0.6); }
+
+        /* Download Butonu */
+        .btn-download { background: transparent; color: white; border: 1px solid #ffffff; }
+        .btn-download:hover { background-color: #ffffff; color: #000000; box-shadow: 0 0 15px rgba(255, 255, 255, 0.6); }
+
+        /* 🖤 FEATURES SECTION (PARASEMPATİK RE-DESIGN) */
+        .features-section { background-color: #000000; min-height: 100vh; padding: 120px 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-top: 1px solid rgba(168, 85, 247, 0.1); }
+        .features-title { font-size: 2.8rem; font-weight: 800; margin-bottom: 60px; color: #fff; text-shadow: 0 0 15px rgba(168, 85, 247, 0.3); }
+        .features-title span { color: #a855f7; }
+
+        /* 🏗️ TRIPLE GRID */
+        .features-grid { display: flex; gap: 30px; max-width: 1200px; width: 100%; flex-wrap: wrap; justify-content: center; }
+        .feature-card { background: rgba(5, 5, 5, 0.8); border: 1px solid rgba(168, 85, 247, 0.1); padding: 40px; border-radius: 12px; flex: 1; min-width: 300px; max-width: 360px; transition: 0.4s ease; text-align: left; }
+        .feature-card:hover { transform: translateY(-8px); border-color: rgba(168, 85, 247, 0.4); box-shadow: 0 10px 30px rgba(168, 85, 247, 0.05); }
+        .feature-card h3 { font-size: 1.4rem; color: #fff; margin-bottom: 15px; font-weight: 700; text-transform: capitalize; }
+        .feature-card p { color: #94a3b8; line-height: 1.6; font-size: 1rem; text-shadow: none; margin-bottom: 0; }
+
+        
+        /* 👣 FOOTER */
+        footer { width: 100%; height: 60px; background: rgba(5, 5, 5, 0.95); display: flex; justify-content: space-between; align-items: center; padding: 0 40px; font-size: 0.85rem; color: #666666; border-top: 1px solid rgba(168, 85, 247, 0.05); }
+        footer a { color: #888888; text-decoration: none; transition: color 0.3s; }
+        footer a:hover { color: #ffffff; }
+
+
+.product-logo-container {
+  position: absolute; /* Butonların altındaki konumunu sabitlemek için absolute şart */
+  left: 50%;
+  transform: translateX(-50%); /* Yatayda kusursuz ortalar */
+  top: 85%; /* Ekran yüksekliğine göre butonların hemen altına hizalar */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 240px; /* Geniş ekranlarda devasa durmaması için ideal boyut */
+  z-index: 10;
+}
+
+.wicca-product-logo {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+
+
+/* Ekran genişliği EN AZ 1200px olduğunda (Masaüstünde) çalışır */
+@media (min-width: 1200px) {
+
+       .main-viewport {
+        height: 100vh !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important; /* Dikeyde tam ortalama */
+        align-items: center !important;     /* Yatayda tam ortalama */
+        position: relative !important;
+        overflow: hidden !important;
+    }
+
+    .salvador-image {
+        width: 500px !important; 
+         top: 40% !important;
+    left: 50% !important;
+    }
+}
+
+/* 📱 Mobil Ekranlar İçin Konum Dengelemesi */
+/* 📱 MOBİL CİHAZLAR İÇİN KUSURSUZ KATMAN HİYERARŞİSİ */
+/* 📱 MOBİL CİHAZLAR İÇİN KUSURSUZ MERKEZLEME VE KATMAN HİYERARŞİSİ */
+@media (max-width: 768px) {
+    /* 1. Ana taşıyıcıyı ekran yüksekliğine kilitliyor ve tam merkezleme flex yapısına alıyoruz */
+ .main-viewport {
+        height: 100vh !important;
+        display: flex !important;
+
+        flex-direction: column !important;
+        justify-content: center !important; /* Dikeyde tam ortalama */
+        align-items: center !important;     /* Yatayda tam ortalama */
+        position: relative !important;
+        overflow: hidden !important;
+    }
+
+      /* 📱 Sadece telefonlarda resmi büyüten ve ekrana oturtan mobil kilit */
+/* 🖼 ORIGINAL SALVADOR (MASAÜSTÜ ANA AYARI) */
+.salvador-image {
+    position: absolute;
+    width: 500px !important; /* Büyük ekranlarda direkt 500px sabit kalır */
+    height: auto !important;
+    top: 40% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) scale(0.7) !important;
+    z-index: 1;
+}
+    /* 2. KRİTİK ALAN: Yazı ve buton katmanını tamamen esnetip kürelerin tam merkezine oturtuyoruz */
+    .hero-content-layer {
+        position: relative !important;
+        margin-top: 0 !important; /* Eski sabit üst boşlukları sıfırlıyoruz */
+        padding: 0 20px !important;
+        text-align: center !important;
+        z-index: 10 !important; /* 3D Kürelerin kesinlikle tam üstünde kalmasını sağlar */
+        pointer-events: auto !important; /* Butonların tıklanabilirliğini korur */
+    }
+
+    /* 3. Mobilde iç içe giren yazıları ve butonları dengeliyoruz */
+    h1 {
+        font-size: 2.2rem !important;
+        letter-spacing: -0.5px !important;
+        margin-bottom: 8px !important;
+    }
+
+    p {
+        font-size: 0.95rem !important;
+        margin-bottom: 25px !important;
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+
+    /* 4. KRİTİK ALAN: 3D Küreleri ekranın değil, yazının tam arka planına hizalıyoruz */
+    .metatron-three-iframe-holder {
+        position: absolute !important;
+        top: 55% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) scale(0.66) !important; /* Küre boyutu mobilde yazıyı sarmalasın diye optimize edildi */
+        width: 100vw !important;
+        height: 100vh !important;
+        z-index: 2 !important; /* Yazı katmanının (10) arkasında kalır */
+        pointer-events: none !important; /* İframe boşluklarının buton tıklamalarını yutmasını engeller */
+    }
+
+   
+
+    /* 6. Alt kısımdaki wicca ürün logosunun yerleşimi */
+    .product-logo-container {
+        font-family: 'WiccaCustomFont'; 
+        position: absolute !important;
+        bottom: 0% !important;
+        top: 70% !important;
+        max-width: 140px !important;
+        z-index: 12 !important;
+    }
+}
+    </style>
 </head>
 <body>
-  <main class="app-shell">
-    <div class="top-stack">
-      <div class="search-box-wrap">
-        <form class="search-pill is-offline" id="wiccaSearchForm">
-          <input
-            type="text"
-            id="wiccaSearchInput"
-            class="search-input"
-            placeholder=""
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck="false"
-          />
-          <div class="search-ticker-clip">
-            <span class="search-placeholder-ticker is-offline" id="searchTicker">OFFLINE</span>
-          </div>
-          <button type="submit" class="search-btn-inside">Git</button>
-        </form>
-      </div>
 
-      <div id="topTickerSlot"></div>
+    <header>
+         <a href="#" class="logo-link"><img src="logo.png" alt="Wiccasoft Logo" class="brand-logo" /></a>
+        <nav>
+            <a href="#features">about</a>
+        </nav>
+    </header>
 
-      <header class="status-bar">
-        <span><i class="dot"></i><span id="statusLabel"></span></span>
-        <span id="versionTag"></span>
-      </header>
+<!-- 🌌 İlk Katman: Kahraman Alanı -->
+<main class="main-viewport">
+    
 
-      <section class="fav-dock" id="favDock" aria-label="Favori Siteler"></section>
-    </div>
-
-    <div class="fav-modal-backdrop" id="favModal">
-      <form class="fav-modal" id="favAddForm">
-        <h3>Favorilere Ekle</h3>
-        <input type="text" id="favTitleInput" placeholder="Site adı (örn. Sahibinden)" required />
-        <input type="text" id="favUrlInput" placeholder="URL (örn. sahibinden.com)" required />
-        <div class="fav-modal-actions">
-          <button type="button" id="favCancelBtn" class="search-btn" style="background:var(--surface); color:var(--text-muted); height:38px;">İptal</button>
-          <button type="submit" class="search-btn" style="height:38px;">Kaydet</button>
+    <div class="art-core-container">
+        <img src="Salvator_Mundi_oil_on_walnut.jpg" alt="Salvador Mundi Art" class="salvador-image" />
+        <div class="metatron-three-iframe-holder">
+            <iframe src="metatron.html" title="Wiccasoft Metatron Engine" class="metatron-iframe" scrolling="no" allowtransparency="true"></iframe>
         </div>
-      </form>
     </div>
 
-    <section class="core-console">
-      <h1 class="core-title" id="consoleHeader">
-    
-      </h1>
-      <p class="core-sub" id="consoleSub">
-       
-      </p>
-      <div id="aboveWeatherMarketSlot"></div>
-    </section>
+    <div class="cyber-dark-overlay"></div>
 
-    <section class="feed-grid" id="feedContainer">
-      <!-- AppServ'den gelecek haber kutusu buraya eklenecek -->
-    </section>
-
-    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;">
-      <span id="newsModeLabel" style="font-size:0.75rem; color:var(--text-muted); letter-spacing:0.05em;">
-        HABER AKIŞI • GLOBAL
-      </span>
-      <button
-        type="button"
-        id="newsFlagToggleBtn"
-        class="search-btn"
-        style="height:32px; padding:0 12px; font-size:0.75rem; border-radius:999px;"
-      >
-        🌐 GLOBAL
-      </button>
+    <div class="hero-content-layer">
+        <h1>All in One <span>Browser</span></h1>
+        <p>Browse the world at the speed of light with electron infrastructure</p>
+        <div class="btn-container">
+            <a href="#features" class="btn btn-features">features</a>
+            <a href="#" class="btn btn-download">get for desktop</a>
+        </div>
     </div>
-  </main>
 
-  <script>
-    function openSite(url) {
-      if (!url) return;
-      if (window.WiccaApp && typeof window.WiccaApp.openUrl === "function") {
-        window.WiccaApp.openUrl(url);
-      } else {
-        window.location.href = url;
-      }
-    }
+    <div class="product-logo-container">
+        <img src="/assets/productlogo.png" alt="Wicca Logo" class="wicca-product-logo">
+    </div>
+</main>
 
-    (function initWiccaConsole() {
-      const params = new URLSearchParams(window.location.search);
-      const pillEl = document.getElementById("wiccaSearchForm");
-      const dotEl = document.querySelector(".dot");
-      const statusTextEl = document.getElementById("statusLabel");
-      const headerEl = document.getElementById("consoleHeader");
-      const subEl = document.getElementById("consoleSub");
-      const inputEl = document.getElementById("wiccaSearchInput");
-      const tickerEl = document.getElementById("searchTicker");
 
-      const DEFAULT_TRENDS = [
-        "İstanbul hava durumu",
-        "BIST 100 son dakika",
-        "Altın ve döviz kurları",
-        "Günün öne çıkan gelişmeleri"
-      ];
 
-      let trendEntries = DEFAULT_TRENDS.map((title) => ({ title, traffic: "", newsUrl: "" }));
-      let trendItems = DEFAULT_TRENDS.slice();
-      let trendIndex = 0;
-      let trendTimer = null;
-      let transitionTimer = null;
-      let currentOnlineState = false;
-      let lastFetchedGeo = null;
-      let hasLoadedRemoteTrends = false;
-
-      function normalizeCountryCode(raw) {
-        const part = String(raw || "").split("/").pop().trim().toUpperCase();
-        return /^[A-Z]{2}$/.test(part) ? part : "";
-      }
-
-      function formatCoord(val, fallback) {
-        const num = Number(val);
-        if (Number.isFinite(num)) {
-          return num.toFixed(1);
-        }
-        return fallback;
-      }
-
-      function updateTickerText(newText, animate = false) {
-        if (!tickerEl) return;
-        if (transitionTimer) {
-          clearTimeout(transitionTimer);
-          transitionTimer = null;
-        }
-
-        if (!animate || tickerEl.textContent === newText) {
-          tickerEl.classList.remove("slide-out-up", "slide-in-prepare");
-          tickerEl.textContent = newText;
-          return;
-        }
-
-        tickerEl.classList.remove("slide-out-up");
-        tickerEl.classList.add("slide-out-up");
-
-        transitionTimer = setTimeout(() => {
-          tickerEl.classList.remove("slide-out-up");
-          tickerEl.classList.add("slide-in-prepare");
-          tickerEl.textContent = newText;
-
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              tickerEl.classList.remove("slide-in-prepare");
-            });
-          });
-        }, 240);
-      }
-
-      function applyPlaceholder(animate = false) {
-        if (!inputEl || !tickerEl) return;
-
-        const isEditing = document.activeElement === inputEl || inputEl.value.trim().length > 0;
-        tickerEl.classList.toggle("is-hidden", isEditing);
-        tickerEl.classList.toggle("is-offline", !currentOnlineState);
-
-        if (isEditing) return;
-
-        if (!currentOnlineState) {
-          updateTickerText("OFFLINE", false);
-          return;
-        }
-
-        const currentTrend = trendItems[trendIndex] || "CORE ONLINE";
-        updateTickerText(`🔥 Trend: ${currentTrend}`, animate);
-      }
-
-      function stopTrendTicker() {
-        if (trendTimer) {
-          clearInterval(trendTimer);
-          trendTimer = null;
-        }
-      }
-
-      function startTrendTicker() {
-        stopTrendTicker();
-        if (document.hidden) return;
-        trendTimer = setInterval(() => {
-          if (document.hidden || !currentOnlineState || !trendItems.length) return;
-          if (document.activeElement === inputEl || inputEl.value.trim().length > 0) return;
-          trendIndex = (trendIndex + 1) % trendItems.length;
-          applyPlaceholder(true);
-        }, 3500);
-      }
-
-      async function fetchTrends(geoCode) {
-        try {
-          const cleanGeo = normalizeCountryCode(geoCode);
-          const endpoint = cleanGeo
-            ? `http://127.0.0.1:1337/trends?geo=${encodeURIComponent(cleanGeo)}`
-            : "http://127.0.0.1:1337/trends";
-
-          const res = await fetch(endpoint, { cache: "no-store" });
-          if (!res.ok) return;
-
-          const raw = await res.json();
-          const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.trends) ? raw.trends : []);
-
-          const parsed = list
-            .map((item) => {
-              if (typeof item === "string") {
-                return { title: item.trim(), traffic: "", newsUrl: "" };
-              }
-              return {
-                title: (item?.title || item?.query || "").trim(),
-                traffic: (item?.approxTraffic || "").trim(),
-                newsUrl: (item?.newsUrl || "").trim()
-              };
-            })
-            .filter((entry) => entry.title.length > 0);
-
-          if (parsed.length) {
-            trendEntries = parsed.slice(0, 12);
-            trendItems = trendEntries.map((x) => x.title);
-            trendIndex = 0;
-            hasLoadedRemoteTrends = true;
-            applyPlaceholder(false);
-          }
-        } catch {
-          // Endpoint yanıt vermezse mevcut listede kalır
-        }
-      }
-
-      function renderStatus(data) {
-        const isOnline = Boolean(data && (data.online !== undefined ? data.online : true));
-        const rawLat = (data && data.lat != null) ? data.lat : (params.get("lat") || "");
-        const rawLon = (data && data.lon != null) ? data.lon : (params.get("lon") || params.get("lng") || "");
-
-        const lat = formatCoord(rawLat, "41.0");
-        const lon = formatCoord(rawLon, "29.1");
-
-        const city = (data && data.city) ? data.city : (params.get("city") || "");
-        const country = (data && data.country) ? data.country : (params.get("country") || "");
-        const locationTag = (data && data.locationTag) || (params.get("location")) || (city && country ? `${city}/${country}` : (city || country));
-        const weather = (data && data.weather) || params.get("weather") || params.get("temp") || "";
-
-        currentOnlineState = isOnline;
-        applyPlaceholder(false);
-
-        if (isOnline) {
-          const marketGeo = normalizeCountryCode(data?.country || data?.geo || params.get("country") || "");
-          if (marketGeo) {
-            window.dispatchEvent(new CustomEvent("wicca:geo-changed", { detail: { geo: marketGeo } }));
-          }
-
-          const detectedGeo = normalizeCountryCode(
-            data?.country || data?.geo || params.get("country") || locationTag || ""
-          );
-          if (!hasLoadedRemoteTrends || detectedGeo !== lastFetchedGeo) {
-            lastFetchedGeo = detectedGeo;
-            fetchTrends(detectedGeo);
-          }
-        } else {
-          lastFetchedGeo = null;
-          hasLoadedRemoteTrends = false;
-        }
-
-        if (pillEl) {
-          pillEl.classList.toggle("is-online", isOnline);
-          pillEl.classList.toggle("is-offline", !isOnline);
-          pillEl.dataset.onlineState = isOnline ? "1" : "0";
-        }
-        if (statusTextEl) {
-          statusTextEl.textContent = isOnline ? "CORE ONLINE" : "OFFLINE";
-        }
-        if (dotEl) {
-          dotEl.style.background = isOnline ? "#4ade80" : "#f87171";
-          dotEl.style.boxShadow = isOnline
-            ? "0 0 8px rgba(74, 222, 128, 0.6)"
-            : "0 0 8px rgba(248, 113, 113, 0.6)";
-        }
-        if (headerEl) {
-          const locPart = locationTag ? ` (${locationTag})` : "";
-          const weatherPart = weather ? ` • ${weather}` : "";
-          headerEl.innerHTML = `${lat}:${lon}${locPart}${weatherPart}`;
-        }
-        if (subEl) {
-          subEl.textContent = isOnline
-            ? "System online. Use Search Console above to browse."
-            : "Local mode active. Use Search Console above to browse.";
-        }
-      }
-
-      function handleSearchSubmit(e) {
-        e.preventDefault();
-        if (!inputEl) return;
-
-        const typed = inputEl.value.trim();
-        const activeTrend = currentOnlineState && trendItems[trendIndex] ? trendItems[trendIndex] : "";
-        const query = typed || activeTrend;
-        if (!query) return;
-
-        const looksLikeUrl = /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/.*)?$/i.test(query);
-        const targetUrl = looksLikeUrl
-          ? (/^https?:\/\//i.test(query) ? query : `https://${query}`)
-          : `https://www.google.com/search?q=${encodeURIComponent(query)}`;
-
-        openSite(targetUrl);
-      }
-
-      if (inputEl) {
-        inputEl.addEventListener("focus", () => applyPlaceholder(false));
-        inputEl.addEventListener("blur", () => applyPlaceholder(false));
-        inputEl.addEventListener("input", () => applyPlaceholder(false));
-      }
-
-      if (pillEl) {
-        pillEl.addEventListener("submit", handleSearchSubmit);
-      }
-
-      let statusPollTimer = null;
-
-      async function fetchStatus() {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 2500);
-        try {
-          const res = await fetch("http://127.0.0.1:1337/status", {
-            cache: "no-store",
-            signal: controller.signal
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const data = await res.json();
-          renderStatus(data);
-        } catch (err) {
-          const hasUrlParams = params.has("lat") || params.has("city") || params.has("location");
-          renderStatus({
-            online: hasUrlParams ? true : false,
-            lat: params.get("lat"),
-            lon: params.get("lon") || params.get("lng"),
-            city: params.get("city"),
-            locationTag: params.get("location"),
-            weather: params.get("weather")
-          });
-        } finally {
-          clearTimeout(timer);
-        }
-      }
-
-      function startStatusPoll() {
-        if (statusPollTimer) {
-          clearInterval(statusPollTimer);
-          statusPollTimer = null;
-        }
-        if (document.hidden) return;
-        statusPollTimer = setInterval(() => {
-          if (!document.hidden) fetchStatus();
-        }, 15000);
-      }
-
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-          stopTrendTicker();
-          if (statusPollTimer) {
-            clearInterval(statusPollTimer);
-            statusPollTimer = null;
-          }
-        } else {
-          fetchStatus();
-          startStatusPoll();
-          startTrendTicker();
-        }
-      });
-
-      startTrendTicker();
-      fetchStatus();
-      startStatusPoll();
-    })();
-
-    (function initFavoritesDock() {
-      const STORAGE_KEY = "wicca_favorites_v1";
-      const dockEl = document.getElementById("favDock");
-      const modalEl = document.getElementById("favModal");
-      const formEl = document.getElementById("favAddForm");
-      const titleInput = document.getElementById("favTitleInput");
-      const urlInput = document.getElementById("favUrlInput");
-      const cancelBtn = document.getElementById("favCancelBtn");
-      if (!dockEl) return;
-
-      const DEFAULT_FAVS = [
-        { title: "YouTube", url: "https://m.youtube.com/" },
-        { title: "Google", url: "https://www.google.com/" },
-        { title: "Wikipedia", url: "https://www.wikipedia.org/" },
-        { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
-      ];
-
-      let editMode = false;
-
-      function loadFavs() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return DEFAULT_FAVS.slice();
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed : DEFAULT_FAVS.slice();
-        } catch {
-          return DEFAULT_FAVS.slice();
-        }
-      }
-
-      function saveFavs(list) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        } catch {}
-      }
-
-      function getFaviconUrl(siteUrl) {
-        try {
-          const u = new URL(siteUrl);
-          return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(u.hostname)}&sz=64`;
-        } catch {
-          return "";
-        }
-      }
-
-      function renderDock() {
-        const list = loadFavs();
-        dockEl.innerHTML = "";
-
-        list.forEach((item, index) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "fav-item";
-
-          const letter = (item.title || "?").trim().charAt(0).toUpperCase();
-          const iconUrl = getFaviconUrl(item.url);
-
-          btn.innerHTML = `
-            <div class="fav-icon-box">
-              ${iconUrl ? `<img src="${iconUrl}" alt="" />` : ""}
-              <span>${letter}</span>
+    <!-- 🖤 İkinci Katman: Parasempatik Özellikler Tablosu (Tam İstediğin 3 Ana Hat) -->
+    <!-- 🖤 İkinci Katman: Parasempatik Özellikler Tablosu (Global English Version) -->
+    <section id="features" class="features-section">
+        <h2 class="features-title">Core <span>Features</span></h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>hybrid decentralized</h3>
+                <p>A next-generation Web5-powered decentralized identity and data layer engineered for absolute digital sovereignty.</p>
             </div>
-            <span class="fav-name">${item.title}</span>
-            ${editMode ? `<span class="fav-del-badge">×</span>` : ""}
-          `;
+            <div class="feature-card">
+                <h3>cardio metatron engine</h3>
+                <p>An ultra-optimized, parasympathetic-aligned cyber architecture designed to minimize hardware strain and eye fatigue.</p>
+            </div>
+            <div class="feature-card">
+                <h3>no track user data</h3>
+                <p>Strict zero-tracking policy. Your data belongs exclusively to your local device consciousness, not to ad corporations.</p>
+            </div>
+        </div>
+    </section>
 
-          const img = btn.querySelector("img");
-          const fallbackLetter = btn.querySelector(".fav-icon-box span");
-          if (img && fallbackLetter) {
-            fallbackLetter.style.display = "none";
-            img.addEventListener("error", () => {
-              img.remove();
-              fallbackLetter.style.display = "inline";
-            });
-          }
+    <footer>
+        <div>&copy; 2026 Wiccasoft</div>
+        <div>
+            <a href="privacy.html">Privacy Policy</a>
+            <span style="margin: 0 10px;">|</span>
+            <a href="terms.html">Terms & Conditions</a>
+        </div>
+    </footer>
 
-          let pressTimer = null;
-          btn.addEventListener("touchstart", () => {
-            pressTimer = setTimeout(() => {
-              editMode = !editMode;
-              renderDock();
-            }, 550);
-          }, { passive: true });
-          btn.addEventListener("touchend", () => clearTimeout(pressTimer));
+    <!-- 🚀 EKSİKSİZ, KAPATILMIŞ DİNAMİK SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const downloadBtn = document.querySelector(".btn-download");
+            const userAgent = window.navigator.userAgent.toLowerCase();
+            
+            let osName = "desktop";
+            let downloadUrl = "#";
 
-          btn.addEventListener("click", () => {
-            if (editMode) {
-              const updated = loadFavs().filter((_, i) => i !== index);
-              saveFavs(updated);
-              if (!updated.length) editMode = false;
-              renderDock();
-              return;
+            // 📱 MOBİL PLATFORMLAR
+            if (userAgent.includes("android")) {
+                osName = "Android";
+                downloadUrl = "#android-link";
+            } else if (userAgent.includes("iphone") || userAgent.includes("ipad") || userAgent.includes("ipod")) {
+                osName = "iOS";
+                downloadUrl = "#ios-link";
             }
-            openSite(item.url);
-          });
+            // 💻 MASAÜSTÜ PLATFORMLAR
+            else if (userAgent.includes("win")) {
+                osName = "Windows";
+                downloadUrl = "#windows-link"; 
+            } else if (userAgent.includes("mac")) {
+                osName = "Mac";
+                downloadUrl = "#mac-link";
+            } else if (userAgent.includes("linux")) {
+                osName = "Linux";
+                downloadUrl = "#linux-link";
+            }
 
-          dockEl.appendChild(btn);
+            downloadBtn.textContent = `get for ${osName}`;
+            downloadBtn.href = downloadUrl;
         });
-
-        const addBtn = document.createElement("button");
-        addBtn.type = "button";
-        addBtn.className = "fav-item";
-        addBtn.innerHTML = `
-          <div class="fav-icon-box fav-icon-add">+</div>
-          <span class="fav-name">Ekle</span>
-        `;
-        addBtn.addEventListener("click", () => {
-          editMode = false;
-          renderDock();
-          if (modalEl) {
-            modalEl.classList.add("open");
-            if (titleInput) titleInput.focus();
-          }
-        });
-        dockEl.appendChild(addBtn);
-      }
-
-      if (cancelBtn && modalEl) {
-        cancelBtn.addEventListener("click", () => modalEl.classList.remove("open"));
-        modalEl.addEventListener("click", (e) => {
-          if (e.target === modalEl) modalEl.classList.remove("open");
-        });
-      }
-
-      if (formEl) {
-        formEl.addEventListener("submit", (e) => {
-          e.preventDefault();
-          const title = (titleInput.value || "").trim();
-          let url = (urlInput.value || "").trim();
-          if (!title || !url) return;
-          if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
-
-          const list = loadFavs();
-          list.push({ title, url });
-          saveFavs(list);
-
-          titleInput.value = "";
-          urlInput.value = "";
-          modalEl.classList.remove("open");
-          renderDock();
-        });
-      }
-
-      renderDock();
-    })();
-
-    let activeMarketGeo = "TR";
-    let triggerMarketsRefresh = null;
-
-    window.addEventListener("wicca:geo-changed", (ev) => {
-      const nextGeo = String(ev?.detail?.geo || "").trim().toUpperCase();
-      if (/^[A-Z]{2}$/.test(nextGeo) && nextGeo !== activeMarketGeo) {
-        activeMarketGeo = nextGeo;
-        if (typeof triggerMarketsRefresh === "function") {
-          triggerMarketsRefresh(activeMarketGeo);
-        }
-      }
-    });
-
-(function initFeedModules() {
-      const feedEl = document.getElementById("feedContainer");
-      const topTickerSlot = document.getElementById("topTickerSlot");
-      const aboveWeatherSlot = document.getElementById("aboveWeatherMarketSlot");
-      if (!feedEl) return;
-
-      const newsSlot = document.createElement("div");
-      newsSlot.className = "feed-grid";
-      newsSlot.id = "newsSlot";
-
-      feedEl.innerHTML = "";
-      feedEl.appendChild(newsSlot);
-
-      function escapeHtml(str) {
-        return String(str ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function formatChangeBadge(rawChg) {
-        const str = String(rawChg ?? "").trim();
-        if (!str) return { text: "0.00%", isDown: false };
-        if (/^(FX|MACRO|FRED)$/i.test(str)) {
-          return { text: str.toUpperCase(), isDown: false };
-        }
-        const cleaned = str.replace("%", "").replace(",", ".");
-        const num = parseFloat(cleaned);
-        if (Number.isFinite(num)) {
-          return {
-            text: `${num > 0 ? "+" : ""}${num.toFixed(2)}%`,
-            isDown: num < 0
-          };
-        }
-        return { text: str, isDown: str.startsWith("-") };
-      }
-
-      function buildChipInnerHtml(item) {
-        const chg = formatChangeBadge(item.change);
-        return `
-          <span class="fin-code">${escapeHtml(item.label)}</span>
-          <span class="fin-val">${escapeHtml(item.price)}</span>
-          <span class="fin-chg ${chg.isDown ? "fin-down" : "fin-up"}">${escapeHtml(chg.text)}</span>
-        `;
-      }
-
-// --- S&P 500 ROTATOR ---
-      let sp500Timer = null;
-      let currentSp500Pool = [];
-      let sp500Index = 0;
-
-      function stopSp500Rotator() {
-        clearInterval(sp500Timer);
-        sp500Timer = null;
-      }
-
-      function applySp500Text(item) {
-        const slotEl = document.getElementById("sp500TextSlot");
-        if (!slotEl || !item) return;
-        slotEl.classList.remove("is-fading");
-        slotEl.innerHTML = buildChipInnerHtml(item);
-      }
-
-      function startSp500Interval() {
-        stopSp500Rotator();
-        if (document.hidden || currentSp500Pool.length <= 1) return;
-
-        sp500Timer = setInterval(() => {
-          if (document.hidden || currentSp500Pool.length <= 1) return;
-          sp500Index = (sp500Index + 1) % currentSp500Pool.length;
-          applySp500Text(currentSp500Pool[sp500Index]);
-        }, 3000);
-      }
-
-      function syncSp500Rotator(sp500Pool) {
-        currentSp500Pool = Array.isArray(sp500Pool) ? sp500Pool : [];
-        sp500Index = 0;
-
-        if (!currentSp500Pool.length) {
-          stopSp500Rotator();
-          return;
-        }
-
-        applySp500Text(currentSp500Pool[0]);
-        startSp500Interval();
-      }
-
-
-      function ensureTrioSkeleton() {
-        const targetContainer = aboveWeatherSlot || feedEl;
-        if (document.getElementById("trioCard1") && document.getElementById("trioCard2") && document.getElementById("trioCard3")) {
-          return;
-        }
-
-        const trioHtml = `
-          <div class="market-trio" id="marketTrioBar">
-            <div class="fin-chip" id="trioCard1"></div>
-            <div class="fin-chip" id="trioCard2"></div>
-            <div class="fin-chip" id="trioCard3">
-              <div class="sp500-text-slot" id="sp500TextSlot"></div>
-            </div>
-          </div>
-        `;
-
-        if (aboveWeatherSlot) {
-          aboveWeatherSlot.innerHTML = trioHtml;
-        } else {
-          targetContainer.insertAdjacentHTML("afterbegin", trioHtml);
-        }
-      }
-
-      function updateStaticChipIfChanged(el, item) {
-        if (!el) return;
-        const nextHtml = buildChipInnerHtml(item);
-        if (el.innerHTML !== nextHtml) {
-          el.innerHTML = nextHtml;
-        }
-      }
-
-      function renderMarkets(data) {
-        if (!data || typeof data !== "object") return;
-
-        const tickerList = Array.isArray(data.globalTicker) ? data.globalTicker : [];
-        const localMarket = data.localMarket || {};
-        const localFx = data.localFx || {};
-
-        const buildTickerItems = (arr) =>
-          arr.map((item) => {
-            const code = escapeHtml(String(item?.code || "").trim());
-            const price = escapeHtml(String(item?.price ?? "-").trim());
-            const chg = formatChangeBadge(item?.change);
-            if (!code) return "";
-            return `
-              <span class="ticker-pill">
-                <span class="ticker-code">${code}</span>
-                <span class="ticker-price">${price}</span>
-                <span class="fin-chg ${chg.isDown ? "fin-down" : "fin-up"}">${escapeHtml(chg.text)}</span>
-              </span>
-            `;
-          }).join("");
-
-        const singleTrackHtml = buildTickerItems(tickerList);
-        const tickerHtml = singleTrackHtml
-          ? `
-            <div class="global-ticker-wrap" aria-label="Küresel Piyasalar">
-              <div class="global-ticker-track">
-                <div class="ticker-group">${singleTrackHtml}</div>
-                <div class="ticker-group" aria-hidden="true">${singleTrackHtml}</div>
-              </div>
-            </div>
-          `
-          : "";
-
-        if (topTickerSlot && topTickerSlot.innerHTML !== tickerHtml) {
-          topTickerSlot.innerHTML = tickerHtml;
-        }
-
-        ensureTrioSkeleton();
-
-        const lmItem = {
-          label: String(localMarket.name || localMarket.code || "YEREL ENDEKS").trim(),
-          price: String(localMarket.price ?? "-").trim(),
-          change: localMarket.change
-        };
-
-        const fxItem = {
-          label: String(localFx.pair || "KUR").trim(),
-          price: String(localFx.price ?? "-").trim(),
-          change: localFx.change
-        };
-
-        updateStaticChipIfChanged(document.getElementById("trioCard1"), lmItem);
-        updateStaticChipIfChanged(document.getElementById("trioCard2"), fxItem);
-
-        const spxFromTicker = tickerList.find((x) => String(x?.code || "").toUpperCase() === "SPX");
-        const sp500Pool = Array.isArray(data.sp500) && data.sp500.length
-          ? data.sp500.map((s) => ({
-              label: `${s.symbol} • S&P`,
-              price: String(s.price ?? "-"),
-              change: s.change ?? "0.00%"
-            }))
-          : [
-              {
-                label: "S&P 500",
-                price: String(spxFromTicker?.price ?? "-"),
-                change: spxFromTicker?.change ?? "0.00%"
-              }
-            ];
-
-        syncSp500Rotator(sp500Pool);
-      }
-
-      // --- HABER ROTATOR & ASYNC EVENT ---
-      let lastFeedSyncAt = 0;
-      let feedPollTimer = null;
-      let newsBootTimer = null;
-      let newsBootAttempts = 0;
-
-      let wiccaNewsMode = "global";
-      const modeBtn = document.getElementById("newsFlagToggleBtn");
-      const modeLabel = document.getElementById("newsModeLabel");
-
-      let newsPool = [];
-      let newsIndex = 0;
-      let newsRotatorTimer = null;
-      let newsFadeTimer = null;
-
-      function syncNewsModeBadge() {
-        const isLocal = wiccaNewsMode === "local";
-        if (modeBtn) {
-          modeBtn.textContent = isLocal ? `🇹🇷 LOCAL (${activeMarketGeo})` : "🌐 GLOBAL";
-        }
-        if (modeLabel) {
-          modeLabel.textContent = isLocal
-            ? `HABER AKIŞI • LOCAL (${activeMarketGeo})`
-            : "HABER AKIŞI • GLOBAL";
-        }
-      }
-
-      function renderSingleNewsItem(item) {
-        if (!item) return "";
-        const title = String(item?.title || "").trim();
-        const link = String(item?.link || "").trim();
-        const source = String(item?.source || "").trim();
-        const dateStr = String(item?.pubDate || "").replace(/\+\d{4}$/, "").trim();
-        if (!title) return "";
-
-        const metaParts = [source || "SON DAKİKA"];
-        if (dateStr) metaParts.push(dateStr);
-
-        return `
-          <div class="news-single-box" data-url="${escapeHtml(link)}">
-            <div class="news-slide-slot" id="newsSlideSlot">
-              <span class="news-meta">${escapeHtml(metaParts.join(" • "))}</span>
-              <div class="news-title">${escapeHtml(title)}</div>
-            </div>
-          </div>
-        `;
-      }
-
-      function bindNewsBoxClick() {
-        const box = newsSlot.querySelector(".news-single-box");
-        if (!box) return;
-        box.addEventListener("click", () => {
-          const target = box.getAttribute("data-url");
-          if (target) openSite(target);
-        });
-      }
-
-      function applyNewsSlide(item, withTransition = false) {
-        if (!item) return;
-        if (newsFadeTimer !== null) {
-          clearTimeout(newsFadeTimer);
-          newsFadeTimer = null;
-        }
-
-        if (!withTransition || !document.getElementById("newsSlideSlot")) {
-          newsSlot.innerHTML = renderSingleNewsItem(item);
-          bindNewsBoxClick();
-          return;
-        }
-
-        const slot = document.getElementById("newsSlideSlot");
-        slot.classList.add("is-fading");
-
-        newsFadeTimer = setTimeout(() => {
-          newsFadeTimer = null;
-          newsSlot.innerHTML = renderSingleNewsItem(item);
-          bindNewsBoxClick();
-          const nextSlot = document.getElementById("newsSlideSlot");
-          if (nextSlot) {
-            nextSlot.classList.add("is-fading");
-            requestAnimationFrame(() => {
-              nextSlot.classList.remove("is-fading");
-            });
-          }
-        }, 240);
-      }
-
-      function stopNewsRotator() {
-        if (newsRotatorTimer !== null) {
-          clearInterval(newsRotatorTimer);
-          newsRotatorTimer = null;
-        }
-        if (newsFadeTimer !== null) {
-          clearTimeout(newsFadeTimer);
-          newsFadeTimer = null;
-        }
-      }
-
-      function startNewsRotator() {
-        stopNewsRotator();
-        if (document.hidden || newsPool.length <= 1) return;
-
-        const timerId = setInterval(() => {
-          if (newsRotatorTimer !== timerId || document.hidden) {
-            clearInterval(timerId);
-            return;
-          }
-          if (!newsPool.length) return;
-          newsIndex = (newsIndex + 1) % newsPool.length;
-          applyNewsSlide(newsPool[newsIndex], true);
-        }, 5000);
-
-        newsRotatorTimer = timerId;
-      }
-
-      function scheduleNewsRetry() {
-        if (newsPool.length > 0 || newsBootAttempts >= 6 || document.hidden) return;
-        newsBootAttempts += 1;
-        clearTimeout(newsBootTimer);
-        newsBootTimer = setTimeout(() => {
-          refreshNews(wiccaNewsMode);
-        }, 1500);
-      }
-
-      function renderNews(list) {
-        const items = Array.isArray(list)
-          ? list
-          : (Array.isArray(list?.items) ? list.items : []);
-        newsPool = items.filter((x) => String(x?.title || "").trim().length > 0);
-
-        if (!newsPool.length) {
-          scheduleNewsRetry();
-          return;
-        }
-
-        newsBootAttempts = 0;
-        clearTimeout(newsBootTimer);
-        newsIndex = 0;
-        applyNewsSlide(newsPool[0], false);
-        startNewsRotator();
-      }
-
-      window.addEventListener("wicca:news-ready", (ev) => {
-        const payload = ev?.detail?.data;
-        if (payload !== undefined) {
-          renderNews(payload);
-        }
-      });
-
-      async function refreshMarkets(geoCode = activeMarketGeo) {
-        const cleanGeo = /^[A-Z]{2}$/.test(String(geoCode || "").trim().toUpperCase())
-          ? String(geoCode).trim().toUpperCase()
-          : "TR";
-        activeMarketGeo = cleanGeo;
-
-        try {
-          const res = await fetch(`http://127.0.0.1:1337/markets?geo=${encodeURIComponent(cleanGeo)}`, {
-            cache: "no-store"
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const data = await res.json();
-          lastFeedSyncAt = Date.now();
-          renderMarkets(data);
-        } catch (err) {
-          console.warn("[Wicca-Markets] Hata:", err);
-        }
-      }
-
-      async function refreshNews(mode = wiccaNewsMode) {
-        try {
-          const query = `mode=${encodeURIComponent(mode)}&country=${encodeURIComponent(activeMarketGeo)}`;
-          const newsRes = await fetch(`http://127.0.0.1:1337/getnews?${query}`, { cache: "no-store" });
-          if (newsRes.ok) {
-            const newsData = await newsRes.json();
-            lastFeedSyncAt = Date.now();
-            syncNewsModeBadge();
-            window.dispatchEvent(new CustomEvent("wicca:news-ready", { detail: { data: newsData } }));
-          } else {
-            scheduleNewsRetry();
-          }
-        } catch (err) {
-          console.warn("[Wicca-News] Hata:", err);
-          scheduleNewsRetry();
-        }
-      }
-
-      function stopFeedPoll() {
-        if (feedPollTimer !== null) {
-          clearInterval(feedPollTimer);
-          feedPollTimer = null;
-        }
-      }
-
-      function startFeedPoll() {
-        stopFeedPoll();
-        if (document.hidden) return;
-        feedPollTimer = setInterval(() => {
-          if (document.hidden) return;
-          refreshMarkets(activeMarketGeo);
-          refreshNews(wiccaNewsMode);
-        }, 60000);
-      }
-
-      if (modeBtn) {
-        modeBtn.addEventListener("click", () => {
-          wiccaNewsMode = wiccaNewsMode === "global" ? "local" : "global";
-          syncNewsModeBadge();
-          refreshNews(wiccaNewsMode);
-        });
-      }
-
-      window.addEventListener("wicca:geo-changed", () => {
-        if (wiccaNewsMode === "local") {
-          syncNewsModeBadge();
-          refreshNews("local");
-        }
-      });
-
-document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-          stopSp500Rotator();
-          stopNewsRotator();
-          stopFeedPoll();
-          clearTimeout(newsBootTimer);
-          return;
-        }
-
-        if (currentSp500Pool.length) {
-          applySp500Text(currentSp500Pool[sp500Index]);
-          if (currentSp500Pool.length > 1 && sp500Timer === null) {
-            startSp500Interval();
-          }
-        }
-
-        if (newsPool.length) {
-          applyNewsSlide(newsPool[newsIndex], false);
-          if (newsPool.length > 1 && newsRotatorTimer === null) {
-            startNewsRotator();
-          }
-        } else {
-          refreshNews(wiccaNewsMode);
-        }
-
-        if (Date.now() - lastFeedSyncAt >= 60000) {
-          refreshMarkets(activeMarketGeo);
-          refreshNews(wiccaNewsMode);
-        }
-
-        if (feedPollTimer === null) {
-          startFeedPoll();
-        }
-      });
-
-      triggerMarketsRefresh = refreshMarkets;
-
-      syncNewsModeBadge();
-      refreshMarkets(activeMarketGeo);
-      refreshNews(wiccaNewsMode);
-      startFeedPoll();
-    })();
+    </script>
 
     
-  </script>
 </body>
 </html>
