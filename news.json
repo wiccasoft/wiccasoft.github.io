@@ -8,7 +8,6 @@
       { "label": "THE GUARDIAN", "url": "https://www.theguardian.com/world/rss" },
       { "label": "BBC", "url": "https://feeds.bbci.co.uk/news/world/rss.xml" },
       { "label": "NYT", "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml" }
-    ]
     ],
     "local": {
       "TR": [
