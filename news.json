@@ -1,44 +1,19 @@
 {
-  "version": "1.0.2",
-  "rss_sources": [
-    { "label": "THE GUARDIAN", "url": "https://www.theguardian.com/world/rss" },
-    { "label": "BBC", "url": "https://feeds.bbci.co.uk/news/world/rss.xml" },
-    { "label": "NYT", "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml" }
-  ],
-  "global": [
-    {
-      "title": "Global leaders convene on energy and trade stability",
-      "link": "https://www.bbc.com/news/world",
-      "pubDate": "02 Dec 2026 14:30",
-      "source": "BBC World"
-    },
-    {
-      "title": "Climate summit sets new targets for grid resilience",
-      "link": "https://www.theguardian.com/world",
-      "pubDate": "02 Dec 2026 14:15",
-      "source": "The Guardian"
-    },
-    {
-      "title": "Markets weigh central bank signals amid shifting supply chains",
-      "link": "https://www.nytimes.com/section/world",
-      "pubDate": "02 Dec 2026 14:00",
-      "source": "NYT World"
+  "version": "1.0.3",
+  "rss_sources": {
+    "global": [
+      { "label": "THE GUARDIAN", "url": "https://www.theguardian.com/world/rss" },
+      { "label": "BBC", "url": "https://feeds.bbci.co.uk/news/world/rss.xml" },
+      { "label": "NYT", "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml" }
+    ],
+    "local": {
+      "TR": [
+        { "label": "AA / TRT / Yerel Kaynak", "url": "https://ornek-yerel-rss-url.xml" }
+      ]
     }
-  ],
+  },
+  "global": [],
   "local": {
-    "TR": [
-      {
-        "title": "İstanbul'da günün öne çıkan gündem ve ulaşım gelişmeleri",
-        "link": "https://wiccasoft.xyz/",
-        "pubDate": "02 Dec 2026 14:40",
-        "source": "Wicca TR"
-      },
-      {
-        "title": "Borsa İstanbul ve kur piyasasında son hareketler",
-        "link": "https://wiccasoft.xyz/",
-        "pubDate": "02 Dec 2026 14:10",
-        "source": "Wicca Piyasa"
-      }
-    ]
+    "TR": []
   }
 }
