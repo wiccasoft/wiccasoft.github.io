@@ -231,25 +231,39 @@ updateMarkerAlmanac(initialLat, initialLng);
 let liveMarker = nodeMarker;
 let liveWatchId = null;
 let lastAcceptedCoord = null;
+let lastBearingDeg = 0;
+let currentCompassDeg = null;
 let autoFollow = true;
+
+function getBearingDeg(lat1, lon1, lat2, lon2) {
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const rLat1 = (lat1 * Math.PI) / 180;
+  const rLat2 = (lat2 * Math.PI) / 180;
+  const y = Math.sin(dLon) * Math.cos(rLat2);
+  const x =
+    Math.cos(rLat1) * Math.sin(rLat2) -
+    Math.sin(rLat1) * Math.cos(rLat2) * Math.cos(dLon);
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+}
 
 function createLiveIcon(isMoving, headingDeg = 0) {
   if (isMoving) {
-    const angle = Number.isFinite(headingDeg) ? headingDeg : 0;
+    const angle = Number.isFinite(headingDeg) ? ((headingDeg % 360) + 360) % 360 : 0;
     return L.divIcon({
       className: "",
-      iconSize: [34, 34],
-      iconAnchor: [17, 17],
+      iconSize: [36, 36],
+      iconAnchor: [18, 18],
       html: `
         <div style="
-          width:34px;height:34px;border-radius:999px;
-          background:rgba(169,139,255,0.22);
-          border:1.5px solid rgba(169,139,255,0.85);
+          width:36px;height:36px;border-radius:999px;
+          background:rgba(169,139,255,0.24);
+          border:1.5px solid rgba(169,139,255,0.9);
           display:flex;align-items:center;justify-content:center;
-          transform:rotate(${angle}deg);
-          box-shadow:0 0 12px rgba(169,139,255,0.5);
+          box-shadow:0 0 12px rgba(169,139,255,0.55);
         ">
-          <span style="font-size:16px;line-height:1;color:#ede9fe;">➤</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" style="transform:rotate(${angle}deg);transition:transform 0.16s linear;">
+            <path d="M12 2L20 20L12 15.5L4 20L12 2Z" fill="#ede9fe"/>
+          </svg>
         </div>
       `
     });
@@ -273,6 +287,19 @@ function createLiveIcon(isMoving, headingDeg = 0) {
   });
 }
 
+function handleDeviceOrientation(ev) {
+  if (typeof ev.webkitCompassHeading === "number" && Number.isFinite(ev.webkitCompassHeading)) {
+    currentCompassDeg = ((ev.webkitCompassHeading % 360) + 360) % 360;
+    return;
+  }
+  if (ev.absolute && typeof ev.alpha === "number" && Number.isFinite(ev.alpha)) {
+    currentCompassDeg = ((360 - ev.alpha) % 360 + 360) % 360;
+  }
+}
+
+window.addEventListener("deviceorientationabsolute", handleDeviceOrientation, true);
+window.addEventListener("deviceorientation", handleDeviceOrientation, true);
+
 function setAutoFollow(enabled) {
   autoFollow = Boolean(enabled);
   const btnCenterEl = document.getElementById("btnCenter");
@@ -280,6 +307,52 @@ function setAutoFollow(enabled) {
     btnCenterEl.style.borderColor = autoFollow
       ? "rgba(250, 204, 21, 0.85)"
       : "rgba(187, 134, 252, 0.45)";
+  }
+}
+
+function handleGpsFix(lat, lon, accuracy = null, heading = null, speed = null) {
+  const numLat = Number(lat);
+  const numLon = Number(lon);
+  if (!Number.isFinite(numLat) || !Number.isFinite(numLon)) return;
+
+  if (typeof accuracy === "number" && Number.isFinite(accuracy) && accuracy > 45) {
+    return;
+  }
+
+  let movedMeters = Infinity;
+  let bearingDeg = lastBearingDeg;
+
+  if (lastAcceptedCoord) {
+    movedMeters = getDistanceKm(lastAcceptedCoord.lat, lastAcceptedCoord.lon, numLat, numLon) * 1000;
+    if (movedMeters < 2.5) {
+      if (typeof speed === "number" && speed <= 0.35 && liveMarker.setIcon) {
+        liveMarker.setIcon(createLiveIcon(false));
+      }
+      return;
+    }
+
+    if (typeof heading === "number" && Number.isFinite(heading) && heading >= 0) {
+      bearingDeg = heading;
+    } else if (typeof currentCompassDeg === "number" && Number.isFinite(currentCompassDeg)) {
+      bearingDeg = currentCompassDeg;
+    } else {
+      bearingDeg = getBearingDeg(lastAcceptedCoord.lat, lastAcceptedCoord.lon, numLat, numLon);
+    }
+    lastBearingDeg = bearingDeg;
+  }
+
+  lastAcceptedCoord = { lat: numLat, lon: numLon };
+
+  if (liveMarker) {
+    liveMarker.setLatLng([numLat, numLon]);
+    const isMoving = (typeof speed === "number" && speed > 0.45) || movedMeters >= 2.5;
+    if (typeof liveMarker.setIcon === "function") {
+      liveMarker.setIcon(createLiveIcon(isMoving, bearingDeg));
+    }
+  }
+
+  if (autoFollow) {
+    map.panTo([numLat, numLon], { animate: true, duration: 0.35 });
   }
 }
 
@@ -682,6 +755,9 @@ function bindZoomButton(id, delta) {
 
 bindZoomButton("btnZoomIn", 1);
 bindZoomButton("btnZoomOut", -1);
+
+
+
 </script>
 </body>
 </html>
