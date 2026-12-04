@@ -994,6 +994,25 @@ if (isOnline) {
     }
   }
 
+
+  window.addEventListener("wicca:favorites-updated", (ev) => {
+  const incomingItems = ev?.detail?.items;
+  const incomingJson = ev?.detail?.json;
+
+  try {
+    if (Array.isArray(incomingItems)) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(incomingItems));
+    } else if (typeof incomingJson === "string" && incomingJson.trim()) {
+      const parsed = JSON.parse(incomingJson);
+      if (Array.isArray(parsed)) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      }
+    }
+  } catch {}
+
+  renderDock();
+});
+
   function renderDock() {
     const list = loadFavs();
     dockEl.innerHTML = "";
