@@ -1062,8 +1062,6 @@ if (isOnline) {
         { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
       ];
 
-     
-
       let selectedIndices = new Set();
 
       function clearSelections() {
@@ -1073,19 +1071,15 @@ if (isOnline) {
         }
       }
 
-      function clearEditingIndex() {
-        if (editingIndex !== null) {
-          editingIndex = null;
-          renderDock();
-        }
-      }
-
       document.addEventListener("touchstart", (e) => {
-        if (editingIndex !== null && !e.target.closest(".fav-item")) {
-          clearEditingIndex();
+        if (
+          selectedIndices.size > 0 &&
+          !e.target.closest(".fav-item") &&
+          !e.target.closest(".fav-del-badge")
+        ) {
+          clearSelections();
         }
       }, { passive: true });
-
 
       function parseFavsJson(raw) {
         if (typeof raw !== "string" || !raw.trim()) return null;
@@ -1159,7 +1153,7 @@ if (isOnline) {
         }
       }
 
-function removeLastFavorites(count = 3) {
+      function removeLastFavorites(count = 3) {
         const current = loadFavs();
         if (!current.length) return;
         const updated = current.slice(0, Math.max(0, current.length - count));
@@ -1175,7 +1169,7 @@ function removeLastFavorites(count = 3) {
         const list = loadFavs();
         dockEl.innerHTML = "";
 
-list.forEach((item, index) => {
+        list.forEach((item, index) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "fav-item";
@@ -1206,6 +1200,40 @@ list.forEach((item, index) => {
           let pressTimer = null;
           let longPressed = false;
 
+          function deleteSelectedOrCurrent() {
+            const targets = selectedIndices.has(index)
+              ? selectedIndices
+              : new Set([index]);
+            const removedItems = list.filter((_, i) => targets.has(i));
+            const updated = list.filter((_, i) => !targets.has(i));
+
+            saveFavs(updated);
+            if (
+              removedItems.length === 1 &&
+              window.WiccaApp &&
+              typeof window.WiccaApp.removeFavorite === "function"
+            ) {
+              syncListToNative(updated, { type: "remove", url: removedItems[0].url });
+            } else {
+              syncListToNative(updated);
+            }
+
+            selectedIndices.clear();
+            renderDock();
+          }
+
+          const badgeEl = btn.querySelector(".fav-del-badge");
+          if (badgeEl) {
+            badgeEl.addEventListener("touchstart", (e) => {
+              e.stopPropagation();
+            }, { passive: true });
+
+            badgeEl.addEventListener("click", (e) => {
+              e.stopPropagation();
+              deleteSelectedOrCurrent();
+            });
+          }
+
           btn.addEventListener("touchstart", () => {
             longPressed = false;
             pressTimer = setTimeout(() => {
@@ -1233,30 +1261,13 @@ list.forEach((item, index) => {
               return;
             }
 
+            if (e.target.closest(".fav-del-badge")) {
+              e.stopPropagation();
+              deleteSelectedOrCurrent();
+              return;
+            }
+
             if (selectedIndices.size > 0) {
-              if (e.target.closest(".fav-del-badge")) {
-                const targets = selectedIndices.has(index)
-                  ? selectedIndices
-                  : new Set([index]);
-                const removedItems = list.filter((_, i) => targets.has(i));
-                const updated = list.filter((_, i) => !targets.has(i));
-
-                saveFavs(updated);
-                if (
-                  removedItems.length === 1 &&
-                  window.WiccaApp &&
-                  typeof window.WiccaApp.removeFavorite === "function"
-                ) {
-                  syncListToNative(updated, { type: "remove", url: removedItems[0].url });
-                } else {
-                  syncListToNative(updated);
-                }
-
-                selectedIndices.clear();
-                renderDock();
-                return;
-              }
-
               clearSelections();
               return;
             }
@@ -1266,6 +1277,7 @@ list.forEach((item, index) => {
 
           dockEl.appendChild(btn);
         });
+
         dockEl.classList.toggle("is-expanded", isExpanded);
 
         if (rightActionsEl) {
@@ -1334,6 +1346,8 @@ list.forEach((item, index) => {
 
       renderDock();
     })();
+
+    
     let activeMarketGeo = "TR";
     let triggerMarketsRefresh = null;
 
