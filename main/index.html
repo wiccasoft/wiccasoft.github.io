@@ -406,13 +406,68 @@
       overflow: hidden;
     }
 
-    .fav-dock {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 12px 8px;
-      width: 100%;
-      margin-top: 6px;
-    }
+.fav-dock-shell {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.fav-dock {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.fav-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.fav-dock .fav-item {
+  flex: 0 0 64px;
+  width: 64px;
+}
+
+.fav-dock.is-expanded {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow-x: visible;
+  gap: 12px 8px;
+}
+
+.fav-dock.is-expanded .fav-item {
+  flex: initial;
+  width: auto;
+}
+
+.fav-right-actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.fav-expand-btn {
+  width: 48px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+}
 
     .fav-item {
       position: relative;
@@ -557,7 +612,7 @@
           <div class="search-ticker-clip">
             <span class="search-placeholder-ticker is-offline" id="searchTicker">OFFLINE</span>
           </div>
-          <button type="submit" class="search-btn-inside">Git</button>
+          <button type="submit" class="search-btn-inside"> 🜍 </button>
         </form>
       </div>
 
@@ -568,7 +623,11 @@
         <span id="versionTag"></span>
       </header>
 
-      <section class="fav-dock" id="favDock" aria-label="Favori Siteler"></section>
+      <div class="fav-dock-shell" id="favDockShell">
+  <section class="fav-dock" id="favDock" aria-label="Favori Siteler"></section>
+  <div class="fav-right-actions" id="favRightActions"></div>
+</div>
+
     </div>
 
     <div class="fav-modal-backdrop" id="favModal">
@@ -613,6 +672,12 @@
   </main>
 
   <script>
+
+
+const rightActionsEl = document.getElementById("favRightActions");
+let isExpanded = false;
+
+
     function openSite(url) {
       if (!url) return;
       if (window.WiccaApp && typeof window.WiccaApp.openUrl === "function") {
@@ -1089,6 +1154,41 @@ if (isOnline) {
       }
     });
     dockEl.appendChild(addBtn);
+
+
+    if (rightActionsEl) {
+  rightActionsEl.innerHTML = "";
+
+  const addBtn = document.createElement("button");
+  addBtn.type = "button";
+  addBtn.className = "fav-item";
+  addBtn.style.width = "54px";
+  addBtn.innerHTML = `
+    <div class="fav-icon-box fav-icon-add">+</div>
+    <span class="fav-name">Ekle</span>
+  `;
+  addBtn.addEventListener("click", () => {
+    editMode = false;
+    renderDock();
+    if (modalEl) {
+      modalEl.classList.add("open");
+      if (titleInput) titleInput.focus();
+    }
+  });
+
+  const toggleBtn = document.createElement("button");
+  toggleBtn.type = "button";
+  toggleBtn.className = "fav-expand-btn";
+  toggleBtn.textContent = isExpanded ? "Kapat" : "Menü";
+  toggleBtn.addEventListener("click", () => {
+    isExpanded = !isExpanded;
+    dockEl.classList.toggle("is-expanded", isExpanded);
+    toggleBtn.textContent = isExpanded ? "Kapat" : "Menü";
+  });
+
+  rightActionsEl.appendChild(addBtn);
+  rightActionsEl.appendChild(toggleBtn);
+}
   }
 
   if (cancelBtn && modalEl) {
