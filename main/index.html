@@ -1063,10 +1063,6 @@ if (isOnline) {
       ];
 
       let editMode = false;
-      let activeSwipeBtn = null;
-      let swipeStartX = 0;
-      let swipeStartY = 0;
-      let swipeMoved = false;
 
       function parseFavsJson(raw) {
         if (typeof raw !== "string" || !raw.trim()) return null;
@@ -1140,27 +1136,6 @@ if (isOnline) {
         }
       }
 
-      function clearSwipedFavs(exceptBtn = null) {
-        dockEl.querySelectorAll(".fav-item.is-swiped").forEach((el) => {
-          if (el !== exceptBtn) el.classList.remove("is-swiped");
-        });
-      }
-
-      function deleteFavAt(index) {
-        const current = loadFavs();
-        if (index < 0 || index >= current.length) return;
-        const removedItem = current[index];
-        const updated = current.filter((_, i) => i !== index);
-        saveFavs(updated);
-        if (removedItem) {
-          syncListToNative(updated, { type: "remove", url: removedItem.url });
-        } else {
-          syncListToNative(updated);
-        }
-        if (!updated.length) editMode = false;
-        renderDock();
-      }
-
       function removeLastFavorites(count = 3) {
         const current = loadFavs();
         if (!current.length) return;
@@ -1173,17 +1148,9 @@ if (isOnline) {
 
       window.removeLastFavorites = removeLastFavorites;
 
-      document.addEventListener("touchstart", (e) => {
-        if (!e.target.closest(".fav-item")) {
-          clearSwipedFavs(null);
-        }
-      }, { passive: true });
-
       function renderDock() {
         const list = loadFavs();
         dockEl.innerHTML = "";
-        activeSwipeBtn = null;
-        swipeMoved = false;
 
         list.forEach((item, index) => {
           const btn = document.createElement("button");
@@ -1199,7 +1166,6 @@ if (isOnline) {
               <span>${letter}</span>
             </div>
             <span class="fav-name">${item.title}</span>
-            <button type="button" class="swipe-delete-btn" aria-label="Sil">×</button>
             ${editMode ? `<span class="fav-del-badge">×</span>` : ""}
           `;
 
@@ -1214,71 +1180,43 @@ if (isOnline) {
           }
 
           let pressTimer = null;
+          let longPressed = false;
 
-          btn.addEventListener("touchstart", (e) => {
-            if (!e.touches || e.touches.length !== 1) return;
-            clearSwipedFavs(btn);
-            activeSwipeBtn = btn;
-            swipeStartX = e.touches[0].clientX;
-            swipeStartY = e.touches[0].clientY;
-            swipeMoved = false;
-
+          btn.addEventListener("touchstart", () => {
+            longPressed = false;
             pressTimer = setTimeout(() => {
+              longPressed = true;
               editMode = !editMode;
               renderDock();
             }, 550);
           }, { passive: true });
 
-          btn.addEventListener("touchmove", (e) => {
-            if (activeSwipeBtn !== btn || !e.touches || !e.touches.length) return;
-            const dx = e.touches[0].clientX - swipeStartX;
-            const dy = e.touches[0].clientY - swipeStartY;
-
-            if (Math.abs(dy) > Math.abs(dx) * 1.4) {
-              clearTimeout(pressTimer);
-              activeSwipeBtn = null;
-              return;
-            }
-
-            if (Math.abs(dx) > 10) {
-              clearTimeout(pressTimer);
-              swipeMoved = true;
-            }
-
-            if (dx <= -32) {
-              btn.classList.add("is-swiped");
-            } else if (dx >= 24) {
-              btn.classList.remove("is-swiped");
-            }
+          btn.addEventListener("touchmove", () => {
+            clearTimeout(pressTimer);
           }, { passive: true });
 
           btn.addEventListener("touchend", () => {
             clearTimeout(pressTimer);
-            if (activeSwipeBtn === btn) {
-              if (swipeMoved) {
-                btn.dataset.blockClickUntil = String(Date.now() + 300);
-              }
-              activeSwipeBtn = null;
-            }
           }, { passive: true });
 
-          btn.addEventListener("click", (e) => {
-            if (Date.now() < Number(btn.dataset.blockClickUntil || 0)) {
-              e.preventDefault();
+          btn.addEventListener("click", () => {
+            if (longPressed) {
+              longPressed = false;
               return;
             }
-
-            const hitDelete = Boolean(e.target.closest(".swipe-delete-btn, .fav-del-badge")) || editMode;
-            if (hitDelete) {
-              deleteFavAt(index);
+            if (editMode) {
+              const removedItem = list[index];
+              const updated = list.filter((_, i) => i !== index);
+              saveFavs(updated);
+              if (removedItem) {
+                syncListToNative(updated, { type: "remove", url: removedItem.url });
+              } else {
+                syncListToNative(updated);
+              }
+              if (!updated.length) editMode = false;
+              renderDock();
               return;
             }
-
-            if (btn.classList.contains("is-swiped")) {
-              btn.classList.remove("is-swiped");
-              return;
-            }
-
             openSite(item.url);
           });
 
@@ -1353,7 +1291,6 @@ if (isOnline) {
 
       renderDock();
     })();
-
     let activeMarketGeo = "TR";
     let triggerMarketsRefresh = null;
 
