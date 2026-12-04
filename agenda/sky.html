@@ -2981,6 +2981,22 @@ window.addEventListener("message", receiveMessage, false);
 
 
 async function syncLocationFromKtor() {
+    // 1. Önce içeriden enjekte edilmiş koordinatları kontrol et
+    const injectedLat = Number(window.wiccaLat);
+    const injectedLng = Number(window.wiccaLon ?? window.wiccaLng);
+
+    if (!Number.isNaN(injectedLat) && !Number.isNaN(injectedLng) && injectedLat !== 0 && injectedLng !== 0) {
+        const code = (window.wiccaCountry || window.code || "tr").toLowerCase();
+        const city = (window.wiccaCity || window.wiccaLocationTag?.split("/")[0] || window.loc || "istanbul").toLowerCase();
+        const gmt = (typeof window.wiccaGmt !== "undefined")
+            ? Number(window.wiccaGmt)
+            : (-new Date().getTimezoneOffset() / 60);
+
+        locate(code, gmt, injectedLat, injectedLng, city);
+        return;
+    }
+
+    // 2. İçeride hazır koordinat yoksa Ktor /status endpoint'inden çek
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 1500);
 
@@ -3006,13 +3022,35 @@ async function syncLocationFromKtor() {
             ? Number(data.gmt)
             : (-new Date().getTimezoneOffset() / 60);
 
+        window.wiccaLat = lat;
+        window.wiccaLon = lng;
+        window.wiccaCity = city;
+
         locate(code, gmt, lat, lng, city);
     } catch (err) {
         clearTimeout(timer);
-        console.warn("Ktor /status alınamadı, varsayılan konuma düşülüyor:", err);
-        locate("tr", 3, 41, 29, "istanbul");
+        console.warn("Ktor /status alınamadı, mevcut/varsayılan konum korunuyor:", err);
+
+        // Zaten loaded() içinde locate("tr", 3, 41, 29, "istanbul") çağrıldıysa tekrar boşa yorma
+        if (typeof window.lat === "undefined" || typeof window.lng === "undefined") {
+            locate("tr", 3, 41, 29, "istanbul");
+        }
     }
 }
+
+window.addEventListener("wicca:location", function (e) {
+    const d = e && e.detail ? e.detail : {};
+    const lat = Number(d.lat ?? window.wiccaLat);
+    const lng = Number(d.lng ?? d.lon ?? window.wiccaLon);
+    if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+        const code = (d.country || window.code || "tr").toLowerCase();
+        const city = (d.city || d.locationTag?.split("/")[0] || window.loc || "istanbul").toLowerCase();
+        const gmt = (typeof d.gmt !== "undefined")
+            ? Number(d.gmt)
+            : (-new Date().getTimezoneOffset() / 60);
+        locate(code, gmt, lat, lng, city);
+    }
+});
 
 </script>
 
