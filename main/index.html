@@ -182,6 +182,45 @@
       transform: translateY(-50%) scale(0.97);
     }
 
+
+    .swipe-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.swipe-content {
+  position: relative;
+  z-index: 2;
+  transition: transform 0.2s ease;
+}
+
+.swipe-delete-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 56px;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: #d9383a;
+  color: #fff;
+}
+
+.swipe-item.is-swiped .swipe-content {
+  transform: translateX(-56px);
+}
+
+.swipe-item.is-swiped .swipe-delete-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
     .dot {
       display: inline-block;
       width: 8px;
@@ -835,6 +874,8 @@ let isExpanded = false;
         }
       }
 
+
+
 function renderStatus(data) {
         const isOnline = Boolean(data && (data.online !== undefined ? data.online : true));
         const rawLat = (data && data.lat != null) ? data.lat : (params.get("lat") || "");
@@ -1035,6 +1076,25 @@ if (isOnline) {
       }
     } catch {}
   }
+
+
+
+  function closeAllSwipedItems(root = document, exceptEl = null) {
+  root.querySelectorAll(".is-swiped").forEach((el) => {
+    if (el === exceptEl) return;
+    el.classList.remove("is-swiped");
+    const content = el.querySelector(".swipe-content");
+    if (content) content.style.transform = "";
+  });
+}
+
+// Dışarı dokununca açık çarpıları kapat
+document.addEventListener("touchstart", (e) => {
+  if (!e.target.closest(".swipe-item")) {
+    closeAllSwipedItems(document, null);
+  }
+}, { passive: true });
+
 
   function loadFavs() {
     try {
@@ -1573,6 +1633,38 @@ if (rightActionsEl) {
 
         inFlightTranslations.set(cacheKey, reqPromise);
       }
+
+
+      function bindHorizontalSwipe(el, { onSwipeLeft, onSwipeRight, threshold = 60 } = {}) {
+  if (!el) return;
+  let startX = 0;
+  let startY = 0;
+  let tracking = false;
+
+  el.addEventListener("touchstart", (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+
+  el.addEventListener("touchend", (e) => {
+    if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+    tracking = false;
+
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+
+    if (Math.abs(dx) < threshold || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+
+    if (dx < 0 && typeof onSwipeLeft === "function") {
+      onSwipeLeft();
+    } else if (dx > 0 && typeof onSwipeRight === "function") {
+      onSwipeRight();
+    }
+  }, { passive: true });
+}
+
 
 function applyNewsSlide(item, withTransition = false) {
   if (!item) return;
