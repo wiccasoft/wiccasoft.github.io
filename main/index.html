@@ -423,7 +423,10 @@
   gap: 10px;
   overflow-x: auto;
   overflow-y: hidden;
+  scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
   padding-bottom: 4px;
   scrollbar-width: none;
 }
@@ -433,8 +436,9 @@
 }
 
 .fav-dock .fav-item {
-  flex: 0 0 64px;
-  width: 64px;
+  flex: 0 0 calc((100% - 30px) / 4);
+  width: auto;
+  scroll-snap-align: start;
 }
 
 .fav-dock.is-expanded {
@@ -673,6 +677,12 @@
 
   <script>
 
+
+
+const updated = [{ title, url }].concat(current);
+saveFavs(updated);
+syncListToNative(updated, { type: "add", title, url });
+dockEl.scrollLeft = 0;
 
 const rightActionsEl = document.getElementById("favRightActions");
 let isExpanded = false;
