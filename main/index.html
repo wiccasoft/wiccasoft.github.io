@@ -907,151 +907,212 @@ if (isOnline) {
       startStatusPoll();
     })();
 
-    (function initFavoritesDock() {
-      const STORAGE_KEY = "wicca_favorites_v1";
-      const dockEl = document.getElementById("favDock");
-      const modalEl = document.getElementById("favModal");
-      const formEl = document.getElementById("favAddForm");
-      const titleInput = document.getElementById("favTitleInput");
-      const urlInput = document.getElementById("favUrlInput");
-      const cancelBtn = document.getElementById("favCancelBtn");
-      if (!dockEl) return;
+   (function initFavoritesDock() {
+  const STORAGE_KEY = "wicca_favorites_v1";
+  const dockEl = document.getElementById("favDock");
+  const modalEl = document.getElementById("favModal");
+  const formEl = document.getElementById("favAddForm");
+  const titleInput = document.getElementById("favTitleInput");
+  const urlInput = document.getElementById("favUrlInput");
+  const cancelBtn = document.getElementById("favCancelBtn");
+  if (!dockEl) return;
 
-      const DEFAULT_FAVS = [
-        { title: "YouTube", url: "https://m.youtube.com/shorts" },//
-        { title: "Google", url: "https://www.google.com/" },
-        { title: "Wikipedia", url: "https://www.wikipedia.org/" },
-        { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
-      ];
+  const DEFAULT_FAVS = [
+    { title: "YouTube", url: "https://m.youtube.com/shorts" },
+    { title: "Google", url: "https://www.google.com/" },
+    { title: "Wikipedia", url: "https://www.wikipedia.org/" },
+    { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
+  ];
 
-      let editMode = false;
+  let editMode = false;
 
-      function loadFavs() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return DEFAULT_FAVS.slice();
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed : DEFAULT_FAVS.slice();
-        } catch {
-          return DEFAULT_FAVS.slice();
-        }
+  function parseFavsJson(raw) {
+    if (typeof raw !== "string" || !raw.trim()) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  }
+
+  function getNativeFavoritesJson() {
+    try {
+      if (window.WiccaApp && typeof window.WiccaApp.getFavoritesJson === "function") {
+        return window.WiccaApp.getFavoritesJson();
       }
+    } catch {}
+    return null;
+  }
 
-      function saveFavs(list) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        } catch {}
+  function saveFavs(list) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch {}
+  }
+
+  function syncListToNative(list, action = null) {
+    try {
+      if (!window.WiccaApp) return;
+      if (action?.type === "add" && typeof window.WiccaApp.addFavorite === "function") {
+        window.WiccaApp.addFavorite(action.title, action.url);
+        return;
       }
-
-      function getFaviconUrl(siteUrl) {
-        try {
-          const u = new URL(siteUrl);
-          return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(u.hostname)}&sz=64`;
-        } catch {
-          return "";
-        }
+      if (action?.type === "remove" && typeof window.WiccaApp.removeFavorite === "function") {
+        window.WiccaApp.removeFavorite(action.url);
+        return;
       }
+      if (typeof window.WiccaApp.saveFavoritesJson === "function") {
+        window.WiccaApp.saveFavoritesJson(JSON.stringify(list));
+      } else if (typeof window.WiccaApp.setFavorites === "function") {
+        window.WiccaApp.setFavorites(JSON.stringify(list));
+      }
+    } catch {}
+  }
 
-      function renderDock() {
-        const list = loadFavs();
-        dockEl.innerHTML = "";
+  function loadFavs() {
+    try {
+      const nativeRaw = getNativeFavoritesJson();
+      const nativeList = parseFavsJson(nativeRaw);
+      if (nativeList) {
+        saveFavs(nativeList);
+        return nativeList;
+      }
+    } catch {}
 
-        list.forEach((item, index) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "fav-item";
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const localList = parseFavsJson(raw);
+      return localList ? localList : DEFAULT_FAVS.slice();
+    } catch {
+      return DEFAULT_FAVS.slice();
+    }
+  }
 
-          const letter = (item.title || "?").trim().charAt(0).toUpperCase();
-          const iconUrl = getFaviconUrl(item.url);
+  function getFaviconUrl(siteUrl) {
+    try {
+      const u = new URL(siteUrl);
+      return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(u.hostname)}&sz=64`;
+    } catch {
+      return "";
+    }
+  }
 
-          btn.innerHTML = `
-            <div class="fav-icon-box">
-              ${iconUrl ? `<img src="${iconUrl}" alt="" />` : ""}
-              <span>${letter}</span>
-            </div>
-            <span class="fav-name">${item.title}</span>
-            ${editMode ? `<span class="fav-del-badge">×</span>` : ""}
-          `;
+  function renderDock() {
+    const list = loadFavs();
+    dockEl.innerHTML = "";
 
-          const img = btn.querySelector("img");
-          const fallbackLetter = btn.querySelector(".fav-icon-box span");
-          if (img && fallbackLetter) {
-            fallbackLetter.style.display = "none";
-            img.addEventListener("error", () => {
-              img.remove();
-              fallbackLetter.style.display = "inline";
-            });
-          }
+    list.forEach((item, index) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fav-item";
 
-          let pressTimer = null;
-          btn.addEventListener("touchstart", () => {
-            pressTimer = setTimeout(() => {
-              editMode = !editMode;
-              renderDock();
-            }, 550);
-          }, { passive: true });
-          btn.addEventListener("touchend", () => clearTimeout(pressTimer));
+      const letter = (item.title || "?").trim().charAt(0).toUpperCase();
+      const iconUrl = getFaviconUrl(item.url);
 
-          btn.addEventListener("click", () => {
-            if (editMode) {
-              const updated = loadFavs().filter((_, i) => i !== index);
-              saveFavs(updated);
-              if (!updated.length) editMode = false;
-              renderDock();
-              return;
-            }
-            openSite(item.url);
-          });
+      btn.innerHTML = `
+        <div class="fav-icon-box">
+          ${iconUrl ? `<img src="${iconUrl}" alt="" />` : ""}
+          <span>${letter}</span>
+        </div>
+        <span class="fav-name">${item.title}</span>
+        ${editMode ? `<span class="fav-del-badge">×</span>` : ""}
+      `;
 
-          dockEl.appendChild(btn);
+      const img = btn.querySelector("img");
+      const fallbackLetter = btn.querySelector(".fav-icon-box span");
+      if (img && fallbackLetter) {
+        fallbackLetter.style.display = "none";
+        img.addEventListener("error", () => {
+          img.remove();
+          fallbackLetter.style.display = "inline";
         });
+      }
 
-        const addBtn = document.createElement("button");
-        addBtn.type = "button";
-        addBtn.className = "fav-item";
-        addBtn.innerHTML = `
-          <div class="fav-icon-box fav-icon-add">+</div>
-          <span class="fav-name">Ekle</span>
-        `;
-        addBtn.addEventListener("click", () => {
-          editMode = false;
+      let pressTimer = null;
+      btn.addEventListener("touchstart", () => {
+        pressTimer = setTimeout(() => {
+          editMode = !editMode;
           renderDock();
-          if (modalEl) {
-            modalEl.classList.add("open");
-            if (titleInput) titleInput.focus();
+        }, 550);
+      }, { passive: true });
+      btn.addEventListener("touchend", () => clearTimeout(pressTimer));
+
+      btn.addEventListener("click", () => {
+        if (editMode) {
+          const removedItem = list[index];
+          const updated = list.filter((_, i) => i !== index);
+          saveFavs(updated);
+          if (removedItem) {
+            syncListToNative(updated, { type: "remove", url: removedItem.url });
+          } else {
+            syncListToNative(updated);
           }
-        });
-        dockEl.appendChild(addBtn);
-      }
-
-      if (cancelBtn && modalEl) {
-        cancelBtn.addEventListener("click", () => modalEl.classList.remove("open"));
-        modalEl.addEventListener("click", (e) => {
-          if (e.target === modalEl) modalEl.classList.remove("open");
-        });
-      }
-
-      if (formEl) {
-        formEl.addEventListener("submit", (e) => {
-          e.preventDefault();
-          const title = (titleInput.value || "").trim();
-          let url = (urlInput.value || "").trim();
-          if (!title || !url) return;
-          if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
-
-          const list = loadFavs();
-          list.push({ title, url });
-          saveFavs(list);
-
-          titleInput.value = "";
-          urlInput.value = "";
-          modalEl.classList.remove("open");
+          if (!updated.length) editMode = false;
           renderDock();
-        });
-      }
+          return;
+        }
+        openSite(item.url);
+      });
 
+      dockEl.appendChild(btn);
+    });
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "fav-item";
+    addBtn.innerHTML = `
+      <div class="fav-icon-box fav-icon-add">+</div>
+      <span class="fav-name">Ekle</span>
+    `;
+    addBtn.addEventListener("click", () => {
+      editMode = false;
       renderDock();
-    })();
+      if (modalEl) {
+        modalEl.classList.add("open");
+        if (titleInput) titleInput.focus();
+      }
+    });
+    dockEl.appendChild(addBtn);
+  }
+
+  if (cancelBtn && modalEl) {
+    cancelBtn.addEventListener("click", () => modalEl.classList.remove("open"));
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) modalEl.classList.remove("open");
+    });
+  }
+
+  if (formEl) {
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = (titleInput.value || "").trim();
+      let url = (urlInput.value || "").trim();
+      if (!title || !url) return;
+      if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+
+      const current = loadFavs();
+      const updated = current.concat([{ title, url }]);
+      saveFavs(updated);
+      syncListToNative(updated, { type: "add", title, url });
+
+      titleInput.value = "";
+      urlInput.value = "";
+      modalEl.classList.remove("open");
+      renderDock();
+    });
+  }
+
+  window.addEventListener("wicca:favorites-updated", (ev) => {
+    const incomingItems = ev?.detail?.items;
+    const incomingJson = ev?.detail?.json;
+    if (Array.isArray(incomingItems)) {
+      saveFavs(incomingItems);
+    } else if (typeof incomingJson === "string") {
+      const parsed = parseFavsJson(incomingJson);
+      if (parsed) saveFavs(parsed);
+    }
+    renderDock();
+  });
+
+  renderDock();
+})();
 
     let activeMarketGeo = "TR";
     let triggerMarketsRefresh = null;
