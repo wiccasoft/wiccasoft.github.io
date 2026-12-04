@@ -1318,7 +1318,7 @@
         });
       }
 
-
+      const ENABLE_NEWS_TRANSLATION = false; // Test için false; açmak için true yap
       const TR_API_BASE = "http://127.0.0.1:1337";
       const inFlightTranslations = new Map();
 
@@ -1415,36 +1415,41 @@
         inFlightTranslations.set(cacheKey, reqPromise);
       }
 
-      function applyNewsSlide(item, withTransition = false) {
-        if (!item) return;
-        if (newsFadeTimer !== null) {
-          clearTimeout(newsFadeTimer);
-          newsFadeTimer = null;
-        }
+function applyNewsSlide(item, withTransition = false) {
+  if (!item) return;
+  if (newsFadeTimer !== null) {
+    clearTimeout(newsFadeTimer);
+    newsFadeTimer = null;
+  }
 
-        if (!withTransition || !document.getElementById("newsSlideSlot")) {
-          newsSlot.innerHTML = renderSingleNewsItem(item);
-          bindNewsBoxClick();
-          return;
-        }
+  if (!withTransition || !document.getElementById("newsSlideSlot")) {
+    newsSlot.innerHTML = renderSingleNewsItem(item);
+    bindNewsBoxClick();
+    if (ENABLE_NEWS_TRANSLATION) {
+      translateDisplayedNewsItem(item, newsIndex);
+    }
+    return;
+  }
 
-        const slot = document.getElementById("newsSlideSlot");
-        slot.classList.add("is-fading");
+  const slot = document.getElementById("newsSlideSlot");
+  slot.classList.add("is-fading");
 
-        newsFadeTimer = setTimeout(() => {
-          newsFadeTimer = null;
-          newsSlot.innerHTML = renderSingleNewsItem(item);
-          translateDisplayedNewsItem(item, newsIndex);
-          bindNewsBoxClick();
-          const nextSlot = document.getElementById("newsSlideSlot");
-          if (nextSlot) {
-            nextSlot.classList.add("is-fading");
-            requestAnimationFrame(() => {
-              nextSlot.classList.remove("is-fading");
-            });
-          }
-        }, 240);
-      }
+  newsFadeTimer = setTimeout(() => {
+    newsFadeTimer = null;
+    newsSlot.innerHTML = renderSingleNewsItem(item);
+    bindNewsBoxClick();
+    if (ENABLE_NEWS_TRANSLATION) {
+      translateDisplayedNewsItem(item, newsIndex);
+    }
+    const nextSlot = document.getElementById("newsSlideSlot");
+    if (nextSlot) {
+      nextSlot.classList.add("is-fading");
+      requestAnimationFrame(() => {
+        nextSlot.classList.remove("is-fading");
+      });
+    }
+  }, 240);
+}
 
       function stopNewsRotator() {
         if (newsRotatorTimer !== null) {
@@ -1484,42 +1489,33 @@
       }
 
 function renderNews(list) {
-        const items = Array.isArray(list)
-          ? list
-          : (Array.isArray(list?.items) ? list.items : []);
+  const items = Array.isArray(list)
+    ? list
+    : (Array.isArray(list?.items) ? list.items : []);
 
-        newsPool = items
-          .filter((x) => String(x?.title || "").trim().length > 0)
-          .map((x) => {
-            const rawTitle = String(x.title).trim();
-            const cachedTitle = readCachedNewsTitle(rawTitle);
-            return {
-              ...x,
-              rawTitle,
-              title: cachedTitle
-            };
-          });
+  newsPool = items
+    .filter((x) => String(x?.title || "").trim().length > 0)
+    .map((x) => {
+      const rawTitle = String(x.title).trim();
+      const cachedTitle = ENABLE_NEWS_TRANSLATION ? readCachedNewsTitle(rawTitle) : rawTitle;
+      return {
+        ...x,
+        rawTitle,
+        title: cachedTitle
+      };
+    });
 
-        if (!newsPool.length) {
-          scheduleNewsRetry();
-          return;
-        }
+  if (!newsPool.length) {
+    scheduleNewsRetry();
+    return;
+  }
 
-        newsBootAttempts = 0;
-        clearTimeout(newsBootTimer);
-        newsIndex = 0;
-        applyNewsSlide(newsPool[0], false);
-
-        if (!withTransition || !document.getElementById("newsSlideSlot")) {
-          newsSlot.innerHTML = renderSingleNewsItem(item);
-          translateDisplayedNewsItem(item, newsIndex);
-          bindNewsBoxClick();
-          return;
-        }
-
-
-        startNewsRotator();
-      }
+  newsBootAttempts = 0;
+  clearTimeout(newsBootTimer);
+  newsIndex = 0;
+  applyNewsSlide(newsPool[0], false);
+  startNewsRotator();
+}
 
       window.addEventListener("wicca:news-ready", (ev) => {
         const payload = ev?.detail?.data;
