@@ -1045,505 +1045,314 @@ if (isOnline) {
       startStatusPoll();
     })();
 
-   (function initFavoritesDock() {
-  const STORAGE_KEY = "wicca_favorites_v1";
-  const dockEl = document.getElementById("favDock");
-  const modalEl = document.getElementById("favModal");
-  const formEl = document.getElementById("favAddForm");
-  const titleInput = document.getElementById("favTitleInput");
-  const urlInput = document.getElementById("favUrlInput");
-  const cancelBtn = document.getElementById("favCancelBtn");
-  if (!dockEl) return;
+ (function initFavoritesDock() {
+      const STORAGE_KEY = "wicca_favorites_v1";
+      const dockEl = document.getElementById("favDock");
+      const modalEl = document.getElementById("favModal");
+      const formEl = document.getElementById("favAddForm");
+      const titleInput = document.getElementById("favTitleInput");
+      const urlInput = document.getElementById("favUrlInput");
+      const cancelBtn = document.getElementById("favCancelBtn");
+      if (!dockEl) return;
 
-  const DEFAULT_FAVS = [
-    { title: "YouTube", url: "https://m.youtube.com/shorts" },
-    { title: "Google", url: "https://www.google.com/" },
-    { title: "Wikipedia", url: "https://www.wikipedia.org/" },
-    { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
-  ];
+      const DEFAULT_FAVS = [
+        { title: "YouTube", url: "https://m.youtube.com/shorts" },
+        { title: "Google", url: "https://www.google.com/" },
+        { title: "Wikipedia", url: "https://www.wikipedia.org/" },
+        { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
+      ];
 
-  let editMode = false;
+      let editMode = false;
+      let activeSwipeBtn = null;
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      let swipeMoved = false;
 
-  function parseFavsJson(raw) {
-    if (typeof raw !== "string" || !raw.trim()) return null;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : null;
-  }
-
-  function getNativeFavoritesJson() {
-    try {
-      if (window.WiccaApp && typeof window.WiccaApp.getFavoritesJson === "function") {
-        return window.WiccaApp.getFavoritesJson();
+      function parseFavsJson(raw) {
+        if (typeof raw !== "string" || !raw.trim()) return null;
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : null;
+        } catch {
+          return null;
+        }
       }
-    } catch {}
-    return null;
-  }
 
-  function saveFavs(list) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    } catch {}
-  }
-
-  function syncListToNative(list, action = null) {
-    try {
-      if (!window.WiccaApp) return;
-      if (action?.type === "add" && typeof window.WiccaApp.addFavorite === "function") {
-        window.WiccaApp.addFavorite(action.title, action.url);
-        return;
+      function getNativeFavoritesJson() {
+        try {
+          if (window.WiccaApp && typeof window.WiccaApp.getFavoritesJson === "function") {
+            return window.WiccaApp.getFavoritesJson();
+          }
+        } catch {}
+        return null;
       }
-      if (action?.type === "remove" && typeof window.WiccaApp.removeFavorite === "function") {
-        window.WiccaApp.removeFavorite(action.url);
-        return;
+
+      function saveFavs(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch {}
       }
-      if (typeof window.WiccaApp.saveFavoritesJson === "function") {
-        window.WiccaApp.saveFavoritesJson(JSON.stringify(list));
-      } else if (typeof window.WiccaApp.setFavorites === "function") {
-        window.WiccaApp.setFavorites(JSON.stringify(list));
+
+      function syncListToNative(list, action = null) {
+        try {
+          if (!window.WiccaApp) return;
+          if (action?.type === "add" && typeof window.WiccaApp.addFavorite === "function") {
+            window.WiccaApp.addFavorite(action.title, action.url);
+            return;
+          }
+          if (action?.type === "remove" && typeof window.WiccaApp.removeFavorite === "function") {
+            window.WiccaApp.removeFavorite(action.url);
+            return;
+          }
+          if (typeof window.WiccaApp.saveFavoritesJson === "function") {
+            window.WiccaApp.saveFavoritesJson(JSON.stringify(list));
+          } else if (typeof window.WiccaApp.setFavorites === "function") {
+            window.WiccaApp.setFavorites(JSON.stringify(list));
+          }
+        } catch {}
       }
-    } catch {}
-  }
 
+      function loadFavs() {
+        try {
+          const nativeRaw = getNativeFavoritesJson();
+          const nativeList = parseFavsJson(nativeRaw);
+          if (nativeList) {
+            saveFavs(nativeList);
+            return nativeList;
+          }
+        } catch {}
 
-function clearSwipedFavs(exceptBtn = null) {
-  dockEl.querySelectorAll(".fav-item.is-swiped").forEach((el) => {
-    if (el !== exceptBtn) el.classList.remove("is-swiped");
-  });
-}
-  function closeAllSwipedItems(root = document, exceptEl = null) {
-  root.querySelectorAll(".is-swiped").forEach((el) => {
-    if (el === exceptEl) return;
-    el.classList.remove("is-swiped");
-    const content = el.querySelector(".swipe-content");
-    if (content) content.style.transform = "";
-  });
-}
-
-// Dışarı dokununca açık çarpıları kapat
-document.addEventListener("touchstart", (e) => {
-  if (!e.target.closest(".swipe-item")) {
-    closeAllSwipedItems(document, null);
-  }
-}, { passive: true });
-
-
-  function loadFavs() {
-    try {
-      const nativeRaw = getNativeFavoritesJson();
-      const nativeList = parseFavsJson(nativeRaw);
-      if (nativeList) {
-        saveFavs(nativeList);
-        return nativeList;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const localList = parseFavsJson(raw);
+          return localList ? localList : DEFAULT_FAVS.slice();
+        } catch {
+          return DEFAULT_FAVS.slice();
+        }
       }
-    } catch {}
 
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const localList = parseFavsJson(raw);
-      return localList ? localList : DEFAULT_FAVS.slice();
-    } catch {
-      return DEFAULT_FAVS.slice();
-    }
-  }
-
-  function getFaviconUrl(siteUrl) {
-    try {
-      const u = new URL(siteUrl);
-      return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(u.hostname)}&sz=64`;
-    } catch {
-      return "";
-    }
-  }
-
-
-  window.addEventListener("wicca:favorites-updated", (ev) => {
-  const incomingItems = ev?.detail?.items;
-  const incomingJson = ev?.detail?.json;
-
-  try {
-    if (Array.isArray(incomingItems)) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(incomingItems));
-    } else if (typeof incomingJson === "string" && incomingJson.trim()) {
-      const parsed = JSON.parse(incomingJson);
-      if (Array.isArray(parsed)) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      function getFaviconUrl(siteUrl) {
+        try {
+          const u = new URL(siteUrl);
+          return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(u.hostname)}&sz=64`;
+        } catch {
+          return "";
+        }
       }
-    }
-  } catch {}
 
-  renderDock();
-});
-
-  function renderDock() {
-    const list = loadFavs();
-    dockEl.innerHTML = "";
-
-
-    let swipeTargetBtn = null;
-let swipeStartX = 0;
-let swipeStartY = 0;
-let swipeMoved = false;
-
-
-function removeLastFavorites(count = 3) {
-    const current = loadFavs();
-    if (!current.length) return;
-    const updated = current.slice(0, Math.max(0, current.length - count));
-    saveFavs(updated);
-    syncListToNative(updated);
-    if (!updated.length) editMode = false;
-    renderDock();
-  }
-
-  function renderDock() {
-    const list = loadFavs();
-    dockEl.innerHTML = "";
-
-    let activeSwipeBtn = null;
-    let swipeStartX = 0;
-    let swipeStartY = 0;
-    let swipeMoved = false;
-
-    function clearOtherSwiped(keepBtn = null) {
-      dockEl.querySelectorAll(".fav-item.is-swiped").forEach((el) => {
-        if (el !== keepBtn) el.classList.remove("is-swiped");
-      });
-    }
-
-    list.forEach((item, index) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "fav-item";
-
-      const letter = (item.title || "?").trim().charAt(0).toUpperCase();
-      const iconUrl = getFaviconUrl(item.url);
-
-      btn.innerHTML = `
-        <div class="fav-icon-box">
-          ${iconUrl ? `<img src="${iconUrl}" alt="" />` : ""}
-          <span>${letter}</span>
-        </div>
-        <span class="fav-name">${item.title}</span>
-        <button type="button" class="swipe-delete-btn" aria-label="Sil">×</button>
-        ${editMode ? `<span class="fav-del-badge">×</span>` : ""}
-      `;
-
-      const img = btn.querySelector("img");
-      const fallbackLetter = btn.querySelector(".fav-icon-box span");
-      if (img && fallbackLetter) {
-        fallbackLetter.style.display = "none";
-        img.addEventListener("error", () => {
-          img.remove();
-          fallbackLetter.style.display = "inline";
+      function clearSwipedFavs(exceptBtn = null) {
+        dockEl.querySelectorAll(".fav-item.is-swiped").forEach((el) => {
+          if (el !== exceptBtn) el.classList.remove("is-swiped");
         });
       }
 
-      let pressTimer = null;
+      function deleteFavAt(index) {
+        const current = loadFavs();
+        if (index < 0 || index >= current.length) return;
+        const removedItem = current[index];
+        const updated = current.filter((_, i) => i !== index);
+        saveFavs(updated);
+        if (removedItem) {
+          syncListToNative(updated, { type: "remove", url: removedItem.url });
+        } else {
+          syncListToNative(updated);
+        }
+        if (!updated.length) editMode = false;
+        renderDock();
+      }
 
-      btn.addEventListener("touchstart", (e) => {
-        if (!e.touches || e.touches.length !== 1) return;
-        clearOtherSwiped(btn);
-        activeSwipeBtn = btn;
-        swipeStartX = e.touches[0].clientX;
-        swipeStartY = e.touches[0].clientY;
+      function removeLastFavorites(count = 3) {
+        const current = loadFavs();
+        if (!current.length) return;
+        const updated = current.slice(0, Math.max(0, current.length - count));
+        saveFavs(updated);
+        syncListToNative(updated);
+        if (!updated.length) editMode = false;
+        renderDock();
+      }
+
+      window.removeLastFavorites = removeLastFavorites;
+
+      document.addEventListener("touchstart", (e) => {
+        if (!e.target.closest(".fav-item")) {
+          clearSwipedFavs(null);
+        }
+      }, { passive: true });
+
+      function renderDock() {
+        const list = loadFavs();
+        dockEl.innerHTML = "";
+        activeSwipeBtn = null;
         swipeMoved = false;
 
-        pressTimer = setTimeout(() => {
-          editMode = !editMode;
-          renderDock();
-        }, 550);
-      }, { passive: true });
+        list.forEach((item, index) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "fav-item";
 
-      btn.addEventListener("touchmove", (e) => {
-        if (activeSwipeBtn !== btn || !e.touches || !e.touches.length) return;
-        const dx = e.touches[0].clientX - swipeStartX;
-        const dy = e.touches[0].clientY - swipeStartY;
+          const letter = (item.title || "?").trim().charAt(0).toUpperCase();
+          const iconUrl = getFaviconUrl(item.url);
 
-        if (Math.abs(dy) > Math.abs(dx) * 1.4) {
-          clearTimeout(pressTimer);
-          activeSwipeBtn = null;
-          return;
-        }
+          btn.innerHTML = `
+            <div class="fav-icon-box">
+              ${iconUrl ? `<img src="${iconUrl}" alt="" />` : ""}
+              <span>${letter}</span>
+            </div>
+            <span class="fav-name">${item.title}</span>
+            <button type="button" class="swipe-delete-btn" aria-label="Sil">×</button>
+            ${editMode ? `<span class="fav-del-badge">×</span>` : ""}
+          `;
 
-        if (Math.abs(dx) > 10) {
-          clearTimeout(pressTimer);
-          swipeMoved = true;
-        }
-
-        if (dx <= -32) {
-          btn.classList.add("is-swiped");
-        } else if (dx >= 24) {
-          btn.classList.remove("is-swiped");
-        }
-      }, { passive: true });
-
-      btn.addEventListener("touchend", () => {
-        clearTimeout(pressTimer);
-        if (activeSwipeBtn === btn) {
-          if (swipeMoved) {
-            btn.dataset.blockClickUntil = String(Date.now() + 300);
+          const img = btn.querySelector("img");
+          const fallbackLetter = btn.querySelector(".fav-icon-box span");
+          if (img && fallbackLetter) {
+            fallbackLetter.style.display = "none";
+            img.addEventListener("error", () => {
+              img.remove();
+              fallbackLetter.style.display = "inline";
+            });
           }
-          activeSwipeBtn = null;
-        }
-      }, { passive: true });
 
-      btn.addEventListener("click", (e) => {
-        if (Date.now() < Number(btn.dataset.blockClickUntil || 0)) {
-          e.preventDefault();
-          return;
-        }
+          let pressTimer = null;
 
-        const hitDelete = Boolean(e.target.closest(".swipe-delete-btn, .fav-del-badge")) || editMode;
-        if (hitDelete) {
-          const removedItem = list[index];
-          const updated = list.filter((_, i) => i !== index);
-          saveFavs(updated);
-          if (removedItem) {
-            syncListToNative(updated, { type: "remove", url: removedItem.url });
-          } else {
-            syncListToNative(updated);
-          }
-          if (!updated.length) editMode = false;
-          renderDock();
-          return;
-        }
+          btn.addEventListener("touchstart", (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
+            clearSwipedFavs(btn);
+            activeSwipeBtn = btn;
+            swipeStartX = e.touches[0].clientX;
+            swipeStartY = e.touches[0].clientY;
+            swipeMoved = false;
 
-        if (btn.classList.contains("is-swiped")) {
-          btn.classList.remove("is-swiped");
-          return;
-        }
+            pressTimer = setTimeout(() => {
+              editMode = !editMode;
+              renderDock();
+            }, 550);
+          }, { passive: true });
 
-        openSite(item.url);
-      });
+          btn.addEventListener("touchmove", (e) => {
+            if (activeSwipeBtn !== btn || !e.touches || !e.touches.length) return;
+            const dx = e.touches[0].clientX - swipeStartX;
+            const dy = e.touches[0].clientY - swipeStartY;
 
-      dockEl.appendChild(btn);
-    });
+            if (Math.abs(dy) > Math.abs(dx) * 1.4) {
+              clearTimeout(pressTimer);
+              activeSwipeBtn = null;
+              return;
+            }
 
-    dockEl.classList.toggle("is-expanded", isExpanded);
+            if (Math.abs(dx) > 10) {
+              clearTimeout(pressTimer);
+              swipeMoved = true;
+            }
 
-    if (rightActionsEl) {
-      rightActionsEl.innerHTML = "";
+            if (dx <= -32) {
+              btn.classList.add("is-swiped");
+            } else if (dx >= 24) {
+              btn.classList.remove("is-swiped");
+            }
+          }, { passive: true });
 
-      const toggleBtn = document.createElement("button");
-      toggleBtn.type = "button";
-      toggleBtn.className = "fav-expand-btn";
-      toggleBtn.setAttribute(
-        "aria-label",
-        isExpanded ? "Favori listesini kapat" : "Favori listesini aç"
-      );
-      toggleBtn.textContent = isExpanded ? "▴" : "▾";
-      toggleBtn.addEventListener("click", () => {
-        isExpanded = !isExpanded;
+          btn.addEventListener("touchend", () => {
+            clearTimeout(pressTimer);
+            if (activeSwipeBtn === btn) {
+              if (swipeMoved) {
+                btn.dataset.blockClickUntil = String(Date.now() + 300);
+              }
+              activeSwipeBtn = null;
+            }
+          }, { passive: true });
+
+          btn.addEventListener("click", (e) => {
+            if (Date.now() < Number(btn.dataset.blockClickUntil || 0)) {
+              e.preventDefault();
+              return;
+            }
+
+            const hitDelete = Boolean(e.target.closest(".swipe-delete-btn, .fav-del-badge")) || editMode;
+            if (hitDelete) {
+              deleteFavAt(index);
+              return;
+            }
+
+            if (btn.classList.contains("is-swiped")) {
+              btn.classList.remove("is-swiped");
+              return;
+            }
+
+            openSite(item.url);
+          });
+
+          dockEl.appendChild(btn);
+        });
+
         dockEl.classList.toggle("is-expanded", isExpanded);
-        toggleBtn.setAttribute(
-          "aria-label",
-          isExpanded ? "Favori listesini kapat" : "Favori listesini aç"
-        );
-        toggleBtn.textContent = isExpanded ? "▴" : "▾";
-      });
 
-      rightActionsEl.appendChild(toggleBtn);
-    }
-  }
+        if (rightActionsEl) {
+          rightActionsEl.innerHTML = "";
 
-function closeSwipeBtns(exceptBtn = null) {
-  dockEl.querySelectorAll(".fav-item.is-swiped").forEach((el) => {
-    if (el !== exceptBtn) el.classList.remove("is-swiped");
-  });
-}
+          const toggleBtn = document.createElement("button");
+          toggleBtn.type = "button";
+          toggleBtn.className = "fav-expand-btn";
+          toggleBtn.setAttribute(
+            "aria-label",
+            isExpanded ? "Favori listesini kapat" : "Favori listesini aç"
+          );
+          toggleBtn.textContent = isExpanded ? "▴" : "▾";
+          toggleBtn.addEventListener("click", () => {
+            isExpanded = !isExpanded;
+            dockEl.classList.toggle("is-expanded", isExpanded);
+            toggleBtn.setAttribute(
+              "aria-label",
+              isExpanded ? "Favori listesini kapat" : "Favori listesini aç"
+            );
+            toggleBtn.textContent = isExpanded ? "▴" : "▾";
+          });
 
+          rightActionsEl.appendChild(toggleBtn);
+        }
+      }
 
-btn.addEventListener("touchstart", (e) => {
-  if (!e.touches || e.touches.length !== 1) return;
-  closeSwipeBtns(btn);
-  swipeTargetBtn = btn;
-  swipeStartX = e.touches[0].clientX;
-  swipeStartY = e.touches[0].clientY;
-  swipeMoved = false;
-}, { passive: true });
-
-btn.addEventListener("touchmove", (e) => {
-  if (swipeTargetBtn !== btn || !e.touches || !e.touches.length) return;
-  const dx = e.touches[0].clientX - swipeStartX;
-  const dy = e.touches[0].clientY - swipeStartY;
-
-  if (Math.abs(dy) > Math.abs(dx) * 1.4) {
-    swipeTargetBtn = null;
-    return;
-  }
-
-  if (dx <= -32) {
-    btn.classList.add("is-swiped");
-    swipeMoved = true;
-  } else if (dx >= 24) {
-    btn.classList.remove("is-swiped");
-    swipeMoved = true;
-  }
-}, { passive: true });
-
-btn.addEventListener("touchend", () => {
-  if (swipeTargetBtn === btn) {
-    if (swipeMoved) {
-      btn.dataset.blockClickUntil = String(Date.now() + 300);
-    }
-    swipeTargetBtn = null;
-  }
-}, { passive: true });
-
-btn.addEventListener("click", (e) => {
-  if (Date.now() < Number(btn.dataset.blockClickUntil || 0)) {
-    e.preventDefault();
-    return;
-  }
-
-  if (e.target.closest(".fav-del-badge") || editMode) {
-    const removedItem = list[index];
-    const updated = list.filter((_, i) => i !== index);
-    saveFavs(updated);
-    if (removedItem) {
-      syncListToNative(updated, { type: "remove", url: removedItem.url });
-    } else {
-      syncListToNative(updated);
-    }
-    if (!updated.length) editMode = false;
-    renderDock();
-    return;
-  }
-
-  if (btn.classList.contains("is-swiped")) {
-    btn.classList.remove("is-swiped");
-    return;
-  }
-
-  openSite(item.url);
-});
-
-    list.forEach((item, index) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "fav-item";
-
-      const letter = (item.title || "?").trim().charAt(0).toUpperCase();
-      const iconUrl = getFaviconUrl(item.url);
-
-      btn.innerHTML = `
-        <div class="fav-icon-box">
-          ${iconUrl ? `<img src="${iconUrl}" alt="" />` : ""}
-          <span>${letter}</span>
-        </div>
-        <span class="fav-name">${item.title}</span>
-        ${editMode ? `<span class="fav-del-badge">×</span>` : ""}
-      `;
-
-      const img = btn.querySelector("img");
-      const fallbackLetter = btn.querySelector(".fav-icon-box span");
-      if (img && fallbackLetter) {
-        fallbackLetter.style.display = "none";
-        img.addEventListener("error", () => {
-          img.remove();
-          fallbackLetter.style.display = "inline";
+      if (cancelBtn && modalEl) {
+        cancelBtn.addEventListener("click", () => modalEl.classList.remove("open"));
+        modalEl.addEventListener("click", (e) => {
+          if (e.target === modalEl) modalEl.classList.remove("open");
         });
       }
 
-      let pressTimer = null;
-      btn.addEventListener("touchstart", () => {
-        pressTimer = setTimeout(() => {
-          editMode = !editMode;
-          renderDock();
-        }, 550);
-      }, { passive: true });
-      btn.addEventListener("touchend", () => clearTimeout(pressTimer));
+      if (formEl) {
+        formEl.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const title = (titleInput.value || "").trim();
+          let url = (urlInput.value || "").trim();
+          if (!title || !url) return;
+          if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
 
-      btn.addEventListener("click", () => {
-        if (editMode) {
-          const removedItem = list[index];
-          const updated = list.filter((_, i) => i !== index);
+          const current = loadFavs();
+          const updated = current.concat([{ title, url }]);
           saveFavs(updated);
-          if (removedItem) {
-            syncListToNative(updated, { type: "remove", url: removedItem.url });
-          } else {
-            syncListToNative(updated);
-          }
-          if (!updated.length) editMode = false;
+          syncListToNative(updated, { type: "add", title, url });
+
+          titleInput.value = "";
+          urlInput.value = "";
+          modalEl.classList.remove("open");
           renderDock();
-          return;
+        });
+      }
+
+      window.addEventListener("wicca:favorites-updated", (ev) => {
+        const incomingItems = ev?.detail?.items;
+        const incomingJson = ev?.detail?.json;
+        if (Array.isArray(incomingItems)) {
+          saveFavs(incomingItems);
+        } else if (typeof incomingJson === "string") {
+          const parsed = parseFavsJson(incomingJson);
+          if (parsed) saveFavs(parsed);
         }
-        openSite(item.url);
+        renderDock();
       });
 
-      dockEl.appendChild(btn);
-    });
-
-   dockEl.classList.toggle("is-expanded", isExpanded);
-
-if (rightActionsEl) {
-  rightActionsEl.innerHTML = "";
-
-  const toggleBtn = document.createElement("button");
-  toggleBtn.type = "button";
-  toggleBtn.className = "fav-expand-btn";
-  toggleBtn.setAttribute(
-    "aria-label",
-    isExpanded ? "Favori listesini kapat" : "Favori listesini aç"
-  );
-  toggleBtn.textContent = isExpanded ? "▴" : "▾";
-  toggleBtn.addEventListener("click", () => {
-    isExpanded = !isExpanded;
-    dockEl.classList.toggle("is-expanded", isExpanded);
-    toggleBtn.setAttribute(
-      "aria-label",
-      isExpanded ? "Favori listesini kapat" : "Favori listesini aç"
-    );
-    toggleBtn.textContent = isExpanded ? "▴" : "▾";
-  });
-
-  rightActionsEl.appendChild(toggleBtn);
-}
-
-
-  }
-
-  if (cancelBtn && modalEl) {
-    cancelBtn.addEventListener("click", () => modalEl.classList.remove("open"));
-    modalEl.addEventListener("click", (e) => {
-      if (e.target === modalEl) modalEl.classList.remove("open");
-    });
-  }
-
-  if (formEl) {
-    formEl.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = (titleInput.value || "").trim();
-      let url = (urlInput.value || "").trim();
-      if (!title || !url) return;
-      if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
-
-      const current = loadFavs();
-      const updated = current.concat([{ title, url }]);
-      saveFavs(updated);
-      syncListToNative(updated, { type: "add", title, url });
-
-      titleInput.value = "";
-      urlInput.value = "";
-      modalEl.classList.remove("open");
       renderDock();
-    });
-  }
-
-  window.addEventListener("wicca:favorites-updated", (ev) => {
-    const incomingItems = ev?.detail?.items;
-    const incomingJson = ev?.detail?.json;
-    if (Array.isArray(incomingItems)) {
-      saveFavs(incomingItems);
-    } else if (typeof incomingJson === "string") {
-      const parsed = parseFavsJson(incomingJson);
-      if (parsed) saveFavs(parsed);
-    }
-    renderDock();
-  });
-
-  renderDock();
-})();
+    })();
 
     let activeMarketGeo = "TR";
     let triggerMarketsRefresh = null;
