@@ -781,13 +781,7 @@ function renderStatus(data) {
         currentOnlineState = isOnline;
         applyPlaceholder(false);
 
-        if (isOnline) {
-          const marketGeo = normalizeCountryCode(data?.country || data?.geo || params.get("country") || "");
-          if (marketGeo && marketGeo !== lastDispatchedMarketGeo) {
-            lastDispatchedMarketGeo = marketGeo;
-            window.dispatchEvent(new CustomEvent("wicca:geo-changed", { detail: { geo: marketGeo } }));
-          }
-
+if (isOnline) {
           const detectedGeo = normalizeCountryCode(
             data?.country || data?.geo || params.get("country") || locationTag || ""
           );
@@ -1631,10 +1625,7 @@ document.addEventListener("visibilitychange", () => {
           refreshNews(wiccaNewsMode);
         }
 
-        if (Date.now() - lastFeedSyncAt >= 60000) {
-          refreshMarkets(activeMarketGeo);
-          refreshNews(wiccaNewsMode);
-        }
+      
 
         if (feedPollTimer === null) {
           startFeedPoll();
