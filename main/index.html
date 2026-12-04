@@ -542,6 +542,33 @@
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
 
+
+    .fav-item.is-swiped {
+  transform: translateX(-44px);
+  transition: transform 0.2s ease;
+}
+
+.fav-item .swipe-delete-btn {
+  position: absolute;
+  top: 2px;
+  right: -44px;
+  width: 36px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #d9383a;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+
+.fav-item.is-swiped .swipe-delete-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
     .fav-item:active .fav-icon-box {
       transform: scale(0.94);
       border-color: var(--accent);
@@ -1078,7 +1105,11 @@ if (isOnline) {
   }
 
 
-
+function clearSwipedFavs(exceptBtn = null) {
+  dockEl.querySelectorAll(".fav-item.is-swiped").forEach((el) => {
+    if (el !== exceptBtn) el.classList.remove("is-swiped");
+  });
+}
   function closeAllSwipedItems(root = document, exceptEl = null) {
   root.querySelectorAll(".is-swiped").forEach((el) => {
     if (el === exceptEl) return;
