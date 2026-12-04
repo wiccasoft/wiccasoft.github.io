@@ -527,9 +527,13 @@ switch(season) {
 
 
 //https://bl.ocks.org/pbojinov/8965299 Two way iframe communication
-document.getElementById("kronos").contentWindow.document.location.href="digit/index.html?loc="+loc+"&gmt="+(gmt)+"&v="+code;
-document.getElementById("combo").contentWindow.document.location.href="combo/index.html?loc="+loc+"&gmt="+gmt+"&v="+code;
+//document.getElementById("kronos").contentWindow.document.location.href="digit/index.html?loc="+loc+"&gmt="+(gmt)+"&v="+code;
+//document.getElementById("combo").contentWindow.document.location.href="combo/index.html?loc="+loc+"&gmt="+gmt+"&v="+code;
 
+try {
+    document.getElementById("kronos").contentWindow.location.href = "digit/index.html?loc=" + (loc || "istanbul") + "&gmt=" + (gmt || 3) + "&v=" + (code || "tr");
+    document.getElementById("combo").contentWindow.location.href = "combo/index.html?loc=" + (loc || "istanbul") + "&gmt=" + (gmt || 3) + "&v=" + (code || "tr");
+} catch (e) {}
     /* 
  * modified from http://www.voidware.com/moon_phase.htm 
  */
@@ -2577,7 +2581,13 @@ locate = function(code,gmt,lat,lng,city) {
     //alert(loc)
 
     msg = [loc,gmt,code];
-    document.getElementById("kronos").contentWindow.postMessage(msg, '*');
+
+    try {
+        document.getElementById("kronos").contentWindow.postMessage(msg, '*');
+    } catch (e) {
+        console.error("Mesaj gönderilemedi:", e);
+    }
+    //document.getElementById("kronos").contentWindow.postMessage(msg, '*');
     //https://dvdmoviemenus.com/dvd/002797
 
 
