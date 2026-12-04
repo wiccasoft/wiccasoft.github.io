@@ -679,11 +679,6 @@
 
 
 
-const updated = [{ title, url }].concat(current);
-saveFavs(updated);
-syncListToNative(updated, { type: "add", title, url });
-dockEl.scrollLeft = 0;
-
 const rightActionsEl = document.getElementById("favRightActions");
 let isExpanded = false;
 
@@ -1148,57 +1143,33 @@ if (isOnline) {
       dockEl.appendChild(btn);
     });
 
-    const addBtn = document.createElement("button");
-    addBtn.type = "button";
-    addBtn.className = "fav-item";
-    addBtn.innerHTML = `
-      <div class="fav-icon-box fav-icon-add">+</div>
-      <span class="fav-name">Ekle</span>
-    `;
-    addBtn.addEventListener("click", () => {
-      editMode = false;
-      renderDock();
-      if (modalEl) {
-        modalEl.classList.add("open");
-        if (titleInput) titleInput.focus();
-      }
-    });
-    dockEl.appendChild(addBtn);
+   dockEl.classList.toggle("is-expanded", isExpanded);
 
-
-    if (rightActionsEl) {
+if (rightActionsEl) {
   rightActionsEl.innerHTML = "";
-
-  const addBtn = document.createElement("button");
-  addBtn.type = "button";
-  addBtn.className = "fav-item";
-  addBtn.style.width = "54px";
-  addBtn.innerHTML = `
-    <div class="fav-icon-box fav-icon-add">+</div>
-    <span class="fav-name">Ekle</span>
-  `;
-  addBtn.addEventListener("click", () => {
-    editMode = false;
-    renderDock();
-    if (modalEl) {
-      modalEl.classList.add("open");
-      if (titleInput) titleInput.focus();
-    }
-  });
 
   const toggleBtn = document.createElement("button");
   toggleBtn.type = "button";
   toggleBtn.className = "fav-expand-btn";
-  toggleBtn.textContent = isExpanded ? "Kapat" : "Menü";
+  toggleBtn.setAttribute(
+    "aria-label",
+    isExpanded ? "Favori listesini kapat" : "Favori listesini aç"
+  );
+  toggleBtn.textContent = isExpanded ? "▴" : "▾";
   toggleBtn.addEventListener("click", () => {
     isExpanded = !isExpanded;
     dockEl.classList.toggle("is-expanded", isExpanded);
-    toggleBtn.textContent = isExpanded ? "Kapat" : "Menü";
+    toggleBtn.setAttribute(
+      "aria-label",
+      isExpanded ? "Favori listesini kapat" : "Favori listesini aç"
+    );
+    toggleBtn.textContent = isExpanded ? "▴" : "▾";
   });
 
-  rightActionsEl.appendChild(addBtn);
   rightActionsEl.appendChild(toggleBtn);
 }
+
+
   }
 
   if (cancelBtn && modalEl) {
