@@ -1125,6 +1125,27 @@ if (isOnline) {
         } catch {}
       }
 
+
+      function syncRemovedItemsToNative(removedItems, updatedList) {
+      try {
+        if (!window.WiccaApp) return;
+
+        if (typeof window.WiccaApp.removeFavorite === "function") {
+          removedItems.forEach((item) => {
+            if (item?.url) {
+              window.WiccaApp.removeFavorite(item.url);
+            }
+          });
+        }
+
+        if (typeof window.WiccaApp.saveFavoritesJson === "function") {
+          window.WiccaApp.saveFavoritesJson(JSON.stringify(updatedList));
+        } else if (typeof window.WiccaApp.setFavorites === "function") {
+          window.WiccaApp.setFavorites(JSON.stringify(updatedList));
+        }
+      } catch {}
+    }
+
       function loadFavs() {
         try {
           const nativeRaw = getNativeFavoritesJson();
@@ -1200,7 +1221,7 @@ if (isOnline) {
           let pressTimer = null;
           let longPressed = false;
 
-          function deleteSelectedOrCurrent() {
+        function deleteSelectedOrCurrent() {
             const targets = selectedIndices.has(index)
               ? selectedIndices
               : new Set([index]);
@@ -1208,16 +1229,7 @@ if (isOnline) {
             const updated = list.filter((_, i) => !targets.has(i));
 
             saveFavs(updated);
-            if (
-              removedItems.length === 1 &&
-              window.WiccaApp &&
-              typeof window.WiccaApp.removeFavorite === "function"
-            ) {
-              syncListToNative(updated, { type: "remove", url: removedItems[0].url });
-            } else {
-              syncListToNative(updated);
-            }
-
+            syncRemovedItemsToNative(removedItems, updated);
             selectedIndices.clear();
             renderDock();
           }
@@ -1347,7 +1359,7 @@ if (isOnline) {
       renderDock();
     })();
 
-    
+
     let activeMarketGeo = "TR";
     let triggerMarketsRefresh = null;
 
