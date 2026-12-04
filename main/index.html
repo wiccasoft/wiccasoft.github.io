@@ -438,58 +438,37 @@
 }
 
 .fav-dock.is-expanded {
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow-x: visible;
+  gap: 12px 8px;
 }
 
 .fav-dock.is-expanded .fav-item {
-  flex: none;
-  width: 100%;
-  flex-direction: row;
-  justify-content: flex-start;
-  padding: 6px 10px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  gap: 10px;
-}
-
-.fav-dock.is-expanded .fav-name {
-  text-align: left;
-  white-space: normal;
-  font-size: 0.82rem;
+  flex: initial;
+  width: auto;
 }
 
 .fav-right-actions {
   flex: 0 0 auto;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding-top: 13px;
+  gap: 6px;
 }
 
 .fav-expand-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
+  width: 48px;
+  height: 22px;
+  border-radius: 999px;
   border: 1px solid var(--surface-border);
-  background: var(--surface-elevated);
-  color: var(--accent);
-  font-size: 0.95rem;
-  font-weight: 700;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
   cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.12s ease, border-color 0.15s ease;
 }
 
-.fav-expand-btn:active {
-  transform: scale(0.94);
-  border-color: var(--accent);
-}
     .fav-item {
       position: relative;
       display: flex;
@@ -644,11 +623,9 @@
         <span id="versionTag"></span>
       </header>
 
-<div class="fav-dock-shell" id="favDockShell">
+      <div class="fav-dock-shell" id="favDockShell">
   <section class="fav-dock" id="favDock" aria-label="Favori Siteler"></section>
   <div class="fav-right-actions" id="favRightActions"></div>
-</div>
-
 </div>
 
     </div>
@@ -1182,26 +1159,22 @@ if (isOnline) {
     if (rightActionsEl) {
   rightActionsEl.innerHTML = "";
 
-const rightActionsEl = document.getElementById("favRightActions");
-let isExpanded = false;
-
-function renderRightAction() {
-  if (!rightActionsEl) return;
-  rightActionsEl.innerHTML = "";
-
-  const toggleBtn = document.createElement("button");
-  toggleBtn.type = "button";
-  toggleBtn.className = "fav-expand-btn";
-  toggleBtn.setAttribute("aria-label", isExpanded ? "Favori listesini kapat" : "Favori listesini aç");
-  toggleBtn.textContent = isExpanded ? "▴" : "▾";
-  toggleBtn.addEventListener("click", () => {
-    isExpanded = !isExpanded;
-    dockEl.classList.toggle("is-expanded", isExpanded);
-    renderRightAction();
+  const addBtn = document.createElement("button");
+  addBtn.type = "button";
+  addBtn.className = "fav-item";
+  addBtn.style.width = "54px";
+  addBtn.innerHTML = `
+    <div class="fav-icon-box fav-icon-add">+</div>
+    <span class="fav-name">Ekle</span>
+  `;
+  addBtn.addEventListener("click", () => {
+    editMode = false;
+    renderDock();
+    if (modalEl) {
+      modalEl.classList.add("open");
+      if (titleInput) titleInput.focus();
+    }
   });
-
-  rightActionsEl.appendChild(toggleBtn);
-}
 
   const toggleBtn = document.createElement("button");
   toggleBtn.type = "button";
