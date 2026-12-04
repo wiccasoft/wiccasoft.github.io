@@ -1062,7 +1062,22 @@ if (isOnline) {
         { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
       ];
 
-      let editMode = false;
+     
+      let editingIndex = null;
+
+      function clearEditingIndex() {
+        if (editingIndex !== null) {
+          editingIndex = null;
+          renderDock();
+        }
+      }
+
+      document.addEventListener("touchstart", (e) => {
+        if (editingIndex !== null && !e.target.closest(".fav-item")) {
+          clearEditingIndex();
+        }
+      }, { passive: true });
+
 
       function parseFavsJson(raw) {
         if (typeof raw !== "string" || !raw.trim()) return null;
@@ -1152,11 +1167,12 @@ if (isOnline) {
         const list = loadFavs();
         dockEl.innerHTML = "";
 
-        list.forEach((item, index) => {
+list.forEach((item, index) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "fav-item";
 
+          const isItemEditing = editingIndex === index;
           const letter = (item.title || "?").trim().charAt(0).toUpperCase();
           const iconUrl = getFaviconUrl(item.url);
 
@@ -1166,7 +1182,7 @@ if (isOnline) {
               <span>${letter}</span>
             </div>
             <span class="fav-name">${item.title}</span>
-            ${editMode ? `<span class="fav-del-badge">×</span>` : ""}
+            ${isItemEditing ? `<span class="fav-del-badge">×</span>` : ""}
           `;
 
           const img = btn.querySelector("img");
@@ -1186,7 +1202,7 @@ if (isOnline) {
             longPressed = false;
             pressTimer = setTimeout(() => {
               longPressed = true;
-              editMode = !editMode;
+              editingIndex = (editingIndex === index) ? null : index;
               renderDock();
             }, 550);
           }, { passive: true });
@@ -1199,24 +1215,31 @@ if (isOnline) {
             clearTimeout(pressTimer);
           }, { passive: true });
 
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", (e) => {
             if (longPressed) {
               longPressed = false;
               return;
             }
-            if (editMode) {
-              const removedItem = list[index];
-              const updated = list.filter((_, i) => i !== index);
-              saveFavs(updated);
-              if (removedItem) {
-                syncListToNative(updated, { type: "remove", url: removedItem.url });
-              } else {
-                syncListToNative(updated);
+
+            if (isItemEditing) {
+              if (e.target.closest(".fav-del-badge")) {
+                const removedItem = list[index];
+                const updated = list.filter((_, i) => i !== index);
+                saveFavs(updated);
+                if (removedItem) {
+                  syncListToNative(updated, { type: "remove", url: removedItem.url });
+                } else {
+                  syncListToNative(updated);
+                }
+                editingIndex = null;
+                renderDock();
+                return;
               }
-              if (!updated.length) editMode = false;
+              editingIndex = null;
               renderDock();
               return;
             }
+
             openSite(item.url);
           });
 
