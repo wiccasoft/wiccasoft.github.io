@@ -2803,9 +2803,11 @@ loaded = function(){
  //locate("cl",-4,-33.4,-70.6,"santiago");
 
   //getWeather();
-  initWeather();
+  //initWeather();
 
 locate("tr",3,41,29,"istanbul");
+
+syncLocationFromKtor()
 
  showTime(200);
 
@@ -2967,6 +2969,40 @@ switch(event.data[0])
 
 window.addEventListener("message", receiveMessage, false); 
 
+
+async function syncLocationFromKtor() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1500);
+
+    try {
+        const res = await fetch("http://127.0.0.1:1337/status", {
+            signal: controller.signal,
+            cache: "no-store"
+        });
+        clearTimeout(timer);
+
+        if (!res.ok) throw new Error("Status HTTP " + res.status);
+        const data = await res.json();
+
+        const lat = Number(data.lat);
+        const lng = Number(data.lon);
+        if (Number.isNaN(lat) || Number.isNaN(lng)) {
+            throw new Error("Geçersiz koordinat");
+        }
+
+        const code = (data.country || "tr").toLowerCase();
+        const city = (data.city || data.locationTag?.split("/")[0] || "istanbul").toLowerCase();
+        const gmt = (typeof data.gmt !== "undefined")
+            ? Number(data.gmt)
+            : (-new Date().getTimezoneOffset() / 60);
+
+        locate(code, gmt, lat, lng, city);
+    } catch (err) {
+        clearTimeout(timer);
+        console.warn("Ktor /status alınamadı, varsayılan konuma düşülüyor:", err);
+        locate("tr", 3, 41, 29, "istanbul");
+    }
+}
 
 </script>
 
