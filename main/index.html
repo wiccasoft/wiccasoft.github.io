@@ -1318,6 +1318,103 @@
         });
       }
 
+
+      const TR_API_BASE = "http://127.0.0.1:1337";
+      const inFlightTranslations = new Map();
+
+      function getDayStamp() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function hashTitle(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(36);
+      }
+
+      function getNewsTargetLang() {
+        const navLang = (navigator.language || "tr").toLowerCase();
+        if (navLang.startsWith("zh") || navLang.startsWith("pt")) return navigator.language;
+        return navLang.split("-")[0] || "tr";
+      }
+
+      function getNewsCacheKey(rawTitle, lang = getNewsTargetLang()) {
+        return `wicca_news_tr_${getDayStamp()}_${lang}_${hashTitle(rawTitle.trim())}`;
+      }
+
+      function readCachedNewsTitle(rawTitle) {
+        const clean = String(rawTitle || "").trim();
+        if (!clean) return clean;
+        try {
+          const cached = localStorage.getItem(getNewsCacheKey(clean));
+          if (cached && cached.trim()) return cached.trim();
+        } catch (_) {}
+        return clean;
+      }
+
+      async function translateDisplayedNewsItem(item, currentIndex) {
+        const rawTitle = String(item?.rawTitle || item?.title || "").trim();
+        if (!rawTitle) return;
+
+
+        const lang = getNewsTargetLang();
+        if (lang.toLowerCase() === "en") return;
+
+        const cacheKey = getNewsCacheKey(rawTitle, lang);
+        try {
+          const cached = localStorage.getItem(cacheKey);
+          if (cached && cached.trim()) {
+            const trText = cached.trim();
+            item.title = trText;
+            if (newsPool[currentIndex] === item) {
+              const titleEl = newsSlot.querySelector(".news-title");
+              if (titleEl) titleEl.textContent = trText;
+            }
+            return;
+          }
+        } catch (_) {}
+
+        if (inFlightTranslations.has(cacheKey)) return;
+
+        const reqPromise = (async () => {
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 3500);
+            const url = `${TR_API_BASE}/translate?q=${encodeURIComponent(rawTitle)}&lang=${encodeURIComponent(lang)}`;
+            const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+            clearTimeout(timer);
+            if (!res.ok) return;
+
+            const data = await res.json();
+            const translated = String(data?.translated || "").trim();
+            if (!translated || translated === rawTitle) return;
+
+            item.title = translated;
+            try {
+              localStorage.setItem(cacheKey, translated);
+            } catch (_) {}
+
+            if (newsPool[currentIndex] === item) {
+              const titleEl = newsSlot.querySelector(".news-title");
+              if (titleEl) titleEl.textContent = translated;
+            }
+          } catch (_) {
+            // Hata olursa ham başlık ekranda kalır
+          } finally {
+            inFlightTranslations.delete(cacheKey);
+          }
+        })();
+
+        inFlightTranslations.set(cacheKey, reqPromise);
+      }
+
       function applyNewsSlide(item, withTransition = false) {
         if (!item) return;
         if (newsFadeTimer !== null) {
@@ -1337,6 +1434,7 @@
         newsFadeTimer = setTimeout(() => {
           newsFadeTimer = null;
           newsSlot.innerHTML = renderSingleNewsItem(item);
+          translateDisplayedNewsItem(item, newsIndex);
           bindNewsBoxClick();
           const nextSlot = document.getElementById("newsSlideSlot");
           if (nextSlot) {
@@ -1385,11 +1483,22 @@
         }, 1500);
       }
 
-      function renderNews(list) {
+function renderNews(list) {
         const items = Array.isArray(list)
           ? list
           : (Array.isArray(list?.items) ? list.items : []);
-        newsPool = items.filter((x) => String(x?.title || "").trim().length > 0);
+
+        newsPool = items
+          .filter((x) => String(x?.title || "").trim().length > 0)
+          .map((x) => {
+            const rawTitle = String(x.title).trim();
+            const cachedTitle = readCachedNewsTitle(rawTitle);
+            return {
+              ...x,
+              rawTitle,
+              title: cachedTitle
+            };
+          });
 
         if (!newsPool.length) {
           scheduleNewsRetry();
@@ -1400,6 +1509,15 @@
         clearTimeout(newsBootTimer);
         newsIndex = 0;
         applyNewsSlide(newsPool[0], false);
+
+        if (!withTransition || !document.getElementById("newsSlideSlot")) {
+          newsSlot.innerHTML = renderSingleNewsItem(item);
+          translateDisplayedNewsItem(item, newsIndex);
+          bindNewsBoxClick();
+          return;
+        }
+
+
         startNewsRotator();
       }
 
