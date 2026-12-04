@@ -1178,6 +1178,84 @@ document.addEventListener("touchstart", (e) => {
     const list = loadFavs();
     dockEl.innerHTML = "";
 
+
+    let swipeTargetBtn = null;
+let swipeStartX = 0;
+let swipeStartY = 0;
+let swipeMoved = false;
+
+function closeSwipeBtns(exceptBtn = null) {
+  dockEl.querySelectorAll(".fav-item.is-swiped").forEach((el) => {
+    if (el !== exceptBtn) el.classList.remove("is-swiped");
+  });
+}
+
+
+btn.addEventListener("touchstart", (e) => {
+  if (!e.touches || e.touches.length !== 1) return;
+  closeSwipeBtns(btn);
+  swipeTargetBtn = btn;
+  swipeStartX = e.touches[0].clientX;
+  swipeStartY = e.touches[0].clientY;
+  swipeMoved = false;
+}, { passive: true });
+
+btn.addEventListener("touchmove", (e) => {
+  if (swipeTargetBtn !== btn || !e.touches || !e.touches.length) return;
+  const dx = e.touches[0].clientX - swipeStartX;
+  const dy = e.touches[0].clientY - swipeStartY;
+
+  if (Math.abs(dy) > Math.abs(dx) * 1.4) {
+    swipeTargetBtn = null;
+    return;
+  }
+
+  if (dx <= -32) {
+    btn.classList.add("is-swiped");
+    swipeMoved = true;
+  } else if (dx >= 24) {
+    btn.classList.remove("is-swiped");
+    swipeMoved = true;
+  }
+}, { passive: true });
+
+btn.addEventListener("touchend", () => {
+  if (swipeTargetBtn === btn) {
+    if (swipeMoved) {
+      btn.dataset.blockClickUntil = String(Date.now() + 300);
+    }
+    swipeTargetBtn = null;
+  }
+}, { passive: true });
+
+btn.addEventListener("click", (e) => {
+  if (Date.now() < Number(btn.dataset.blockClickUntil || 0)) {
+    e.preventDefault();
+    return;
+  }
+
+  if (e.target.closest(".fav-del-badge") || editMode) {
+    const removedItem = list[index];
+    const updated = list.filter((_, i) => i !== index);
+    saveFavs(updated);
+    if (removedItem) {
+      syncListToNative(updated, { type: "remove", url: removedItem.url });
+    } else {
+      syncListToNative(updated);
+    }
+    if (!updated.length) editMode = false;
+    renderDock();
+    return;
+  }
+
+  if (btn.classList.contains("is-swiped")) {
+    btn.classList.remove("is-swiped");
+    return;
+  }
+
+  openSite(item.url);
+});
+
     list.forEach((item, index) => {
       const btn = document.createElement("button");
       btn.type = "button";
