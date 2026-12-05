@@ -1633,7 +1633,7 @@ function releaseFavTouchLock() {
         return "";
       }
 
-     async function translateDisplayedNewsItem(item, currentIndex) {
+  async function translateDisplayedNewsItem(item, currentIndex) {
   const rawTitle = String(item?.rawTitle || item?.title || "").trim();
   if (!rawTitle || document.hidden) return "";
 
@@ -1653,6 +1653,29 @@ function releaseFavTouchLock() {
   }
 
   const reqPromise = (async () => {
+    try {
+      const bridge = window.WiccaApp;
+      if (bridge && typeof bridge.translate === "function") {
+        const mlTranslated = String(bridge.translate(rawTitle, lang) || "").trim();
+        if (mlTranslated && mlTranslated !== rawTitle && !mlTranslated.includes("Error")) {
+          item.title = mlTranslated;
+          item.isTranslated = true;
+          translatedMemoryMap.set(`${lang}:${rawTitle}`, mlTranslated);
+          try {
+            localStorage.setItem(cacheKey, mlTranslated);
+          } catch (_) {}
+
+          if (newsPool[currentIndex] === item) {
+            const titleEl = newsSlot.querySelector(".news-title");
+            if (titleEl && titleEl.textContent !== mlTranslated) {
+              titleEl.textContent = mlTranslated;
+            }
+          }
+          return mlTranslated;
+        }
+      }
+    } catch (_) {}
+
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8500);
     try {
