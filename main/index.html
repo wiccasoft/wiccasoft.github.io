@@ -1770,7 +1770,7 @@ function releaseFavTouchLock() {
         }, 1500);
       }
 
-sync function renderNews(list) {
+async function renderNews(list) {
   const items = Array.isArray(list) ? list : (Array.isArray(list?.items) ? list.items : []);
   const targetLang = typeof getNewsTargetLang === "function" ? getNewsTargetLang() : "tr";
   const mapped = [];
