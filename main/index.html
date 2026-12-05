@@ -929,11 +929,21 @@
       const cancelBtn = document.getElementById("favCancelBtn");
       if (!dockEl) return;
 
+      const DEFAULT_FAVS = [
+        { title: "YouTube", url: "https://m.youtube.com/shorts" },
+        { title: "Google", url: "https://www.google.com/" },
+        { title: "Wikipedia", url: "https://www.wikipedia.org/" },
+        { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
+      ];
+
+      let selectedIndices = new Set();
+
       function getBridge() {
-        if (window.WiccaApp) return window.WiccaApp;
-        if (window.AndroidBridge) return window.AndroidBridge;
-        if (window.Android) return window.Android;
-        return null;
+        return window.WiccaApp || window.AndroidBridge || window.Android || null;
+      }
+
+      function normalizeUrl(u) {
+        return String(u || "").trim().replace(/\/+$/, "");
       }
 
       function setPagerDisallowIntercept(disallow) {
@@ -945,19 +955,27 @@
         }
       }
 
-      function syncRemoveFavoriteOnNative(targetUrl) {
-        const bridge = getBridge();
-        if (!bridge || !targetUrl) return;
+      function parseFavsJson(raw) {
+        if (typeof raw !== "string" || !raw.trim()) return null;
         try {
-          if (typeof bridge.removeFavorite === "function") {
-            bridge.removeFavorite(targetUrl);
-          } else if (typeof bridge.deleteFavorite === "function") {
-            bridge.deleteFavorite(targetUrl);
-          }
-        } catch (_) {}
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : null;
+        } catch {
+          return null;
+        }
       }
 
-      function syncSaveFavoritesOnNative(list) {
+      function readNativeFavs() {
+        const bridge = getBridge();
+        if (!bridge || typeof bridge.getFavorites !== "function") return null;
+        try {
+          return parseFavsJson(bridge.getFavorites());
+        } catch {
+          return null;
+        }
+      }
+
+      function writeNativeFavs(list) {
         const bridge = getBridge();
         if (!bridge || typeof bridge.saveFavorites !== "function") return;
         try {
@@ -965,33 +983,41 @@
         } catch (_) {}
       }
 
-      function readFavoritesFromNative() {
+      function removeNativeFav(url) {
         const bridge = getBridge();
-        if (!bridge || typeof bridge.getFavorites !== "function") return null;
+        if (!bridge || !url) return;
         try {
-          const raw = bridge.getFavorites();
-          return parseFavsJson(raw);
-        } catch (_) {
-          return null;
-        }
+          if (typeof bridge.removeFavorite === "function") {
+            bridge.removeFavorite(url);
+          } else if (typeof bridge.deleteFavorite === "function") {
+            bridge.deleteFavorite(url);
+          }
+        } catch (_) {}
       }
 
-      dockEl.addEventListener("touchstart", () => {
-        setPagerDisallowIntercept(true);
-      }, { passive: true });
+      function saveFavs(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch {}
+        writeNativeFavs(list);
+      }
 
-      const releasePagerLock = () => setPagerDisallowIntercept(false);
-      dockEl.addEventListener("touchend", releasePagerLock, { passive: true });
-      dockEl.addEventListener("touchcancel", releasePagerLock, { passive: true });
-
-      const DEFAULT_FAVS = [
-        { title: "YouTube", url: "https://m.youtube.com/shorts" },
-        { title: "Google", url: "https://www.google.com/" },
-        { title: "Wikipedia", url: "https://www.wikipedia.org/" },
-        { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
-      ];
-
-      let selectedIndices = new Set();
+      function loadFavs() {
+        const nativeList = readNativeFavs();
+        if (nativeList !== null) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(nativeList));
+          } catch {}
+          return nativeList;
+        }
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const localList = parseFavsJson(raw);
+          return localList !== null ? localList : DEFAULT_FAVS.slice();
+        } catch {
+          return DEFAULT_FAVS.slice();
+        }
+      }
 
       function clearSelections() {
         if (selectedIndices.size > 0) {
@@ -1010,39 +1036,13 @@
         }
       }, { passive: true });
 
-      function parseFavsJson(raw) {
-        if (typeof raw !== "string" || !raw.trim()) return null;
-        try {
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed : null;
-        } catch {
-          return null;
-        }
-      }
+      dockEl.addEventListener("touchstart", () => {
+        setPagerDisallowIntercept(true);
+      }, { passive: true });
 
-      function saveFavs(list) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        } catch {}
-        syncSaveFavoritesOnNative(list);
-      }
-
-      function loadFavs() {
-        const nativeList = readFavoritesFromNative();
-        if (nativeList) {
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(nativeList));
-          } catch {}
-          return nativeList;
-        }
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          const localList = parseFavsJson(raw);
-          return localList ? localList : DEFAULT_FAVS.slice();
-        } catch {
-          return DEFAULT_FAVS.slice();
-        }
-      }
+      const releasePagerLock = () => setPagerDisallowIntercept(false);
+      dockEl.addEventListener("touchend", releasePagerLock, { passive: true });
+      dockEl.addEventListener("touchcancel", releasePagerLock, { passive: true });
 
       function getFaviconUrl(siteUrl) {
         try {
@@ -1056,15 +1056,10 @@
       function removeLastFavorites(count = 3) {
         const current = loadFavs();
         if (!current.length) return;
-        const removedItems = current.slice(Math.max(0, current.length - count));
+        const removed = current.slice(Math.max(0, current.length - count));
         const updated = current.slice(0, Math.max(0, current.length - count));
-        removedItems.forEach((entry) => {
-          if (entry && entry.url) syncRemoveFavoriteOnNative(entry.url);
-        });
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-        } catch {}
-        syncSaveFavoritesOnNative(updated);
+        removed.forEach((item) => item?.url && removeNativeFav(item.url));
+        saveFavs(updated);
         if (!updated.length) selectedIndices.clear();
         renderDock();
       }
@@ -1111,24 +1106,24 @@
           let startY = 0;
 
           function deleteSelectedOrCurrent() {
-            const currentList = loadFavs();
-            const targets = selectedIndices.has(index)
-              ? new Set(selectedIndices)
+            const targetUrls = new Set();
+            const indicesToDelete = selectedIndices.has(index)
+              ? selectedIndices
               : new Set([index]);
 
-            targets.forEach((idx) => {
-              const targetItem = currentList[idx];
-              if (targetItem && targetItem.url) {
-                syncRemoveFavoriteOnNative(targetItem.url);
-              }
+            indicesToDelete.forEach((idx) => {
+              const norm = normalizeUrl(list[idx]?.url);
+              if (norm) targetUrls.add(norm);
             });
 
-            const updated = currentList.filter((_, i) => !targets.has(i));
-            try {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-            } catch {}
+            targetUrls.forEach((normUrl) => {
+              const matched = list.find((entry) => normalizeUrl(entry?.url) === normUrl);
+              removeNativeFav(matched?.url || normUrl);
+            });
 
+            const updated = list.filter((entry) => !targetUrls.has(normalizeUrl(entry?.url)));
             selectedIndices.clear();
+            saveFavs(updated);
             renderDock();
           }
 
@@ -1140,6 +1135,7 @@
 
             badgeEl.addEventListener("click", (e) => {
               e.stopPropagation();
+              e.preventDefault();
               deleteSelectedOrCurrent();
             });
           }
@@ -1180,15 +1176,15 @@
           }, { passive: true });
 
           btn.addEventListener("click", (e) => {
-            if (longPressed || movedWhileTouching) {
-              longPressed = false;
-              movedWhileTouching = false;
-              return;
-            }
-
             if (e.target.closest(".fav-del-badge")) {
               e.stopPropagation();
               deleteSelectedOrCurrent();
+              return;
+            }
+
+            if (longPressed || movedWhileTouching) {
+              longPressed = false;
+              movedWhileTouching = false;
               return;
             }
 
@@ -1250,7 +1246,6 @@
       renderDock();
     })();
 
-    
     let activeMarketGeo = "TR";
     let triggerMarketsRefresh = null;
 
