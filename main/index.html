@@ -1045,9 +1045,10 @@ if (isOnline) {
       startStatusPoll();
     })();
 
- (function initFavoritesDock() {
+(function initFavoritesDock() {
       const STORAGE_KEY = "wicca_favorites_v1";
       const dockEl = document.getElementById("favDock");
+      const rightActionsEl = document.getElementById("favRightActions");
       const modalEl = document.getElementById("favModal");
       const formEl = document.getElementById("favAddForm");
       const titleInput = document.getElementById("favTitleInput");
@@ -1071,66 +1072,6 @@ if (isOnline) {
         }
       }
 
-
-      function getBridge() {
-        return window.WiccaApp || window.AndroidBridge || window.Android || null;
-      }
-
-      function getNativeFavoritesJson() {
-        try {
-          const bridge = getBridge();
-          if (!bridge) return null;
-          if (typeof bridge.getFavorites === "function") {
-            return bridge.getFavorites();
-          }
-          if (typeof bridge.getFavoritesJson === "function") {
-            return bridge.getFavoritesJson();
-          }
-        } catch {}
-        return null;
-      }
-
-      function saveFavs(list) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        } catch {}
-      }
-
-      function deleteItemsViaNative(removedItems, updatedList) {
-        try {
-          const bridge = getBridge();
-          if (!bridge) return false;
-
-          let handledByNative = false;
-          removedItems.forEach((item) => {
-            if (!item?.url) return;
-            if (typeof bridge.removeFavorite === "function") {
-              bridge.removeFavorite(item.url);
-              handledByNative = true;
-            } else if (typeof bridge.deleteFavorite === "function") {
-              bridge.deleteFavorite(item.url);
-              handledByNative = true;
-            }
-          });
-
-          const serialized = JSON.stringify(updatedList);
-          if (typeof bridge.saveFavorites === "function") {
-            bridge.saveFavorites(serialized);
-            handledByNative = true;
-          } else if (typeof bridge.saveFavoritesJson === "function") {
-            bridge.saveFavoritesJson(serialized);
-            handledByNative = true;
-          } else if (typeof bridge.setFavorites === "function") {
-            bridge.setFavorites(serialized);
-            handledByNative = true;
-          }
-
-          return handledByNative;
-        } catch {
-          return false;
-        }
-      }
-
       document.addEventListener("touchstart", (e) => {
         if (
           selectedIndices.size > 0 &&
@@ -1151,174 +1092,20 @@ if (isOnline) {
         }
       }
 
-      function getNativeFavoritesJson() {
-        try {
-          if (window.WiccaApp && typeof window.WiccaApp.getFavoritesJson === "function") {
-            return window.WiccaApp.getFavoritesJson();
-          }
-        } catch {}
-        return null;
-      }
-
       function saveFavs(list) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
         } catch {}
       }
 
-      function syncListToNative(list, action = null) {
-        try {
-          if (!window.WiccaApp) return;
-          if (action?.type === "add" && typeof window.WiccaApp.addFavorite === "function") {
-            window.WiccaApp.addFavorite(action.title, action.url);
-            return;
-          }
-          if (action?.type === "remove" && typeof window.WiccaApp.removeFavorite === "function") {
-            window.WiccaApp.removeFavorite(action.url);
-            return;
-          }
-          if (typeof window.WiccaApp.saveFavoritesJson === "function") {
-            window.WiccaApp.saveFavoritesJson(JSON.stringify(list));
-          } else if (typeof window.WiccaApp.setFavorites === "function") {
-            window.WiccaApp.setFavorites(JSON.stringify(list));
-          }
-        } catch {}
-      }
-
-
-      function syncRemovedItemsToNative(removedItems, updatedList) {
-      try {
-        if (!window.WiccaApp) return;
-
-        if (typeof window.WiccaApp.removeFavorite === "function") {
-          removedItems.forEach((item) => {
-            if (item?.url) {
-              window.WiccaApp.removeFavorite(item.url);
-            }
-          });
-        }
-
-        if (typeof window.WiccaApp.saveFavoritesJson === "function") {
-          window.WiccaApp.saveFavoritesJson(JSON.stringify(updatedList));
-        } else if (typeof window.WiccaApp.setFavorites === "function") {
-          window.WiccaApp.setFavorites(JSON.stringify(updatedList));
-        }
-      } catch {}
-    }
-
-
-    function getBridge() {
-        return window.WiccaApp || window.AndroidBridge || window.Android || null;
-      }
-
-      function getNativeFavoritesJson() {
-        try {
-          const bridge = getBridge();
-          if (!bridge) return null;
-          if (typeof bridge.getFavorites === "function") {
-            return bridge.getFavorites();
-          }
-          if (typeof bridge.getFavoritesJson === "function") {
-            return bridge.getFavoritesJson();
-          }
-        } catch {}
-        return null;
-      }
-
-      function saveFavs(list) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        } catch {}
-      }
-
-      function syncRemovedItemsToNative(removedItems, updatedList) {
-        try {
-          const bridge = getBridge();
-          if (!bridge) return;
-
-          removedItems.forEach((item) => {
-            if (!item?.url) return;
-            if (typeof bridge.removeFavorite === "function") {
-              bridge.removeFavorite(item.url);
-            } else if (typeof bridge.deleteFavorite === "function") {
-              bridge.deleteFavorite(item.url);
-            }
-          });
-
-          const serialized = JSON.stringify(updatedList);
-          if (typeof bridge.saveFavorites === "function") {
-            bridge.saveFavorites(serialized);
-          } else if (typeof bridge.saveFavoritesJson === "function") {
-            bridge.saveFavoritesJson(serialized);
-          } else if (typeof bridge.setFavorites === "function") {
-            bridge.setFavorites(serialized);
-          }
-        } catch {}
-      }
-
-      function syncListToNative(list, action = null) {
-        try {
-          const bridge = getBridge();
-          if (!bridge) return;
-          if (action?.type === "add" && typeof bridge.addFavorite === "function") {
-            bridge.addFavorite(action.title, action.url);
-            return;
-          }
-          if (action?.type === "remove") {
-            if (typeof bridge.removeFavorite === "function") {
-              bridge.removeFavorite(action.url);
-              return;
-            }
-            if (typeof bridge.deleteFavorite === "function") {
-              bridge.deleteFavorite(action.url);
-              return;
-            }
-          }
-          const serialized = JSON.stringify(list);
-          if (typeof bridge.saveFavorites === "function") {
-            bridge.saveFavorites(serialized);
-          } else if (typeof bridge.saveFavoritesJson === "function") {
-            bridge.saveFavoritesJson(serialized);
-          } else if (typeof bridge.setFavorites === "function") {
-            bridge.setFavorites(serialized);
-          }
-        } catch {}
-      }
-
-function loadFavs() {
+      function loadFavs() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           const localList = parseFavsJson(raw);
-          if (localList) return localList;
-        } catch {}
-
-        try {
-          const nativeRaw = getNativeFavoritesJson();
-          const nativeList = parseFavsJson(nativeRaw);
-          if (nativeList) {
-            saveFavs(nativeList);
-            return nativeList;
-          }
-        } catch {}
-
-        return DEFAULT_FAVS.slice();
-      }function loadFavs() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          const localList = parseFavsJson(raw);
-          if (localList) return localList;
-        } catch {}
-
-        try {
-          const nativeRaw = getNativeFavoritesJson();
-          const nativeList = parseFavsJson(nativeRaw);
-          if (nativeList) {
-            saveFavs(nativeList);
-            return nativeList;
-          }
-        } catch {}
-
-        return DEFAULT_FAVS.slice();
+          return localList ? localList : DEFAULT_FAVS.slice();
+        } catch {
+          return DEFAULT_FAVS.slice();
+        }
       }
 
       function getFaviconUrl(siteUrl) {
@@ -1335,7 +1122,6 @@ function loadFavs() {
         if (!current.length) return;
         const updated = current.slice(0, Math.max(0, current.length - count));
         saveFavs(updated);
-        syncListToNative(updated);
         if (!updated.length) selectedIndices.clear();
         renderDock();
       }
@@ -1345,6 +1131,7 @@ function loadFavs() {
       function renderDock() {
         const list = loadFavs();
         dockEl.innerHTML = "";
+        dockEl.classList.remove("is-expanded");
 
         list.forEach((item, index) => {
           const btn = document.createElement("button");
@@ -1377,14 +1164,12 @@ function loadFavs() {
           let pressTimer = null;
           let longPressed = false;
 
-function deleteSelectedOrCurrent() {
+          function deleteSelectedOrCurrent() {
             const targets = selectedIndices.has(index)
               ? selectedIndices
               : new Set([index]);
-            const removedItems = list.filter((_, i) => targets.has(i));
             const updated = list.filter((_, i) => !targets.has(i));
 
-            deleteItemsViaNative(removedItems, updated);
             saveFavs(updated);
             selectedIndices.clear();
             renderDock();
@@ -1446,30 +1231,9 @@ function deleteSelectedOrCurrent() {
           dockEl.appendChild(btn);
         });
 
-        dockEl.classList.toggle("is-expanded", isExpanded);
-
         if (rightActionsEl) {
           rightActionsEl.innerHTML = "";
-
-          const toggleBtn = document.createElement("button");
-          toggleBtn.type = "button";
-          toggleBtn.className = "fav-expand-btn";
-          toggleBtn.setAttribute(
-            "aria-label",
-            isExpanded ? "Favori listesini kapat" : "Favori listesini aç"
-          );
-          toggleBtn.textContent = isExpanded ? "▴" : "▾";
-          toggleBtn.addEventListener("click", () => {
-            isExpanded = !isExpanded;
-            dockEl.classList.toggle("is-expanded", isExpanded);
-            toggleBtn.setAttribute(
-              "aria-label",
-              isExpanded ? "Favori listesini kapat" : "Favori listesini aç"
-            );
-            toggleBtn.textContent = isExpanded ? "▴" : "▾";
-          });
-
-          rightActionsEl.appendChild(toggleBtn);
+          rightActionsEl.style.display = "none";
         }
       }
 
@@ -1491,7 +1255,6 @@ function deleteSelectedOrCurrent() {
           const current = loadFavs();
           const updated = current.concat([{ title, url }]);
           saveFavs(updated);
-          syncListToNative(updated, { type: "add", title, url });
 
           titleInput.value = "";
           urlInput.value = "";
