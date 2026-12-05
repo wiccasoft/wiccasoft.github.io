@@ -1920,6 +1920,8 @@ async function renderNews(list) {
       });
 
       document.addEventListener("visibilitychange", () => {
+
+
         if (document.hidden) {
           stopSp500Rotator();
           stopNewsRotator();
@@ -1935,9 +1937,18 @@ async function renderNews(list) {
           }
         }
 
-        if (newsPool.length) {
-          applyNewsSlide(newsPool[newsIndex], false);
-          if (newsPool.length > 1 && newsRotatorTimer === null) {
+      if (newsPool.length) {
+          const item = newsPool[newsIndex] || newsPool[0];
+          if (newsFadeTimer !== null) {
+            clearTimeout(newsFadeTimer);
+            newsFadeTimer = null;
+          }
+          newsSlot.innerHTML = renderSingleNewsItem(item);
+          bindNewsBoxClick();
+          if (ENABLE_NEWS_TRANSLATION) {
+            translateDisplayedNewsItem(item, newsIndex);
+          }
+          if (newsPool.length > 1) {
             startNewsRotator();
           }
         } else {
