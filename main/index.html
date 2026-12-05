@@ -1278,7 +1278,7 @@
       renderDock();
     })();
 
-    
+
     let activeMarketGeo = "TR";
     let triggerMarketsRefresh = null;
 
@@ -1483,7 +1483,7 @@
         syncSp500Rotator(sp500Pool);
       }
 
-      let lastFeedSyncAt = 0;
+     let lastFeedSyncAt = 0;
       let feedPollTimer = null;
       let newsBootTimer = null;
       let newsBootAttempts = 0;
@@ -1542,6 +1542,7 @@
       const ENABLE_NEWS_TRANSLATION = true;
       const TR_API_BASE = "http://127.0.0.1:1337";
       const inFlightTranslations = new Map();
+      const translatedMemoryMap = new Map();
 
       function getDayStamp() {
         const now = new Date();
@@ -1567,7 +1568,7 @@
       }
 
       function getNewsCacheKey(rawTitle, lang = getNewsTargetLang()) {
-        return `wicca_news_tr_${getDayStamp()}_${lang}_${hashTitle(rawTitle.trim())}`;
+        return `wicca_news_tr_${lang}_${hashTitle(String(rawTitle || "").trim())}`;
       }
 
       function readCachedNewsTitle(rawTitle) {
@@ -1580,27 +1581,48 @@
         return clean;
       }
 
+      function getCachedTranslation(rawTitle, lang) {
+        const clean = String(rawTitle || "").trim();
+        if (!clean) return "";
+
+        const memKey = `${lang}:${clean}`;
+        if (translatedMemoryMap.has(memKey)) {
+          return translatedMemoryMap.get(memKey);
+        }
+
+        const cacheKey = getNewsCacheKey(clean, lang);
+        try {
+          const cached = localStorage.getItem(cacheKey);
+          if (cached && cached.trim()) {
+            const val = cached.trim();
+            translatedMemoryMap.set(memKey, val);
+            return val;
+          }
+        } catch (_) {}
+
+        return "";
+      }
+
       async function translateDisplayedNewsItem(item, currentIndex) {
         const rawTitle = String(item?.rawTitle || item?.title || "").trim();
-        if (!rawTitle) return;
+        if (!rawTitle || document.hidden) return;
 
         const lang = getNewsTargetLang();
         if (lang.toLowerCase() === "en") return;
 
-        const cacheKey = getNewsCacheKey(rawTitle, lang);
-        try {
-          const cached = localStorage.getItem(cacheKey);
-          if (cached && cached.trim()) {
-            const trText = cached.trim();
-            item.title = trText;
-            if (newsPool[currentIndex] === item) {
-              const titleEl = newsSlot.querySelector(".news-title");
-              if (titleEl) titleEl.textContent = trText;
+        const cached = getCachedTranslation(rawTitle, lang);
+        if (cached) {
+          item.title = cached;
+          if (newsPool[currentIndex] === item) {
+            const titleEl = newsSlot.querySelector(".news-title");
+            if (titleEl && titleEl.textContent !== cached) {
+              titleEl.textContent = cached;
             }
-            return;
           }
-        } catch (_) {}
+          return;
+        }
 
+        const cacheKey = getNewsCacheKey(rawTitle, lang);
         if (inFlightTranslations.has(cacheKey)) return;
 
         const reqPromise = (async () => {
@@ -1617,6 +1639,7 @@
             if (!translated || translated === rawTitle) return;
 
             item.title = translated;
+            translatedMemoryMap.set(`${lang}:${rawTitle}`, translated);
             try {
               localStorage.setItem(cacheKey, translated);
             } catch (_) {}
@@ -1680,6 +1703,12 @@
         }
       }
 
+ const NEWS_POLL_INTERVAL_MS = 15 * 60 * 1000; // 15 dakika (900000 ms)
+      const MARKET_POLL_INTERVAL_MS = 60 * 1000; // Piyasalar için 60 saniye
+
+      let marketPollTimer = null;
+      let newsPollTimer = null;
+
       function startNewsRotator() {
         stopNewsRotator();
         if (document.hidden || newsPool.length <= 1) return;
@@ -1711,11 +1740,15 @@
           ? list
           : (Array.isArray(list?.items) ? list.items : []);
 
+        const existingByRaw = new Map(newsPool.map((entry) => [entry.rawTitle, entry.title]));
         const mapped = items
           .filter((x) => String(x?.title || "").trim().length > 0)
           .map((x) => {
             const rawTitle = String(x.title).trim();
-            const cachedTitle = ENABLE_NEWS_TRANSLATION ? readCachedNewsTitle(rawTitle) : rawTitle;
+            const inMemory = existingByRaw.get(rawTitle);
+            const cachedTitle = inMemory && inMemory !== rawTitle
+              ? inMemory
+              : (ENABLE_NEWS_TRANSLATION ? readCachedNewsTitle(rawTitle) : rawTitle);
             return {
               ...x,
               rawTitle,
@@ -1790,20 +1823,33 @@
       }
 
       function stopFeedPoll() {
-        if (feedPollTimer !== null) {
+        if (typeof feedPollTimer !== "undefined" && feedPollTimer !== null) {
           clearInterval(feedPollTimer);
           feedPollTimer = null;
+        }
+        if (marketPollTimer !== null) {
+          clearInterval(marketPollTimer);
+          marketPollTimer = null;
+        }
+        if (newsPollTimer !== null) {
+          clearInterval(newsPollTimer);
+          newsPollTimer = null;
         }
       }
 
       function startFeedPoll() {
         stopFeedPoll();
         if (document.hidden) return;
-        feedPollTimer = setInterval(() => {
+
+        marketPollTimer = setInterval(() => {
           if (document.hidden) return;
           refreshMarkets(activeMarketGeo);
+        }, MARKET_POLL_INTERVAL_MS);
+
+        newsPollTimer = setInterval(() => {
+          if (document.hidden) return;
           refreshNews(wiccaNewsMode);
-        }, 60000);
+        }, NEWS_POLL_INTERVAL_MS);
       }
 
       if (modeBtn) {
@@ -1846,7 +1892,7 @@
           refreshNews(wiccaNewsMode);
         }
 
-        if (feedPollTimer === null) {
+        if (marketPollTimer === null || newsPollTimer === null) {
           startFeedPoll();
         }
       });
