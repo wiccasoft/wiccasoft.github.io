@@ -1071,6 +1071,66 @@ if (isOnline) {
         }
       }
 
+
+      function getBridge() {
+        return window.WiccaApp || window.AndroidBridge || window.Android || null;
+      }
+
+      function getNativeFavoritesJson() {
+        try {
+          const bridge = getBridge();
+          if (!bridge) return null;
+          if (typeof bridge.getFavorites === "function") {
+            return bridge.getFavorites();
+          }
+          if (typeof bridge.getFavoritesJson === "function") {
+            return bridge.getFavoritesJson();
+          }
+        } catch {}
+        return null;
+      }
+
+      function saveFavs(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch {}
+      }
+
+      function deleteItemsViaNative(removedItems, updatedList) {
+        try {
+          const bridge = getBridge();
+          if (!bridge) return false;
+
+          let handledByNative = false;
+          removedItems.forEach((item) => {
+            if (!item?.url) return;
+            if (typeof bridge.removeFavorite === "function") {
+              bridge.removeFavorite(item.url);
+              handledByNative = true;
+            } else if (typeof bridge.deleteFavorite === "function") {
+              bridge.deleteFavorite(item.url);
+              handledByNative = true;
+            }
+          });
+
+          const serialized = JSON.stringify(updatedList);
+          if (typeof bridge.saveFavorites === "function") {
+            bridge.saveFavorites(serialized);
+            handledByNative = true;
+          } else if (typeof bridge.saveFavoritesJson === "function") {
+            bridge.saveFavoritesJson(serialized);
+            handledByNative = true;
+          } else if (typeof bridge.setFavorites === "function") {
+            bridge.setFavorites(serialized);
+            handledByNative = true;
+          }
+
+          return handledByNative;
+        } catch {
+          return false;
+        }
+      }
+
       document.addEventListener("touchstart", (e) => {
         if (
           selectedIndices.size > 0 &&
@@ -1145,6 +1205,85 @@ if (isOnline) {
         }
       } catch {}
     }
+
+
+    function getBridge() {
+        return window.WiccaApp || window.AndroidBridge || window.Android || null;
+      }
+
+      function getNativeFavoritesJson() {
+        try {
+          const bridge = getBridge();
+          if (!bridge) return null;
+          if (typeof bridge.getFavorites === "function") {
+            return bridge.getFavorites();
+          }
+          if (typeof bridge.getFavoritesJson === "function") {
+            return bridge.getFavoritesJson();
+          }
+        } catch {}
+        return null;
+      }
+
+      function saveFavs(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch {}
+      }
+
+      function syncRemovedItemsToNative(removedItems, updatedList) {
+        try {
+          const bridge = getBridge();
+          if (!bridge) return;
+
+          removedItems.forEach((item) => {
+            if (!item?.url) return;
+            if (typeof bridge.removeFavorite === "function") {
+              bridge.removeFavorite(item.url);
+            } else if (typeof bridge.deleteFavorite === "function") {
+              bridge.deleteFavorite(item.url);
+            }
+          });
+
+          const serialized = JSON.stringify(updatedList);
+          if (typeof bridge.saveFavorites === "function") {
+            bridge.saveFavorites(serialized);
+          } else if (typeof bridge.saveFavoritesJson === "function") {
+            bridge.saveFavoritesJson(serialized);
+          } else if (typeof bridge.setFavorites === "function") {
+            bridge.setFavorites(serialized);
+          }
+        } catch {}
+      }
+
+      function syncListToNative(list, action = null) {
+        try {
+          const bridge = getBridge();
+          if (!bridge) return;
+          if (action?.type === "add" && typeof bridge.addFavorite === "function") {
+            bridge.addFavorite(action.title, action.url);
+            return;
+          }
+          if (action?.type === "remove") {
+            if (typeof bridge.removeFavorite === "function") {
+              bridge.removeFavorite(action.url);
+              return;
+            }
+            if (typeof bridge.deleteFavorite === "function") {
+              bridge.deleteFavorite(action.url);
+              return;
+            }
+          }
+          const serialized = JSON.stringify(list);
+          if (typeof bridge.saveFavorites === "function") {
+            bridge.saveFavorites(serialized);
+          } else if (typeof bridge.saveFavoritesJson === "function") {
+            bridge.saveFavoritesJson(serialized);
+          } else if (typeof bridge.setFavorites === "function") {
+            bridge.setFavorites(serialized);
+          }
+        } catch {}
+      }
 
 function loadFavs() {
         try {
@@ -1238,15 +1377,15 @@ function loadFavs() {
           let pressTimer = null;
           let longPressed = false;
 
-        function deleteSelectedOrCurrent() {
+function deleteSelectedOrCurrent() {
             const targets = selectedIndices.has(index)
               ? selectedIndices
               : new Set([index]);
             const removedItems = list.filter((_, i) => targets.has(i));
             const updated = list.filter((_, i) => !targets.has(i));
 
+            deleteItemsViaNative(removedItems, updated);
             saveFavs(updated);
-            syncRemovedItemsToNative(removedItems, updated);
             selectedIndices.clear();
             renderDock();
           }
