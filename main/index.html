@@ -942,8 +942,8 @@
         return window.WiccaApp || window.AndroidBridge || window.Android || null;
       }
 
-      function normalizeUrl(u) {
-        return String(u || "").trim().replace(/\/+$/, "");
+      function normalizeUrl(rawUrl) {
+        return String(rawUrl || "").trim().replace(/\/+$/, "").toLowerCase();
       }
 
       function setPagerDisallowIntercept(disallow) {
@@ -1018,6 +1018,41 @@
           return DEFAULT_FAVS.slice();
         }
       }
+
+      function executeDeleteByUrls(urlsToDelete) {
+        const targetSet = new Set(
+          (Array.isArray(urlsToDelete) ? urlsToDelete : Array.from(urlsToDelete || []))
+            .map((u) => normalizeUrl(u))
+            .filter(Boolean)
+        );
+        if (!targetSet.size) return;
+
+        const currentList = loadFavs();
+        targetSet.forEach((normTarget) => {
+          const matched = currentList.find((item) => normalizeUrl(item?.url) === normTarget);
+          removeNativeFav(matched?.url || normTarget);
+        });
+
+        const updated = currentList.filter((item) => !targetSet.has(normalizeUrl(item?.url)));
+        selectedIndices.clear();
+        saveFavs(updated);
+        renderDock();
+      }
+
+      window.deleteSelectedFavorites = function deleteSelectedFavorites(fallbackIndex = null) {
+        const currentList = loadFavs();
+        const indices = selectedIndices.size > 0
+          ? Array.from(selectedIndices)
+          : (typeof fallbackIndex === "number" && fallbackIndex >= 0 ? [fallbackIndex] : []);
+
+        const urls = indices
+          .map((idx) => currentList[idx]?.url)
+          .filter(Boolean);
+
+        if (urls.length) {
+          executeDeleteByUrls(urls);
+        }
+      };
 
       function clearSelections() {
         if (selectedIndices.size > 0) {
@@ -1105,38 +1140,34 @@
           let startX = 0;
           let startY = 0;
 
-          function deleteSelectedOrCurrent() {
-            const targetUrls = new Set();
+          function triggerDelete() {
             const indicesToDelete = selectedIndices.has(index)
-              ? selectedIndices
-              : new Set([index]);
+              ? Array.from(selectedIndices)
+              : [index];
 
-            indicesToDelete.forEach((idx) => {
-              const norm = normalizeUrl(list[idx]?.url);
-              if (norm) targetUrls.add(norm);
-            });
+            const targetUrls = indicesToDelete
+              .map((idx) => list[idx]?.url)
+              .filter(Boolean);
 
-            targetUrls.forEach((normUrl) => {
-              const matched = list.find((entry) => normalizeUrl(entry?.url) === normUrl);
-              removeNativeFav(matched?.url || normUrl);
-            });
+            if (!targetUrls.length && item?.url) {
+              targetUrls.push(item.url);
+            }
 
-            const updated = list.filter((entry) => !targetUrls.has(normalizeUrl(entry?.url)));
-            selectedIndices.clear();
-            saveFavs(updated);
-            renderDock();
+            executeDeleteByUrls(targetUrls);
           }
 
           const badgeEl = btn.querySelector(".fav-del-badge");
           if (badgeEl) {
             badgeEl.addEventListener("touchstart", (e) => {
               e.stopPropagation();
+              clearTimeout(pressTimer);
             }, { passive: true });
 
             badgeEl.addEventListener("click", (e) => {
               e.stopPropagation();
               e.preventDefault();
-              deleteSelectedOrCurrent();
+              clearTimeout(pressTimer);
+              triggerDelete();
             });
           }
 
@@ -1178,7 +1209,8 @@
           btn.addEventListener("click", (e) => {
             if (e.target.closest(".fav-del-badge")) {
               e.stopPropagation();
-              deleteSelectedOrCurrent();
+              e.preventDefault();
+              triggerDelete();
               return;
             }
 
@@ -1246,6 +1278,7 @@
       renderDock();
     })();
 
+    
     let activeMarketGeo = "TR";
     let triggerMarketsRefresh = null;
 
