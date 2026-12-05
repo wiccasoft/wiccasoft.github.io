@@ -1773,58 +1773,45 @@ function releaseFavTouchLock() {
 async function renderNews(list) {
   const items = Array.isArray(list) ? list : (Array.isArray(list?.items) ? list.items : []);
   const targetLang = typeof getNewsTargetLang === "function" ? getNewsTargetLang() : "tr";
-  const mapped = [];
-
-  for (const x of items) {
-    const rawTitle = String(x?.title || "").trim();
-    if (!rawTitle) continue;
-    let finalTitle = rawTitle;
-    if (ENABLE_NEWS_TRANSLATION && targetLang.toLowerCase() !== "en") {
-      const cached = getCachedTranslation(rawTitle, targetLang) || readCachedNewsTitle(rawTitle);
-      if (cached && cached !== rawTitle) {
-        finalTitle = cached;
-      } else {
-        const cacheKey = getNewsCacheKey(rawTitle, targetLang);
-        if (!inFlightTranslations.has(cacheKey)) {
-          const req = (async () => {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 8500);
-            try {
-              const res = await fetch(`${TR_API_BASE}/translate?q=${encodeURIComponent(rawTitle)}&lang=${encodeURIComponent(targetLang)}`, { cache: "no-store", signal: controller.signal });
-              if (!res.ok) return rawTitle;
-              const data = await res.json();
-              const tr = String(data?.translated || "").trim();
-              if (tr && tr !== rawTitle) {
-                translatedMemoryMap.set(`${targetLang}:${rawTitle}`, tr);
-                try { localStorage.setItem(cacheKey, tr); } catch (_) {}
-                return tr;
-              }
-            } catch (_) {} finally {
-              clearTimeout(timer);
-              inFlightTranslations.delete(cacheKey);
-            }
-            return rawTitle;
-          })();
-          inFlightTranslations.set(cacheKey, req);
-          finalTitle = await req;
-        } else {
-          finalTitle = await inFlightTranslations.get(cacheKey);
-        }
-      }
-    }
-    mapped.push({ ...x, rawTitle, title: finalTitle });
-  }
+  const mapped = items
+    .map((x) => {
+      const rawTitle = String(x?.title || "").trim();
+      if (!rawTitle) return null;
+      const cached = (ENABLE_NEWS_TRANSLATION && targetLang.toLowerCase() !== "en")
+        ? (getCachedTranslation(rawTitle, targetLang) || "")
+        : rawTitle;
+      return {
+        ...x,
+        rawTitle,
+        title: cached || rawTitle,
+        isTranslated: Boolean(cached) || !ENABLE_NEWS_TRANSLATION || targetLang.toLowerCase() === "en"
+      };
+    })
+    .filter(Boolean);
 
   if (!mapped.length) return scheduleNewsRetry();
-  const isSameList = newsPool.length > 0 && newsPool.map(n => n.rawTitle).join("|") === mapped.map(n => n.rawTitle).join("|");
+
+  const isSameList = newsPool.length > 0 && newsPool.map((n) => n.rawTitle).join("|") === mapped.map((n) => n.rawTitle).join("|");
   newsPool = mapped;
   newsBootAttempts = 0;
   clearTimeout(newsBootTimer);
+
   if (!isSameList) {
     newsIndex = 0;
-    newsSlot.innerHTML = renderSingleNewsItem(newsPool[0]);
-    bindNewsBoxClick();
-    startNewsRotator();
+    const first = newsPool[0];
+
+    if (first.isTranslated) {
+      newsSlot.innerHTML = renderSingleNewsItem(first);
+      bindNewsBoxClick();
+      startNewsRotator();
+    } else if (ENABLE_NEWS_TRANSLATION) {
+      await translateDisplayedNewsItem(first, 0);
+      if (newsPool[0] === first) {
+        newsSlot.innerHTML = renderSingleNewsItem(first);
+        bindNewsBoxClick();
+        startNewsRotator();
+      }
+    }
   } else if (newsRotatorTimer === null && !document.hidden && newsPool.length > 1) {
     startNewsRotator();
   }
