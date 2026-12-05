@@ -1770,51 +1770,65 @@ function releaseFavTouchLock() {
         }, 1500);
       }
 
-      function renderNews(list) {
-        const items = Array.isArray(list)
-          ? list
-          : (Array.isArray(list?.items) ? list.items : []);
+sync function renderNews(list) {
+  const items = Array.isArray(list) ? list : (Array.isArray(list?.items) ? list.items : []);
+  const targetLang = typeof getNewsTargetLang === "function" ? getNewsTargetLang() : "tr";
+  const mapped = [];
 
-        const targetLang = typeof getNewsTargetLang === "function" ? getNewsTargetLang() : "tr";
-        const existingByRaw = new Map(newsPool.map((entry) => [entry.rawTitle, entry.title]));
-        const mapped = items
-          .filter((x) => String(x?.title || "").trim().length > 0)
-          .map((x) => {
-            const rawTitle = String(x.title).trim();
-            const inMemory = existingByRaw.get(rawTitle);
-            const cachedTitle = inMemory && inMemory !== rawTitle
-              ? inMemory
-              : (ENABLE_NEWS_TRANSLATION
-                ? ((typeof getCachedTranslation === "function" ? getCachedTranslation(rawTitle, targetLang) : "") || readCachedNewsTitle(rawTitle))
-                : rawTitle);
-            return {
-              ...x,
-              rawTitle,
-              title: cachedTitle
-            };
-          });
-
-        if (!mapped.length) {
-          scheduleNewsRetry();
-          return;
-        }
-
-        const prevSignatures = newsPool.map((n) => n.rawTitle).join("|");
-        const nextSignatures = mapped.map((n) => n.rawTitle).join("|");
-        const isSameList = newsPool.length > 0 && prevSignatures === nextSignatures;
-
-        newsPool = mapped;
-        newsBootAttempts = 0;
-        clearTimeout(newsBootTimer);
-
-        if (!isSameList) {
-          newsIndex = 0;
-          applyNewsSlide(newsPool[0], false);
-          startNewsRotator();
-        } else if (newsRotatorTimer === null && !document.hidden && newsPool.length > 1) {
-          startNewsRotator();
+  for (const x of items) {
+    const rawTitle = String(x?.title || "").trim();
+    if (!rawTitle) continue;
+    let finalTitle = rawTitle;
+    if (ENABLE_NEWS_TRANSLATION && targetLang.toLowerCase() !== "en") {
+      const cached = getCachedTranslation(rawTitle, targetLang) || readCachedNewsTitle(rawTitle);
+      if (cached && cached !== rawTitle) {
+        finalTitle = cached;
+      } else {
+        const cacheKey = getNewsCacheKey(rawTitle, targetLang);
+        if (!inFlightTranslations.has(cacheKey)) {
+          const req = (async () => {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 8500);
+            try {
+              const res = await fetch(`${TR_API_BASE}/translate?q=${encodeURIComponent(rawTitle)}&lang=${encodeURIComponent(targetLang)}`, { cache: "no-store", signal: controller.signal });
+              if (!res.ok) return rawTitle;
+              const data = await res.json();
+              const tr = String(data?.translated || "").trim();
+              if (tr && tr !== rawTitle) {
+                translatedMemoryMap.set(`${targetLang}:${rawTitle}`, tr);
+                try { localStorage.setItem(cacheKey, tr); } catch (_) {}
+                return tr;
+              }
+            } catch (_) {} finally {
+              clearTimeout(timer);
+              inFlightTranslations.delete(cacheKey);
+            }
+            return rawTitle;
+          })();
+          inFlightTranslations.set(cacheKey, req);
+          finalTitle = await req;
+        } else {
+          finalTitle = await inFlightTranslations.get(cacheKey);
         }
       }
+    }
+    mapped.push({ ...x, rawTitle, title: finalTitle });
+  }
+
+  if (!mapped.length) return scheduleNewsRetry();
+  const isSameList = newsPool.length > 0 && newsPool.map(n => n.rawTitle).join("|") === mapped.map(n => n.rawTitle).join("|");
+  newsPool = mapped;
+  newsBootAttempts = 0;
+  clearTimeout(newsBootTimer);
+  if (!isSameList) {
+    newsIndex = 0;
+    newsSlot.innerHTML = renderSingleNewsItem(newsPool[0]);
+    bindNewsBoxClick();
+    startNewsRotator();
+  } else if (newsRotatorTimer === null && !document.hidden && newsPool.length > 1) {
+    startNewsRotator();
+  }
+}
 
       window.addEventListener("wicca:news-ready", (ev) => {
         const payload = ev?.detail?.data;
