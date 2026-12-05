@@ -647,10 +647,18 @@
       const tickerEl = document.getElementById("searchTicker");
 
       const DEFAULT_TRENDS = [
-        "İstanbul hava durumu",
-        "BIST 100 son dakika",
-        "Altın ve döviz kurları",
-        "Günün öne çıkan gelişmeleri"
+        "CORE ONLINE",
+        "WICCA SOFTWARE",
+        "WICCA CONSOLE",
+        "WICCA APP",
+        "WICCA BROWSER",
+        "WICCA SEARCH",
+        "WICCA NEWS",
+        "WICCA FAVORITES",
+        "WICCA TRENDS",
+        "WICCA MARKET",
+        "WICCA WEATHER",
+        "WICCA STATUS"
       ];
 
       let trendEntries = DEFAULT_TRENDS.map((title) => ({ title, traffic: "", newsUrl: "" }));
@@ -1122,7 +1130,7 @@ function releaseFavTouchLock() {
 
       window.removeLastFavorites = removeLastFavorites;
 
-      
+
       function renderDock() {
         const list = loadFavs();
         dockEl.innerHTML = "";
@@ -1647,36 +1655,39 @@ function releaseFavTouchLock() {
         const cacheKey = getNewsCacheKey(rawTitle, lang);
         if (inFlightTranslations.has(cacheKey)) return;
 
-        const reqPromise = (async () => {
-          try {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 3500);
-            const url = `${TR_API_BASE}/translate?q=${encodeURIComponent(rawTitle)}&lang=${encodeURIComponent(lang)}`;
-            const res = await fetch(url, { cache: "no-store", signal: controller.signal });
-            clearTimeout(timer);
-            if (!res.ok) return;
+       const reqPromise = (async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8500);
+    try {
+      const url = `${TR_API_BASE}/translate?q=${encodeURIComponent(rawTitle)}&lang=${encodeURIComponent(lang)}`;
+      const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+      if (!res.ok) return;
 
-            const data = await res.json();
-            const translated = String(data?.translated || "").trim();
-            if (!translated || translated === rawTitle) return;
+      const data = await res.json();
+      const translated = String(data?.translated || "").trim();
+      if (!translated || translated === rawTitle) return;
 
-            item.title = translated;
-            translatedMemoryMap.set(`${lang}:${rawTitle}`, translated);
-            try {
-              localStorage.setItem(cacheKey, translated);
-            } catch (_) {}
+      item.title = translated;
+      translatedMemoryMap.set(`${lang}:${rawTitle}`, translated);
+      try {
+        localStorage.setItem(cacheKey, translated);
+      } catch (_) {}
 
-            if (newsPool[currentIndex] === item) {
-              const titleEl = newsSlot.querySelector(".news-title");
-              if (titleEl) titleEl.textContent = translated;
-            }
-          } catch (_) {} finally {
-            inFlightTranslations.delete(cacheKey);
-          }
-        })();
-
-        inFlightTranslations.set(cacheKey, reqPromise);
+      if (newsPool[currentIndex] === item) {
+        const titleEl = newsSlot.querySelector(".news-title");
+        if (titleEl && titleEl.textContent !== translated) {
+          titleEl.textContent = translated;
+        }
       }
+    } catch (_) {
+    } finally {
+      clearTimeout(timer);
+      inFlightTranslations.delete(cacheKey);
+    }
+  })();
+
+  inFlightTranslations.set(cacheKey, reqPromise);
+}
 
       function applyNewsSlide(item, withTransition = false) {
         if (!item) return;
@@ -1724,7 +1735,9 @@ function releaseFavTouchLock() {
           newsFadeTimer = null;
         }
       }
-const NEWS_POLL_INTERVAL_MS = 15 * 60 * 1000; // 15 dakika (900000 ms)
+
+
+      const NEWS_POLL_INTERVAL_MS = 15 * 60 * 1000; // 15 dakika (900000 ms)
       const MARKET_POLL_INTERVAL_MS = 60 * 1000; // Piyasalar için 60 saniye
       const NEWS_ROTATE_INTERVAL_MS = 7000; // 7 saniye
 
