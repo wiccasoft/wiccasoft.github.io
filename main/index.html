@@ -1054,20 +1054,38 @@
         }
       };
 
+function releaseFavTouchLock() {
+        try {
+          if (typeof setPagerDisallowIntercept === "function") {
+            setPagerDisallowIntercept(false);
+          }
+          if (window.Android && typeof window.Android.setDisallowIntercept === "function") {
+            window.Android.setDisallowIntercept(false);
+          } else if (window.AndroidBridge && typeof window.AndroidBridge.setDisallowIntercept === "function") {
+            window.AndroidBridge.setDisallowIntercept(false);
+          } else if (window.WiccaApp && typeof window.WiccaApp.setDisallowIntercept === "function") {
+            window.WiccaApp.setDisallowIntercept(false);
+          }
+        } catch (_) {}
+      }
+
       function clearSelections() {
         if (selectedIndices.size > 0) {
           selectedIndices.clear();
           renderDock();
         }
+        releaseFavTouchLock();
       }
 
-      document.addEventListener("touchstart", (e) => {
-        if (
-          selectedIndices.size > 0 &&
-          !e.target.closest(".fav-item") &&
-          !e.target.closest(".fav-del-badge")
-        ) {
-          clearSelections();
+      document.addEventListener("pointerdown", (ev) => {
+        const target = ev.target;
+        const insideFav = target && target.closest && target.closest(".fav-dock, .fav-item, .fav-del-badge, .fav-menu");
+        if (!insideFav) {
+          if (selectedIndices.size > 0) {
+            clearSelections();
+          } else {
+            releaseFavTouchLock();
+          }
         }
       }, { passive: true });
 
@@ -1075,7 +1093,7 @@
         setPagerDisallowIntercept(true);
       }, { passive: true });
 
-      const releasePagerLock = () => setPagerDisallowIntercept(false);
+      const releasePagerLock = () => releaseFavTouchLock();
       dockEl.addEventListener("touchend", releasePagerLock, { passive: true });
       dockEl.addEventListener("touchcancel", releasePagerLock, { passive: true });
 
@@ -1095,12 +1113,16 @@
         const updated = current.slice(0, Math.max(0, current.length - count));
         removed.forEach((item) => item?.url && removeNativeFav(item.url));
         saveFavs(updated);
-        if (!updated.length) selectedIndices.clear();
+        if (!updated.length) {
+          selectedIndices.clear();
+          releaseFavTouchLock();
+        }
         renderDock();
       }
 
       window.removeLastFavorites = removeLastFavorites;
 
+      
       function renderDock() {
         const list = loadFavs();
         dockEl.innerHTML = "";
@@ -1907,6 +1929,9 @@ const NEWS_POLL_INTERVAL_MS = 15 * 60 * 1000; // 15 dakika (900000 ms)
       refreshNews(wiccaNewsMode);
       startFeedPoll();
     })();
+
+
+
   </script>
 </body>
 </html>
