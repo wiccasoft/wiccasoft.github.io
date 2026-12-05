@@ -22,16 +22,17 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100%;
-      background-color: var(--bg);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow-x: hidden;
-    }
+ html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+  touch-action: pan-y pinch-zoom;
+}
 
     .app-shell {
       width: 100%;
@@ -462,7 +463,6 @@
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x proximity;
-  scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
   padding-bottom: 4px;
@@ -474,24 +474,12 @@
 }
 
 .fav-dock .fav-item {
-  flex: 0 0 calc((100% - 30px) / 4);
-  min-width: calc((100% - 30px) / 4);
+  flex: 0 0 68px;
+  width: 68px;
+  min-width: 68px;
   flex-shrink: 0;
   scroll-snap-align: start;
-}
-
-.fav-item {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  border: none;
-  padding: 0;
-  color: var(--text-main);
-  cursor: pointer;
-  user-select: none;
+  touch-action: pan-x;
 }
 
 .fav-icon-box {
@@ -1024,6 +1012,8 @@ if (isOnline) {
         { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
       ];
 
+      
+
       let selectedIndices = new Set();
 
       function clearSelections() {
@@ -1042,6 +1032,69 @@ if (isOnline) {
           clearSelections();
         }
       }, { passive: true });
+
+
+
+      let pressTimer = null;
+let longPressed = false;
+let isScrollingDock = false;
+let touchStartX = 0;
+let touchStartY = 0;
+
+btn.addEventListener("touchstart", (e) => {
+  if (!e.touches || !e.touches.length) return;
+  longPressed = false;
+  isScrollingDock = false;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+
+  pressTimer = setTimeout(() => {
+    if (!isScrollingDock) {
+      longPressed = true;
+      if (selectedIndices.has(index)) {
+        selectedIndices.delete(index);
+      } else {
+        selectedIndices.add(index);
+      }
+      renderDock();
+    }
+  }, 550);
+}, { passive: true });
+
+btn.addEventListener("touchmove", (e) => {
+  if (!e.touches || !e.touches.length) return;
+  const dx = Math.abs(e.touches[0].clientX - touchStartX);
+  const dy = Math.abs(e.touches[0].clientY - touchStartY);
+  if (dx > 8 || dy > 8) {
+    isScrollingDock = true;
+    clearTimeout(pressTimer);
+  }
+}, { passive: true });
+
+btn.addEventListener("touchend", () => {
+  clearTimeout(pressTimer);
+}, { passive: true });
+
+btn.addEventListener("click", (e) => {
+  if (longPressed || isScrollingDock) {
+    longPressed = false;
+    isScrollingDock = false;
+    return;
+  }
+
+  if (e.target.closest(".fav-del-badge")) {
+    e.stopPropagation();
+    deleteSelectedOrCurrent();
+    return;
+  }
+
+  if (selectedIndices.size > 0) {
+    clearSelections();
+    return;
+  }
+
+  openSite(item.url);
+});
 
       function parseFavsJson(raw) {
         if (typeof raw !== "string" || !raw.trim()) return null;
