@@ -1702,9 +1702,9 @@
           newsFadeTimer = null;
         }
       }
-
- const NEWS_POLL_INTERVAL_MS = 15 * 60 * 1000; // 15 dakika (900000 ms)
+const NEWS_POLL_INTERVAL_MS = 15 * 60 * 1000; // 15 dakika (900000 ms)
       const MARKET_POLL_INTERVAL_MS = 60 * 1000; // Piyasalar için 60 saniye
+      const NEWS_ROTATE_INTERVAL_MS = 7000; // 7 saniye
 
       let marketPollTimer = null;
       let newsPollTimer = null;
@@ -1721,7 +1721,7 @@
           if (!newsPool.length) return;
           newsIndex = (newsIndex + 1) % newsPool.length;
           applyNewsSlide(newsPool[newsIndex], true);
-        }, 5000);
+        }, NEWS_ROTATE_INTERVAL_MS);
 
         newsRotatorTimer = timerId;
       }
@@ -1740,6 +1740,7 @@
           ? list
           : (Array.isArray(list?.items) ? list.items : []);
 
+        const targetLang = typeof getNewsTargetLang === "function" ? getNewsTargetLang() : "tr";
         const existingByRaw = new Map(newsPool.map((entry) => [entry.rawTitle, entry.title]));
         const mapped = items
           .filter((x) => String(x?.title || "").trim().length > 0)
@@ -1748,7 +1749,9 @@
             const inMemory = existingByRaw.get(rawTitle);
             const cachedTitle = inMemory && inMemory !== rawTitle
               ? inMemory
-              : (ENABLE_NEWS_TRANSLATION ? readCachedNewsTitle(rawTitle) : rawTitle);
+              : (ENABLE_NEWS_TRANSLATION
+                ? ((typeof getCachedTranslation === "function" ? getCachedTranslation(rawTitle, targetLang) : "") || readCachedNewsTitle(rawTitle))
+                : rawTitle);
             return {
               ...x,
               rawTitle,
