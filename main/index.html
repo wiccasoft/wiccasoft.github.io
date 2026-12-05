@@ -444,25 +444,24 @@
       -webkit-line-clamp: 3;
       overflow: hidden;
     }
-
 .fav-dock-shell {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
   width: 100%;
   margin-top: 6px;
 }
 
 .fav-dock {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  width: 100%;
   margin-top: 0;
   display: flex;
   flex-direction: row;
   gap: 10px;
   overflow-x: auto;
   overflow-y: hidden;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
@@ -476,78 +475,40 @@
 
 .fav-dock .fav-item {
   flex: 0 0 calc((100% - 30px) / 4);
-  width: auto;
+  min-width: calc((100% - 30px) / 4);
+  flex-shrink: 0;
   scroll-snap-align: start;
 }
 
-.fav-dock.is-expanded {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  overflow-x: visible;
-  gap: 12px 8px;
-}
-
-.fav-dock.is-expanded .fav-item {
-  flex: initial;
-  width: auto;
-}
-
-.fav-right-actions {
-  flex: 0 0 auto;
+.fav-item {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-}
-
-.fav-expand-btn {
-  width: 48px;
-  height: 22px;
-  border-radius: 999px;
-  border: 1px solid var(--surface-border);
-  background: var(--surface);
-  color: var(--text-muted);
-  font-size: 0.68rem;
-  font-weight: 600;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--text-main);
   cursor: pointer;
+  user-select: none;
 }
 
-    .fav-item {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      background: transparent;
-      border: none;
-      padding: 0;
-      color: var(--text-main);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .fav-icon-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--surface-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--accent);
-      transition: transform 0.12s ease, border-color 0.15s ease;
-    }
-
-
-    .fav-item.is-swiped {
-  transform: translateX(-44px);
-  transition: transform 0.2s ease;
+.fav-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--surface-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--accent);
+  transition: transform 0.12s ease, border-color 0.15s ease;
 }
-
 .fav-item .swipe-delete-btn {
   position: absolute;
   top: 2px;
