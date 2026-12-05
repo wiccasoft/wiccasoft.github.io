@@ -413,23 +413,20 @@
       margin-top: 6px;
     }
 
-    .fav-dock {
-      flex: 1 1 auto;
-      min-width: 0;
-      width: 100%;
-      display: flex;
-      flex-direction: row;
-      gap: 10px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
+.fav-dock {
+  display: flex !important;
+  flex-direction: row !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  white-space: nowrap !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-x !important;
+  scrollbar-width: none;
+}
 
-    .fav-dock::-webkit-scrollbar {
-      display: none;
-    }
+.fav-dock::-webkit-scrollbar {
+  display: none;
+}
 
     .fav-dock .fav-item {
       flex: 0 0 68px;
@@ -931,6 +928,23 @@
       const urlInput = document.getElementById("favUrlInput");
       const cancelBtn = document.getElementById("favCancelBtn");
       if (!dockEl) return;
+
+
+      function setPagerDisallowIntercept(disallow) {
+  if (window.WiccaApp && typeof window.WiccaApp.setDisallowIntercept === "function") {
+    window.WiccaApp.setDisallowIntercept(disallow);
+  } else if (window.AndroidBridge && typeof window.AndroidBridge.setDisallowIntercept === "function") {
+    window.AndroidBridge.setDisallowIntercept(disallow);
+  }
+}
+
+dockEl.addEventListener("touchstart", () => {
+  setPagerDisallowIntercept(true);
+}, { passive: true });
+
+const releasePagerLock = () => setPagerDisallowIntercept(false);
+dockEl.addEventListener("touchend", releasePagerLock, { passive: true });
+dockEl.addEventListener("touchcancel", releasePagerLock, { passive: true });
 
       const DEFAULT_FAVS = [
         { title: "YouTube", url: "https://m.youtube.com/shorts" },
