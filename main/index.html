@@ -1146,7 +1146,13 @@ if (isOnline) {
       } catch {}
     }
 
-      function loadFavs() {
+function loadFavs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const localList = parseFavsJson(raw);
+          if (localList) return localList;
+        } catch {}
+
         try {
           const nativeRaw = getNativeFavoritesJson();
           const nativeList = parseFavsJson(nativeRaw);
@@ -1156,13 +1162,24 @@ if (isOnline) {
           }
         } catch {}
 
+        return DEFAULT_FAVS.slice();
+      }function loadFavs() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           const localList = parseFavsJson(raw);
-          return localList ? localList : DEFAULT_FAVS.slice();
-        } catch {
-          return DEFAULT_FAVS.slice();
-        }
+          if (localList) return localList;
+        } catch {}
+
+        try {
+          const nativeRaw = getNativeFavoritesJson();
+          const nativeList = parseFavsJson(nativeRaw);
+          if (nativeList) {
+            saveFavs(nativeList);
+            return nativeList;
+          }
+        } catch {}
+
+        return DEFAULT_FAVS.slice();
       }
 
       function getFaviconUrl(siteUrl) {
