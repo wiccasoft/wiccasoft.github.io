@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "files": [
+    "index.html","style.css",
+    "sky.html",
+    "js/scene.js",
+    "digit/index.html"
+  ]
+}
