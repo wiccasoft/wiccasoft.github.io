@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "default_base": "USD",
+  "default_geo": "GLOBAL",
+  "rates_url_template": "https://open.er-api.com/v6/latest/{base}",
+  "fallback_url_template": "https://api.frankfurter.app/latest?from={base}",
+  "cache_ttl_seconds": 3600,
+  "featured_symbols": ["USD", "EUR", "GBP", "TRY", "JPY", "CAD", "BTC"]
+}
