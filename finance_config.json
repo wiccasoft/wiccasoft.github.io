@@ -1,9 +1,44 @@
 {
-  "version": 1,
+  "version": 2,
   "default_base": "USD",
   "default_geo": "GLOBAL",
+  "cache_ttl_seconds": 3600,
   "rates_url_template": "https://open.er-api.com/v6/latest/{base}",
   "fallback_url_template": "https://api.frankfurter.app/latest?from={base}",
-  "cache_ttl_seconds": 3600,
-  "featured_symbols": ["USD", "EUR", "GBP", "TRY", "JPY", "CAD", "BTC"]
+  "core_symbols": ["USD", "EUR", "TRY", "GBP", "MXN", "COP", "BTC"],
+  "regions": {
+    "north_america": ["USD", "CAD", "MXN"],
+    "south_america": ["BRL", "COP", "ARS", "CLP", "PEN"],
+    "europe": ["EUR", "GBP", "CHF", "SEK", "NOK", "PLN", "TRY"],
+    "middle_east": ["AED", "SAR", "QAR", "KWD", "ILS", "JOD"],
+    "africa": ["ZAR", "EGP", "NGN", "KES", "MAD"],
+    "asia": ["JPY", "CNY", "KRW", "INR", "SGD", "HKD", "IDR"]
+  },
+  "country_map": {
+    "US": { "region": "north_america", "currency": "USD" },
+    "CA": { "region": "north_america", "currency": "CAD" },
+    "MX": { "region": "north_america", "currency": "MXN" },
+    "BR": { "region": "south_america", "currency": "BRL" },
+    "CO": { "region": "south_america", "currency": "COP" },
+    "AR": { "region": "south_america", "currency": "ARS" },
+    "CL": { "region": "south_america", "currency": "CLP" },
+    "PE": { "region": "south_america", "currency": "PEN" },
+    "TR": { "region": "europe", "currency": "TRY" },
+    "GB": { "region": "europe", "currency": "GBP" },
+    "DE": { "region": "europe", "currency": "EUR" },
+    "FR": { "region": "europe", "currency": "EUR" },
+    "ES": { "region": "europe", "currency": "EUR" },
+    "IT": { "region": "europe", "currency": "EUR" },
+    "AE": { "region": "middle_east", "currency": "AED" },
+    "SA": { "region": "middle_east", "currency": "SAR" },
+    "QA": { "region": "middle_east", "currency": "QAR" },
+    "ZA": { "region": "africa", "currency": "ZAR" },
+    "EG": { "region": "africa", "currency": "EGP" },
+    "NG": { "region": "africa", "currency": "NGN" },
+    "JP": { "region": "asia", "currency": "JPY" },
+    "CN": { "region": "asia", "currency": "CNY" },
+    "KR": { "region": "asia", "currency": "KRW" },
+    "IN": { "region": "asia", "currency": "INR" },
+    "SG": { "region": "asia", "currency": "SGD" }
+  }
 }
