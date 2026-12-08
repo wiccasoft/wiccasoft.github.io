@@ -1,5 +1,5 @@
 {
-  "version": "1.0.9",
+  "version": "1.1.0",
   "rss_sources": {
     "global": [
       { "label": "THE GUARDIAN", "url": "https://www.theguardian.com/world/rss" },
@@ -15,6 +15,9 @@
       ],
       "AR": [
         { "label": "La Nacion", "url": "https://www.lanacion.com.ar/arc/outboundfeeds/rss/?outputType=xml" }
+      ],
+       "BR": [
+        { "label": "UOL", "url": "https://www.lanacion.com.ar/arc/outboundfeeds/rss/?outputType=xml" }
       ],
       "TR": []
     }
