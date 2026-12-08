@@ -13,6 +13,9 @@
       "MX": [
         { "label": "Mexico Daily", "url": "https://mexiconewsdaily.com/feed/" }
       ],
+      "AR": [
+        { "label": "La Nacion", "url": "https://www.lanacion.com.ar/arc/outboundfeeds/rss/?outputType=xml" }
+      ],
       "TR": []
     }
   }
