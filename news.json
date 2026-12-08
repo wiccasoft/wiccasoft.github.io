@@ -13,7 +13,8 @@
     ],
     "local": {
       "TR": [
-        { "label": "AA / TRT / Yerel Kaynak", "url": "https://ornek-yerel-rss-url.xml" }
+        { "label": "AA / TRT / Yerel Kaynak", "url": "https://ornek-yerel-rss-url.xml" },
+        { "label": "Mexico Daily", "url": "https://mexiconewsdaily.com/feed/" } 
       ]
     }
   },
