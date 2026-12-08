@@ -2,24 +2,18 @@
   "version": "1.0.8",
   "rss_sources": {
     "global": [
-      
       { "label": "THE GUARDIAN", "url": "https://www.theguardian.com/world/rss" },
-       { "label": "INDEPENDENT", "url": "https://www.independent.co.uk/news/world/rss" },
+      { "label": "INDEPENDENT", "url": "https://www.independent.co.uk/news/world/rss" },
       { "label": "AL JAZEERA", "url": "https://www.aljazeera.com/xml/rss/all.xml" },
       { "label": "LE MONDE", "url": "https://www.lemonde.fr/rss/une.xml" },
-
       { "label": "BBC", "url": "https://feeds.bbci.co.uk/news/world/rss.xml" },
       { "label": "NYT", "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml" }
     ],
     "local": {
-      "TR": [
-        { "label": "AA / TRT / Yerel Kaynak", "url": "https://ornek-yerel-rss-url.xml" },
-        { "label": "Mexico Daily", "url": "https://mexiconewsdaily.com/feed/" } 
-      ]
+      "MX": [
+        { "label": "Mexico Daily", "url": "https://mexiconewsdaily.com/feed/" }
+      ],
+      "TR": []
     }
-  },
-  "global": [],
-  "local": {
-    "TR": []
   }
 }
