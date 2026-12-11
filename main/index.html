@@ -915,33 +915,18 @@
             headerEl.innerHTML = `${flagHtml} <span>ISTANBUL</span>`;
           }
         }
-        let activeVersionStr = "";
+        const rawVer = (data && data.version) || window.wiccaVersion || "";
+        const cleanVer = rawVer ? ` (v${String(rawVer).replace(/^v/i, '')})` : "";
 
-        async function fetchVersionTag() {
-          try {
-            const res = await fetch("version.control?t=" + Date.now(), { cache: "no-store" });
-            if (res.ok) {
-              const data = await res.json();
-              if (data && data.version) {
-                activeVersionStr = `v${data.version}`;
-                const verTagEl = document.getElementById("versionTag");
-                if (verTagEl) verTagEl.textContent = activeVersionStr;
-                if (subEl) {
-                  subEl.textContent = currentOnlineState
-                    ? `System online (${activeVersionStr}). Use Search Console above to browse.`
-                    : `Local mode active (${activeVersionStr}). Use Search Console above to browse.`;
-                }
-              }
-            }
-          } catch (_) {}
+        const verTagEl = document.getElementById("versionTag");
+        if (verTagEl && rawVer) {
+          verTagEl.textContent = `v${String(rawVer).replace(/^v/i, '')}`;
         }
-        fetchVersionTag();
 
         if (subEl) {
-          const verSuffix = activeVersionStr ? ` (${activeVersionStr})` : "";
           subEl.textContent = isOnline
-            ? `System online${verSuffix}. Use Search Console above to browse.`
-            : `Local mode active${verSuffix}. Use Search Console above to browse.`;
+            ? `System online${cleanVer}. Use Search Console above to browse.`
+            : `Local mode active${cleanVer}. Use Search Console above to browse.`;
         }
       }
 
