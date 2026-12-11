@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>WICCA CORE CONSOLE</title>
+  <style>
+    :root {
+      --bg: #0b0a10;
+      --surface: #14121d;
+      --surface-elevated: #1b1827;
+      --surface-border: rgba(169, 139, 255, 0.18);
+      --accent: #a98bff;
+      --accent-strong: #9370ff;
+      --text-main: #ede9fe;
+      --text-muted: #9892ab;
+      --radius: 14px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: calc(env(safe-area-inset-top, 0px) + 44px) clamp(14px, 4vw, 22px) calc(env(safe-area-inset-bottom, 0px) + 84px);
+      gap: 14px;
+    }
+
+    .top-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .search-btn {
+      height: 46px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #120e1f;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .search-btn:active {
+      background: var(--accent-strong);
+      transform: scale(0.98);
+    }
+
+    .status-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      padding: 0 2px;
+    }
+
+    .search-box-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-pill {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 48px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      transition: border-color 0.2s ease, box-shadow 0.25s ease, background 0.2s ease;
+    }
+
+    .search-pill.is-online {
+      border-color: rgba(250, 204, 21, 0.72);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.28), inset 0 0 10px rgba(250, 204, 21, 0.08);
+    }
+
+    .search-pill.is-offline {
+      border-color: var(--surface-border);
+      box-shadow: none;
+    }
+
+    .search-ticker-clip {
+      position: absolute;
+      left: 16px;
+      right: 68px;
+      top: 4px;
+      bottom: 4px;
+      overflow: hidden;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-placeholder-ticker {
+      width: 100%;
+      font-size: 0.92rem;
+      color: var(--accent);
+      opacity: 0.92;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transform: translateY(0);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .search-placeholder-ticker.is-offline {
+      color: #f87171;
+      opacity: 1;
+    }
+
+    .search-placeholder-ticker.is-hidden {
+      opacity: 0;
+      transform: translateY(-45%);
+    }
+
+    .search-placeholder-ticker.slide-out-up {
+      opacity: 0;
+      transform: translateY(-95%);
+    }
+
+    .search-placeholder-ticker.slide-in-prepare {
+      opacity: 0;
+      transform: translateY(95%);
+      transition: none;
+    }
+
+    .search-pill .search-input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      padding: 0 68px 0 16px;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-pill .search-btn-inside {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 38px;
+      padding: 0 15px;
+      border: none;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #120e1f;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .search-pill .search-btn-inside:active {
+      background: var(--accent-strong);
+      transform: translateY(-50%) scale(0.97);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      margin-right: 6px;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
+    }
+
+    .core-console {
+      margin: 4px 0 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .core-title {
+      margin: 0;
+      font-size: clamp(1.3rem, 5.4vw, 1.8rem);
+      font-weight: 500;
+      line-height: 1.28;
+      color: var(--accent);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .core-sub {
+      margin: 0;
+      font-size: clamp(0.88rem, 3.4vw, 1rem);
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .feed-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .fin-chip {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .fin-code {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .fin-val {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .fin-chg {
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .fin-up { color: #4ade80; }
+    .fin-down { color: #f87171; }
+
+    .global-ticker-wrap {
+      width: 100%;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      padding: 7px 0;
+      position: relative;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+      mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+    }
+
+    .global-ticker-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+      animation: wiccaMarquee 28s linear infinite;
+    }
+
+    .ticker-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-right: 10px;
+    }
+
+    @keyframes wiccaMarquee {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    .market-trio {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      width: 100%;
+    }
+
+    .market-trio .fin-chip {
+      min-width: 0;
+      overflow: hidden;
+      padding: 8px 9px;
+    }
+
+    .market-trio .fin-code {
+      font-size: 0.65rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .market-trio .fin-val {
+      font-size: 0.82rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .market-trio .fin-chg {
+      font-size: 0.68rem;
+    }
+
+    .sp500-text-slot {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      opacity: 1;
+      transform: translateY(0);
+      will-change: opacity, transform;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .sp500-text-slot.is-fading {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+
+    .ticker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-elevated);
+      border: 1px solid rgba(169, 139, 255, 0.14);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    .ticker-code {
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .ticker-price {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .news-single-box {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .news-single-box:active {
+      transform: scale(0.985);
+      border-color: var(--accent);
+    }
+
+    .news-slide-slot {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .news-slide-slot.is-fading {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+
+    .news-single-box .news-meta {
+      font-size: clamp(0.76rem, 2.6vw, 0.88rem);
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .news-single-box .news-title {
+      font-size: clamp(1.06rem, 4.2vw, 1.32rem);
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+    }
+
+    .fav-dock-shell {
+      display: flex;
+      align-items: flex-start;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+.fav-dock {
+  display: flex !important;
+  flex-direction: row !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  white-space: nowrap !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-x !important;
+  scrollbar-width: none;
+}
+
+.fav-dock::-webkit-scrollbar {
+  display: none;
+}
+
+    .fav-dock .fav-item {
+      flex: 0 0 68px;
+      width: 68px;
+      min-width: 68px;
+      flex-shrink: 0;
+    }
+
+    .fav-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .fav-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--surface-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .fav-item:active .fav-icon-box {
+      transform: scale(0.94);
+      border-color: var(--accent);
+    }
+
+    .fav-icon-box img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .fav-name {
+      width: 100%;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-del-badge {
+      position: absolute;
+      top: -4px;
+      right: 4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.7rem;
+      line-height: 18px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .fav-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.72);
+    }
+
+    .fav-modal-backdrop.open {
+      display: flex;
+    }
+
+    .fav-modal {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fav-modal h3 {
+      margin: 0 0 2px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .fav-modal input {
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--surface-border);
+      background: var(--bg);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .fav-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <div class="top-stack">
+      <div class="search-box-wrap">
+        <form class="search-pill is-offline" id="wiccaSearchForm">
+          <input
+            type="text"
+            id="wiccaSearchInput"
+            class="search-input"
+            placeholder=""
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+          <div class="search-ticker-clip">
+            <span class="search-placeholder-ticker is-offline" id="searchTicker">OFFLINE</span>
+          </div>
+          <button type="submit" class="search-btn-inside"> 🜍 </button>
+        </form>
+      </div>
+
+      <div id="topTickerSlot"></div>
+
+      <header class="status-bar">
+        <span><i class="dot"></i><span id="statusLabel"></span></span>
+        <span id="versionTag"></span>
+      </header>
+
+      <div class="fav-dock-shell" id="favDockShell">
+        <section class="fav-dock" id="favDock" aria-label="Favori Siteler"></section>
+        <div class="fav-right-actions" id="favRightActions"></div>
+      </div>
+    </div>
+
+    <div class="fav-modal-backdrop" id="favModal">
+      <form class="fav-modal" id="favAddForm">
+        <h3>Favorilere Ekle</h3>
+        <input type="text" id="favTitleInput" placeholder="Site adı (örn. Sahibinden)" required />
+        <input type="text" id="favUrlInput" placeholder="URL (örn. sahibinden.com)" required />
+        <div class="fav-modal-actions">
+          <button type="button" id="favCancelBtn" class="search-btn" style="background:var(--surface); color:var(--text-muted); height:38px;">İptal</button>
+          <button type="submit" class="search-btn" style="height:38px;">Kaydet</button>
+        </div>
+      </form>
+    </div>
+
+    <section class="core-console">
+      <h1 class="core-title" id="consoleHeader"></h1>
+      <p class="core-sub" id="consoleSub"></p>
+      <div id="aboveWeatherMarketSlot"></div>
+    </section>
+
+    <section class="feed-grid" id="feedContainer"></section>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;">
+      <span id="newsModeLabel" style="font-size:0.75rem; color:var(--text-muted); letter-spacing:0.05em;">
+        NEWS STREAM • GLOBAL
+      </span>
+      <button
+        type="button"
+        id="newsFlagToggleBtn"
+        class="search-btn"
+        style="height:32px; padding:0 12px; font-size:0.75rem; border-radius:999px;"
+      >
+        🌐 GLOBAL
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const rightActionsEl = document.getElementById("favRightActions");
+    let isExpanded = false;
+
+    let activeMarketGeo = "TR";
+    let triggerMarketsRefresh = null;
+
+    function openSite(url) {
+      if (!url) return;
+      if (window.WiccaApp && typeof window.WiccaApp.openUrl === "function") {
+        window.WiccaApp.openUrl(url);
+      } else {
+        window.location.href = url;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let headerDisplayMode = "flag";
+    try { localStorage.removeItem("wicca_header_mode"); } catch (_) {}
+    let lastHeaderState = null;
+
+    function getCountryFlagEmoji(countryCode) {
+      const code = String(countryCode || "TR").trim().toUpperCase();
+      if (!/^[A-Z]{2}$/.test(code)) return "🇹🇷";
+      const offset = 127397;
+      return String.fromCodePoint(code.charCodeAt(0) + offset, code.charCodeAt(1) + offset);
+    }
+
+    function buildFlagHtml(countryCode, sizePx = 26) {
+      const code = String(countryCode || "TR").trim().toUpperCase();
+      const emoji = getCountryFlagEmoji(code);
+      if (!/^[A-Z]{2}$/.test(code)) return `<span>${emoji}</span>`;
+
+      const ktorSrc = `http://127.0.0.1:1337/flag?code=${encodeURIComponent(code)}`;
+      const localSrc = `../data/flags/${code}.png`;
+      return `<img src="${ktorSrc}" alt="" style="width:${sizePx}px;height:${Math.round(sizePx * 0.72)}px;object-fit:cover;border-radius:3px;vertical-align:-3px;margin-right:6px;" onerror="if(this.dataset.triedLocal !== '1'){this.dataset.triedLocal='1'; this.src='${localSrc}';}else{this.replaceWith(document.createTextNode('${emoji}'));}" />`;
+    }
+
+    function paintConsoleHeader() {
+      const headerEl = document.getElementById("consoleHeader");
+      if (!headerEl || !lastHeaderState) return;
+      const { lat, lon, city, countryCode, weather } = lastHeaderState;
+      const cleanWeather = (weather && !/^(N\/A|NA|null|undefined)$/i.test(String(weather).trim()))
+        ? String(weather).trim()
+        : "";
+      const weatherPart = cleanWeather ? ` • ${escapeHtml(cleanWeather)}` : "";
+
+      const cleanCode = countryCode || "TR";
+      const flagHtml = buildFlagHtml(cleanCode, 26);
+      const placeName = city || cleanCode || `${lat}:${lon}`;
+      headerEl.innerHTML = `${flagHtml} <span>${escapeHtml(placeName)}</span>${weatherPart}`;
+      console.log("[HeaderNow]", headerEl.textContent, headerEl.innerHTML);
+      console.log("[WiccaHREF]", window.location.href);
+    }
+
+    (function initWiccaConsole() {
+      const params = new URLSearchParams(window.location.search);
+      const pillEl = document.getElementById("wiccaSearchForm");
+      const dotEl = document.querySelector(".dot");
+      const statusTextEl = document.getElementById("statusLabel");
+      const headerEl = document.getElementById("consoleHeader");
+      const subEl = document.getElementById("consoleSub");
+      const inputEl = document.getElementById("wiccaSearchInput");
+      const tickerEl = document.getElementById("searchTicker");
+
+      const DEFAULT_TRENDS = [
+        "CORE ONLINE"
+      ];
+
+      let trendEntries = DEFAULT_TRENDS.map((title) => ({ title, traffic: "", newsUrl: "" }));
+      let trendItems = DEFAULT_TRENDS.slice();
+      let trendIndex = 0;
+      let trendTimer = null;
+      let transitionTimer = null;
+      let currentOnlineState = false;
+      let lastFetchedGeo = null;
+      let lastDispatchedMarketGeo = null;
+      let hasLoadedRemoteTrends = false;
+
+      function normalizeCountryCode(raw) {
+        if (!raw) return "";
+        const str = String(raw).trim().toUpperCase();
+        const part = str.includes("/") ? str.split("/").pop().trim() : str;
+
+        if (/^[A-Z]{2}$/.test(part)) return part;
+
+        const nameMap = {
+          "TURKEY": "TR", "TÜRKIYE": "TR", "TURKIYE": "TR",
+          "BRAZIL": "BR", "BRASIL": "BR",
+          "ARGENTINA": "AR",
+          "MEXICO": "MX",
+          "UNITED STATES": "US", "USA": "US",
+          "GERMANY": "DE", "DEUTSCHLAND": "DE",
+          "UNITED KINGDOM": "GB", "UK": "GB",
+          "FRANCE": "FR",
+          "JAPAN": "JP",
+          "RUSSIA": "RU"
+        };
+        return nameMap[part] || (part.length >= 2 ? part.substring(0, 2) : "TR");
+      }
+
+      function formatCoord(val, fallback) {
+        const num = Number(val);
+        if (Number.isFinite(num)) {
+          return num.toFixed(1);
+        }
+        return fallback;
+      }
+
+      function updateTickerText(newText, animate = false) {
+        if (!tickerEl) return;
+        if (transitionTimer) {
+          clearTimeout(transitionTimer);
+          transitionTimer = null;
+        }
+
+        if (!animate || tickerEl.textContent === newText) {
+          tickerEl.classList.remove("slide-out-up", "slide-in-prepare");
+          tickerEl.textContent = newText;
+          return;
+        }
+
+        tickerEl.classList.remove("slide-out-up");
+        tickerEl.classList.add("slide-out-up");
+
+        transitionTimer = setTimeout(() => {
+          tickerEl.classList.remove("slide-out-up");
+          tickerEl.classList.add("slide-in-prepare");
+          tickerEl.textContent = newText;
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              tickerEl.classList.remove("slide-in-prepare");
+            });
+          });
+        }, 240);
+      }
+
+      function applyPlaceholder(animate = false) {
+        if (!inputEl || !tickerEl) return;
+
+        const isEditing = document.activeElement === inputEl || inputEl.value.trim().length > 0;
+        tickerEl.classList.toggle("is-hidden", isEditing);
+        tickerEl.classList.toggle("is-offline", !currentOnlineState);
+
+        if (isEditing) return;
+
+        if (!currentOnlineState) {
+          updateTickerText("OFFLINE", false);
+          return;
+        }
+
+        const currentTrend = trendItems[trendIndex] || "CORE ONLINE";
+        updateTickerText(`🔥 Trend: ${currentTrend}`, animate);
+      }
+
+      function stopTrendTicker() {
+        if (trendTimer) {
+          clearInterval(trendTimer);
+          trendTimer = null;
+        }
+      }
+
+      function startTrendTicker() {
+        stopTrendTicker();
+        if (document.hidden) return;
+        trendTimer = setInterval(() => {
+          if (document.hidden || !currentOnlineState || !trendItems.length) return;
+          if (document.activeElement === inputEl || inputEl.value.trim().length > 0) return;
+          trendIndex = (trendIndex + 1) % trendItems.length;
+          applyPlaceholder(true);
+        }, 3500);
+      }
+
+      async function fetchTrends(geoCode) {
+        try {
+          const cleanGeo = normalizeCountryCode(geoCode);
+          const endpoint = cleanGeo
+            ? `http://127.0.0.1:1337/trends?geo=${encodeURIComponent(cleanGeo)}`
+            : "http://127.0.0.1:1337/trends";
+
+          const res = await fetch(endpoint, { cache: "no-store" });
+          if (!res.ok) return;
+
+          const raw = await res.json();
+          const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.trends) ? raw.trends : []);
+
+          const parsed = list
+            .map((item) => {
+              if (typeof item === "string") {
+                return { title: item.trim(), traffic: "", newsUrl: "" };
+              }
+              return {
+                title: (item?.title || item?.query || "").trim(),
+                traffic: (item?.approxTraffic || "").trim(),
+                newsUrl: (item?.newsUrl || "").trim()
+              };
+            })
+            .filter((entry) => entry.title.length > 0);
+
+          if (parsed.length) {
+            trendEntries = parsed.slice(0, 12);
+            trendItems = trendEntries.map((x) => x.title);
+            trendIndex = 0;
+            hasLoadedRemoteTrends = true;
+            applyPlaceholder(false);
+          }
+        } catch {}
+      }
+
+      function renderStatus(data) {
+        const isOnline = Boolean(data && (data.online !== undefined ? data.online : true));
+        const rawLat = (data && data.lat != null && String(data.lat).trim() !== "") ? data.lat : (params.get("lat") || "41.0082");
+        const rawLon = (data && data.lon != null && String(data.lon).trim() !== "") ? data.lon : (params.get("lon") || params.get("lng") || "28.9784");
+
+        const lat = formatCoord(rawLat, "41.0");
+        const lon = formatCoord(rawLon, "29.0");
+
+        const city = (data && data.city && String(data.city).trim() !== "") ? data.city : (params.get("city") || "ISTANBUL");
+        const country = (data && data.country && String(data.country).trim() !== "") ? data.country : (params.get("country") || "TR");
+        const locationTag = (data && data.locationTag) || (params.get("location")) || (city && country ? `${city}/${country}` : (city || country));
+        const weather = (data && data.weather) || params.get("weather") || params.get("temp") || "";
+
+        currentOnlineState = isOnline;
+        applyPlaceholder(false);
+
+        if (isOnline) {
+          const detectedGeo = normalizeCountryCode(
+            data?.country || data?.geo || params.get("country") || locationTag || ""
+          );
+
+          if (detectedGeo && detectedGeo !== activeMarketGeo) {
+            activeMarketGeo = detectedGeo;
+            window.dispatchEvent(new CustomEvent("wicca:geo-changed", { detail: { geo: detectedGeo } }));
+            if (typeof triggerMarketsRefresh === "function") {
+              triggerMarketsRefresh(detectedGeo);
+            }
+          }
+
+          if (!hasLoadedRemoteTrends || detectedGeo !== lastFetchedGeo) {
+            lastFetchedGeo = detectedGeo;
+            fetchTrends(detectedGeo);
+          }
+        } else {
+          lastFetchedGeo = null;
+          lastDispatchedMarketGeo = null;
+          hasLoadedRemoteTrends = false;
+        }
+
+        if (pillEl) {
+          pillEl.classList.toggle("is-online", isOnline);
+          pillEl.classList.toggle("is-offline", !isOnline);
+          pillEl.dataset.onlineState = isOnline ? "1" : "0";
+        }
+        if (statusTextEl) {
+          statusTextEl.textContent = isOnline ? "CORE ONLINE" : "OFFLINE";
+        }
+        if (dotEl) {
+          dotEl.style.background = isOnline ? "#4ade80" : "#f87171";
+          dotEl.style.boxShadow = isOnline
+            ? "0 0 8px rgba(74, 222, 128, 0.6)"
+            : "0 0 8px rgba(248, 113, 113, 0.6)";
+        }
+        if (headerEl) {
+          try {
+            const cleanCountry = normalizeCountryCode(country || locationTag || activeMarketGeo) || "TR";
+            const cleanCity = String(city || "").trim() || "ISTANBUL";
+            lastHeaderState = {
+              lat: String(lat || "41.0"),
+              lon: String(lon || "29.0"),
+              city: cleanCity,
+              countryCode: cleanCountry,
+              weather: String(weather || "").trim()
+            };
+            paintConsoleHeader();
+          } catch (e) {
+            console.warn("paintConsoleHeader error:", e);
+            const flagHtml = buildFlagHtml("TR", 26);
+            headerEl.innerHTML = `${flagHtml} <span>ISTANBUL</span>`;
+          }
+        }
+        let activeVersionStr = "";
+
+        async function fetchVersionTag() {
+          try {
+            const res = await fetch("version.control?t=" + Date.now(), { cache: "no-store" });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.version) {
+                activeVersionStr = `v${data.version}`;
+                const verTagEl = document.getElementById("versionTag");
+                if (verTagEl) verTagEl.textContent = activeVersionStr;
+                if (subEl) {
+                  subEl.textContent = currentOnlineState
+                    ? `System online (${activeVersionStr}). Use Search Console above to browse.`
+                    : `Local mode active (${activeVersionStr}). Use Search Console above to browse.`;
+                }
+              }
+            }
+          } catch (_) {}
+        }
+        fetchVersionTag();
+
+        if (subEl) {
+          const verSuffix = activeVersionStr ? ` (${activeVersionStr})` : "";
+          subEl.textContent = isOnline
+            ? `System online${verSuffix}. Use Search Console above to browse.`
+            : `Local mode active${verSuffix}. Use Search Console above to browse.`;
+        }
+      }
+
+      function handleSearchSubmit(e) {
+        e.preventDefault();
+        if (!inputEl) return;
+
+        const typed = inputEl.value.trim();
+        const activeTrend = currentOnlineState && trendItems[trendIndex] ? trendItems[trendIndex] : "";
+        const query = typed || activeTrend;
+        if (!query) return;
+
+        const looksLikeUrl = /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/.*)?$/i.test(query);
+        const targetUrl = looksLikeUrl
+          ? (/^https?:\/\//i.test(query) ? query : `https://${query}`)
+          : `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+
+        openSite(targetUrl);
+      }
+
+      if (inputEl) {
+        inputEl.addEventListener("focus", () => applyPlaceholder(false));
+        inputEl.addEventListener("blur", () => applyPlaceholder(false));
+        inputEl.addEventListener("input", () => applyPlaceholder(false));
+      }
+
+      if (pillEl) {
+        pillEl.addEventListener("submit", handleSearchSubmit);
+      }
+
+      if (headerEl) {
+        headerEl.addEventListener("click", () => {
+          headerDisplayMode = headerDisplayMode === "flag" ? "coords" : "flag";
+          try { localStorage.setItem("wicca_header_mode", headerDisplayMode); } catch (_) {}
+          paintConsoleHeader();
+        });
+      }
+
+      let statusPollTimer = null;
+
+      async function fetchStatus() {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+        try {
+          const res = await fetch("http://127.0.0.1:1337/status", {
+            cache: "no-store",
+            signal: controller.signal
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          renderStatus(data);
+        } catch (err) {
+          renderStatus({
+            online: false,
+            lat: params.get("lat") || "41.0082",
+            lon: params.get("lon") || params.get("lng") || "28.9784",
+            city: params.get("city") || "ISTANBUL",
+            country: params.get("country") || activeMarketGeo || "TR",
+            locationTag: params.get("location") || "ISTANBUL/TR",
+            weather: params.get("weather") || ""
+          });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function startStatusPoll() {
+        if (statusPollTimer) {
+          clearInterval(statusPollTimer);
+          statusPollTimer = null;
+        }
+        if (document.hidden) return;
+        statusPollTimer = setInterval(() => {
+          if (!document.hidden) fetchStatus();
+        }, 15000);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stopTrendTicker();
+          if (statusPollTimer) {
+            clearInterval(statusPollTimer);
+            statusPollTimer = null;
+          }
+        } else {
+          fetchStatus();
+          startStatusPoll();
+          startTrendTicker();
+        }
+      });
+
+      renderStatus({
+        online: true,
+        lat: params.get("lat") || "41.0082",
+        lon: params.get("lon") || params.get("lng") || "28.9784",
+        city: params.get("city") || "ISTANBUL",
+        country: params.get("country") || activeMarketGeo || "TR",
+        locationTag: params.get("location") || "ISTANBUL/TR",
+        weather: params.get("weather") || ""
+      });
+
+      window.addEventListener("online", () => {
+        setTimeout(() => {
+          fetchStatus();
+          if (typeof triggerMarketsRefresh === "function") {
+            triggerMarketsRefresh(activeMarketGeo);
+          }
+        }, 1500);
+      });
+
+      startTrendTicker();
+      fetchStatus();
+      startStatusPoll();
+    })();
+
+(function initFavoritesDock() {
+      const STORAGE_KEY = "wicca_favorites_v1";
+      const dockEl = document.getElementById("favDock");
+      const rightActionsEl = document.getElementById("favRightActions");
+      const modalEl = document.getElementById("favModal");
+      const formEl = document.getElementById("favAddForm");
+      const titleInput = document.getElementById("favTitleInput");
+      const urlInput = document.getElementById("favUrlInput");
+      const cancelBtn = document.getElementById("favCancelBtn");
+      if (!dockEl) return;
+
+      const DEFAULT_FAVS = [
+        { title: "YouTube", url: "https://www.youtube.com/" },
+        { title: "Google", url: "https://www.google.com/" },
+        { title: "Wikipedia", url: "https://www.wikipedia.org/" },
+        { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
+      ];
+
+      let selectedIndices = new Set();
+
+      function getBridge() {
+        return window.WiccaApp || window.AndroidBridge || window.Android || null;
+      }
+
+      function normalizeUrl(rawUrl) {
+        return String(rawUrl || "").trim().replace(/\/+$/, "").toLowerCase();
+      }
+
+      function setPagerDisallowIntercept(disallow) {
+        const bridge = getBridge();
+        if (bridge && typeof bridge.setDisallowIntercept === "function") {
+          try {
+            bridge.setDisallowIntercept(disallow);
+          } catch (_) {}
+        }
+      }
+
+      function parseFavsJson(raw) {
+        if (typeof raw !== "string" || !raw.trim()) return null;
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function readNativeFavs() {
+        const bridge = getBridge();
+        if (!bridge || typeof bridge.getFavorites !== "function") return null;
+        try {
+          return parseFavsJson(bridge.getFavorites());
+        } catch {
+          return null;
+        }
+      }
+
+      function writeNativeFavs(list) {
+        const bridge = getBridge();
+        if (!bridge || typeof bridge.saveFavorites !== "function") return;
+        try {
+          bridge.saveFavorites(JSON.stringify(list));
+        } catch (_) {}
+      }
+
+      function removeNativeFav(url) {
+        const bridge = getBridge();
+        if (!bridge || !url) return;
+        try {
+          if (typeof bridge.removeFavorite === "function") {
+            bridge.removeFavorite(url);
+          } else if (typeof bridge.deleteFavorite === "function") {
+            bridge.deleteFavorite(url);
+          }
+        } catch (_) {}
+      }
+
+      function saveFavs(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch {}
+        writeNativeFavs(list);
+      }
+
+      function loadFavs() {
+        const nativeList = readNativeFavs();
+        if (nativeList !== null) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(nativeList));
+          } catch {}
+          return nativeList;
+        }
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const localList = parseFavsJson(raw);
+          let list = localList !== null ? localList : DEFAULT_FAVS.slice();
+          let changed = false;
+          list = list.map(item => {
+            if (item && item.url && item.url.includes("youtube.com/shorts")) {
+              changed = true;
+              return { ...item, url: "https://www.youtube.com/" };
+            }
+            return item;
+          });
+          if (changed) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+          }
+          return list;
+        } catch {
+          return DEFAULT_FAVS.slice();
+        }
+      }
+
+      function executeDeleteByUrls(urlsToDelete) {
+        const targetSet = new Set(
+          (Array.isArray(urlsToDelete) ? urlsToDelete : Array.from(urlsToDelete || []))
+            .map((u) => normalizeUrl(u))
+            .filter(Boolean)
+        );
+        if (!targetSet.size) return;
+
+        const currentList = loadFavs();
+        targetSet.forEach((normTarget) => {
+          const matched = currentList.find((item) => normalizeUrl(item?.url) === normTarget);
+          removeNativeFav(matched?.url || normTarget);
+        });
+
+        const updated = currentList.filter((item) => !targetSet.has(normalizeUrl(item?.url)));
+        selectedIndices.clear();
+        saveFavs(updated);
+        renderDock();
+      }
+
+      window.deleteSelectedFavorites = function deleteSelectedFavorites(fallbackIndex = null) {
+        const currentList = loadFavs();
+        const indices = selectedIndices.size > 0
+          ? Array.from(selectedIndices)
+          : (typeof fallbackIndex === "number" && fallbackIndex >= 0 ? [fallbackIndex] : []);
+
+        const urls = indices
+          .map((idx) => currentList[idx]?.url)
+          .filter(Boolean);
+
+        if (urls.length) {
+          executeDeleteByUrls(urls);
+        }
+      };
+
+function releaseFavTouchLock() {
+        try {
+          if (typeof setPagerDisallowIntercept === "function") {
+            setPagerDisallowIntercept(false);
+          }
+          if (window.Android && typeof window.Android.setDisallowIntercept === "function") {
+            window.Android.setDisallowIntercept(false);
+          } else if (window.AndroidBridge && typeof window.AndroidBridge.setDisallowIntercept === "function") {
+            window.AndroidBridge.setDisallowIntercept(false);
+          } else if (window.WiccaApp && typeof window.WiccaApp.setDisallowIntercept === "function") {
+            window.WiccaApp.setDisallowIntercept(false);
+          }
+        } catch (_) {}
+      }
+
+      function clearSelections() {
+        if (selectedIndices.size > 0) {
+          selectedIndices.clear();
+          renderDock();
+        }
+        releaseFavTouchLock();
+      }
+
+      document.addEventListener("pointerdown", (ev) => {
+        const target = ev.target;
+        const insideFav = target && target.closest && target.closest(".fav-dock, .fav-item, .fav-del-badge, .fav-menu");
+        if (!insideFav) {
+          if (selectedIndices.size > 0) {
+            clearSelections();
+          } else {
+            releaseFavTouchLock();
+          }
+        }
+      }, { passive: true });
+
+      dockEl.addEventListener("touchstart", () => {
+        setPagerDisallowIntercept(true);
+      }, { passive: true });
+
+      const releasePagerLock = () => releaseFavTouchLock();
+      dockEl.addEventListener("touchend", releasePagerLock, { passive: true });
+      dockEl.addEventListener("touchcancel", releasePagerLock, { passive: true });
+
+      function getFaviconUrl(siteUrl) {
+        try {
+          const u = new URL(siteUrl);
+          return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(u.hostname)}&sz=64`;
+        } catch {
+          return "";
+        }
+      }
+
+      function removeLastFavorites(count = 3) {
+        const current = loadFavs();
+        if (!current.length) return;
+        const removed = current.slice(Math.max(0, current.length - count));
+        const updated = current.slice(0, Math.max(0, current.length - count));
+        removed.forEach((item) => item?.url && removeNativeFav(item.url));
+        saveFavs(updated);
+        if (!updated.length) {
+          selectedIndices.clear();
+          releaseFavTouchLock();
+        }
+        renderDock();
+      }
+
+      window.removeLastFavorites = removeLastFavorites;
+
+
+      function renderDock() {
+        const list = loadFavs();
+        dockEl.innerHTML = "";
+        dockEl.classList.remove("is-expanded");
+
+        list.forEach((item, index) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "fav-item";
+
+          const isSelected = selectedIndices.has(index);
+          const letter = (item.title || "?").trim().charAt(0).toUpperCase();
+          const iconUrl = getFaviconUrl(item.url);
+
+          btn.innerHTML = `
+            <div class="fav-icon-box">
+              ${iconUrl ? `<img src="${iconUrl}" alt="" />` : ""}
+              <span>${letter}</span>
+            </div>
+            <span class="fav-name">${item.title}</span>
+            ${isSelected ? `<span class="fav-del-badge">×</span>` : ""}
+          `;
+
+          const img = btn.querySelector("img");
+          const fallbackLetter = btn.querySelector(".fav-icon-box span");
+          if (img && fallbackLetter) {
+            fallbackLetter.style.display = "none";
+            img.addEventListener("error", () => {
+              img.remove();
+              fallbackLetter.style.display = "inline";
+            });
+          }
+
+          let pressTimer = null;
+          let longPressed = false;
+          let movedWhileTouching = false;
+          let startX = 0;
+          let startY = 0;
+
+          function triggerDelete() {
+            const indicesToDelete = selectedIndices.has(index)
+              ? Array.from(selectedIndices)
+              : [index];
+
+            const targetUrls = indicesToDelete
+              .map((idx) => list[idx]?.url)
+              .filter(Boolean);
+
+            if (!targetUrls.length && item?.url) {
+              targetUrls.push(item.url);
+            }
+
+            executeDeleteByUrls(targetUrls);
+          }
+
+          const badgeEl = btn.querySelector(".fav-del-badge");
+          if (badgeEl) {
+            badgeEl.addEventListener("touchstart", (e) => {
+              e.stopPropagation();
+              clearTimeout(pressTimer);
+            }, { passive: true });
+
+            badgeEl.addEventListener("click", (e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              clearTimeout(pressTimer);
+              triggerDelete();
+            });
+          }
+
+          btn.addEventListener("touchstart", (e) => {
+            if (!e.touches || !e.touches.length) return;
+            longPressed = false;
+            movedWhileTouching = false;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+
+            pressTimer = setTimeout(() => {
+              if (!movedWhileTouching) {
+                longPressed = true;
+                if (selectedIndices.has(index)) {
+                  selectedIndices.delete(index);
+                } else {
+                  selectedIndices.add(index);
+                }
+                renderDock();
+              }
+            }, 550);
+          }, { passive: true });
+
+          btn.addEventListener("touchmove", (e) => {
+            if (!e.touches || !e.touches.length) return;
+            if (
+              Math.abs(e.touches[0].clientX - startX) > 8 ||
+              Math.abs(e.touches[0].clientY - startY) > 8
+            ) {
+              movedWhileTouching = true;
+              clearTimeout(pressTimer);
+            }
+          }, { passive: true });
+
+          btn.addEventListener("touchend", () => {
+            clearTimeout(pressTimer);
+          }, { passive: true });
+
+          btn.addEventListener("click", (e) => {
+            if (e.target.closest(".fav-del-badge")) {
+              e.stopPropagation();
+              e.preventDefault();
+              triggerDelete();
+              return;
+            }
+
+            if (longPressed || movedWhileTouching) {
+              longPressed = false;
+              movedWhileTouching = false;
+              return;
+            }
+
+            if (selectedIndices.size > 0) {
+              clearSelections();
+              return;
+            }
+
+            openSite(item.url);
+          });
+
+          dockEl.appendChild(btn);
+        });
+
+        if (rightActionsEl) {
+          rightActionsEl.innerHTML = "";
+          rightActionsEl.style.display = "none";
+        }
+      }
+
+      if (cancelBtn && modalEl) {
+        cancelBtn.addEventListener("click", () => modalEl.classList.remove("open"));
+        modalEl.addEventListener("click", (e) => {
+          if (e.target === modalEl) modalEl.classList.remove("open");
+        });
+      }
+
+      if (formEl) {
+        formEl.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const title = (titleInput.value || "").trim();
+          let url = (urlInput.value || "").trim();
+          if (!title || !url) return;
+          if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+
+          const current = loadFavs();
+          const updated = current.concat([{ title, url }]);
+          saveFavs(updated);
+
+          titleInput.value = "";
+          urlInput.value = "";
+          modalEl.classList.remove("open");
+          renderDock();
+        });
+      }
+
+      window.addEventListener("wicca:favorites-updated", (ev) => {
+        const incomingItems = ev?.detail?.items;
+        const incomingJson = ev?.detail?.json;
+        if (Array.isArray(incomingItems)) {
+          saveFavs(incomingItems);
+        } else if (typeof incomingJson === "string") {
+          const parsed = parseFavsJson(incomingJson);
+          if (parsed) saveFavs(parsed);
+        }
+        renderDock();
+      });
+
+      renderDock();
+    })();
+
+
+    window.addEventListener("wicca:geo-changed", (ev) => {
+      const rawGeo = String(ev?.detail?.geo || "").trim().toUpperCase();
+      const nextGeo = /^[A-Z]{2}$/.test(rawGeo) ? rawGeo : activeMarketGeo;
+      if (nextGeo && nextGeo !== activeMarketGeo) {
+        activeMarketGeo = nextGeo;
+        if (typeof triggerMarketsRefresh === "function") {
+          triggerMarketsRefresh(activeMarketGeo);
+        }
+      }
+    });
+
+    (function initFeedModules() {
+      const feedEl = document.getElementById("feedContainer");
+      const topTickerSlot = document.getElementById("topTickerSlot");
+      const aboveWeatherSlot = document.getElementById("aboveWeatherMarketSlot");
+      if (!feedEl) return;
+
+      const newsSlot = document.createElement("div");
+      newsSlot.className = "feed-grid";
+      newsSlot.id = "newsSlot";
+
+      feedEl.innerHTML = "";
+      feedEl.appendChild(newsSlot);
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatChangeBadge(rawChg) {
+        const str = String(rawChg ?? "").trim();
+        if (!str) return { text: "0.00%", isDown: false };
+        if (/^(FX|MACRO|FRED)$/i.test(str)) {
+          return { text: str.toUpperCase(), isDown: false };
+        }
+        const cleaned = str.replace("%", "").replace(",", ".");
+        const num = parseFloat(cleaned);
+        if (Number.isFinite(num)) {
+          return {
+            text: `${num > 0 ? "+" : ""}${num.toFixed(2)}%`,
+            isDown: num < 0
+          };
+        }
+        return { text: str, isDown: str.startsWith("-") };
+      }
+
+      function buildChipInnerHtml(item) {
+        const chg = formatChangeBadge(item.change);
+        return `
+          <span class="fin-code">${escapeHtml(item.label)}</span>
+          <span class="fin-val">${escapeHtml(item.price)}</span>
+          <span class="fin-chg ${chg.isDown ? "fin-down" : "fin-up"}">${escapeHtml(chg.text)}</span>
+        `;
+      }
+
+      let sp500Timer = null;
+      let currentSp500Pool = [];
+      let sp500Index = 0;
+
+      function stopSp500Rotator() {
+        clearInterval(sp500Timer);
+        sp500Timer = null;
+      }
+
+      function applySp500Text(item) {
+        const slotEl = document.getElementById("sp500TextSlot");
+        if (!slotEl || !item) return;
+        slotEl.classList.remove("is-fading");
+        slotEl.innerHTML = buildChipInnerHtml(item);
+      }
+
+      function startSp500Interval() {
+        stopSp500Rotator();
+        if (document.hidden || currentSp500Pool.length <= 1) return;
+
+        sp500Timer = setInterval(() => {
+          if (document.hidden || currentSp500Pool.length <= 1) return;
+          sp500Index = (sp500Index + 1) % currentSp500Pool.length;
+          applySp500Text(currentSp500Pool[sp500Index]);
+        }, 3000);
+      }
+
+      function syncSp500Rotator(sp500Pool) {
+        currentSp500Pool = Array.isArray(sp500Pool) ? sp500Pool : [];
+        sp500Index = 0;
+
+        if (!currentSp500Pool.length) {
+          stopSp500Rotator();
+          return;
+        }
+
+        applySp500Text(currentSp500Pool[0]);
+        startSp500Interval();
+      }
+
+      function ensureTrioSkeleton() {
+        const targetContainer = aboveWeatherSlot || feedEl;
+        if (document.getElementById("trioCard1") && document.getElementById("trioCard2") && document.getElementById("trioCard3")) {
+          return;
+        }
+
+        const trioHtml = `
+          <div class="market-trio" id="marketTrioBar">
+            <div class="fin-chip" id="trioCard1"></div>
+            <div class="fin-chip" id="trioCard2"></div>
+            <div class="fin-chip" id="trioCard3">
+              <div class="sp500-text-slot" id="sp500TextSlot"></div>
+            </div>
+          </div>
+        `;
+
+        if (aboveWeatherSlot) {
+          aboveWeatherSlot.innerHTML = trioHtml;
+        } else {
+          targetContainer.insertAdjacentHTML("afterbegin", trioHtml);
+        }
+      }
+
+      function updateStaticChipIfChanged(el, item) {
+        if (!el) return;
+        const nextHtml = buildChipInnerHtml(item);
+        if (el.innerHTML !== nextHtml) {
+          el.innerHTML = nextHtml;
+        }
+      }
+
+      function renderMarkets(data) {
+        if (!data || typeof data !== "object") return;
+        console.log("[Markets]", data?.geo, data?.localMarket?.code, data?.localFx?.pair);
+
+        const tickerList = Array.isArray(data.globalTicker) ? data.globalTicker : [];
+        const localMarket = data.localMarket || {};
+        const localFx = data.localFx || {};
+
+        const buildTickerItems = (arr) =>
+          arr.map((item) => {
+            const code = escapeHtml(String(item?.code || "").trim());
+            const price = escapeHtml(String(item?.price ?? "-").trim());
+            const chg = formatChangeBadge(item?.change);
+            if (!code) return "";
+            return `
+              <span class="ticker-pill">
+                <span class="ticker-code">${code}</span>
+                <span class="ticker-price">${price}</span>
+                <span class="fin-chg ${chg.isDown ? "fin-down" : "fin-up"}">${escapeHtml(chg.text)}</span>
+              </span>
+            `;
+          }).join("");
+
+        const singleTrackHtml = buildTickerItems(tickerList);
+        const tickerHtml = singleTrackHtml
+          ? `
+            <div class="global-ticker-wrap" aria-label="Küresel Piyasalar">
+              <div class="global-ticker-track">
+                <div class="ticker-group">${singleTrackHtml}</div>
+                <div class="ticker-group" aria-hidden="true">${singleTrackHtml}</div>
+              </div>
+            </div>
+          `
+          : "";
+
+        if (topTickerSlot && topTickerSlot.innerHTML !== tickerHtml) {
+          topTickerSlot.innerHTML = tickerHtml;
+        }
+
+        ensureTrioSkeleton();
+
+        const lmItem = {
+          label: String(localMarket.name || localMarket.code || "YEREL ENDEKS").trim(),
+          price: String(localMarket.price ?? "-").trim(),
+          change: localMarket.change
+        };
+
+        const fxItem = {
+          label: String(localFx.pair || "KUR").trim(),
+          price: String(localFx.price ?? "-").trim(),
+          change: localFx.change
+        };
+
+        updateStaticChipIfChanged(document.getElementById("trioCard1"), lmItem);
+        updateStaticChipIfChanged(document.getElementById("trioCard2"), fxItem);
+
+        const spxFromTicker = tickerList.find((x) => String(x?.code || "").toUpperCase() === "SPX");
+        const sp500Pool = Array.isArray(data.sp500) && data.sp500.length
+          ? data.sp500.map((s) => ({
+              label: `${s.symbol} • S&P`,
+              price: String(s.price ?? "-"),
+              change: s.change ?? "0.00%"
+            }))
+          : [
+              {
+                label: "S&P 500",
+                price: String(spxFromTicker?.price ?? "-"),
+                change: spxFromTicker?.change ?? "0.00%"
+              }
+            ];
+
+        syncSp500Rotator(sp500Pool);
+      }
+
+     let lastFeedSyncAt = 0;
+      let feedPollTimer = null;
+      let newsBootTimer = null;
+      let newsBootAttempts = 0;
+
+      let wiccaNewsMode = "global";
+      const modeBtn = document.getElementById("newsFlagToggleBtn");
+      const modeLabel = document.getElementById("newsModeLabel");
+
+      let newsPool = [];
+      let newsIndex = 0;
+      let newsRotatorTimer = null;
+      let newsFadeTimer = null;
+
+      function syncNewsModeBadge() {
+        const isLocal = wiccaNewsMode === "local";
+        const flagHtml = buildFlagHtml(activeMarketGeo, 20);
+        if (modeBtn) {
+          if (isLocal) {
+            modeBtn.innerHTML = `${flagHtml} LOCAL (${escapeHtml(activeMarketGeo)})`;
+          } else {
+            modeBtn.textContent = "🌐 GLOBAL";
+          }
+        }
+        if (modeLabel) {
+          modeLabel.textContent = isLocal
+            ? `NEWS STREAM • LOCAL (${activeMarketGeo})`
+            : "NEWS STREAM • GLOBAL";
+        }
+      }
+
+      function renderSingleNewsItem(item) {
+        if (!item) return "";
+        const title = String(item?.title || "").trim();
+        const link = String(item?.link || "").trim();
+        const source = String(item?.source || "").trim();
+        const dateStr = String(item?.pubDate || "").replace(/\+\d{4}$/, "").trim();
+        if (!title) return "";
+
+        const metaParts = [source || "SON DAKİKA"];
+        if (dateStr) metaParts.push(dateStr);
+
+        return `
+          <div class="news-single-box" data-url="${escapeHtml(link)}">
+            <div class="news-slide-slot" id="newsSlideSlot">
+              <span class="news-meta">${escapeHtml(metaParts.join(" • "))}</span>
+              <div class="news-title">${escapeHtml(title)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindNewsBoxClick() {
+        const box = newsSlot.querySelector(".news-single-box");
+        if (!box) return;
+        box.addEventListener("click", () => {
+          const target = box.getAttribute("data-url");
+          if (target) openSite(target);
+        });
+      }
+
+      const ENABLE_NEWS_TRANSLATION = true;
+      const TR_API_BASE = "http://127.0.0.1:1337";
+      const inFlightTranslations = new Map();
+      const translatedMemoryMap = new Map();
+
+      function getDayStamp() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function hashTitle(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(36);
+      }
+
+      function getNewsTargetLang() {
+        const geoToLang = {
+          "MX": "es", "ES": "es", "CO": "es", "AR": "es", "CL": "es", "PE": "es",
+          "TR": "tr",
+          "DE": "de", "AT": "de",
+          "FR": "fr", "BE": "fr",
+          "IT": "it",
+          "JP": "ja",
+          "KR": "ko",
+          "CN": "zh-CN", "TW": "zh-TW",
+          "RU": "ru",
+          "BR": "pt-BR", "PT": "pt-PT",
+          "US": "en", "GB": "en", "CA": "en", "AU": "en"
+        };
+        const geoLang = activeMarketGeo ? geoToLang[activeMarketGeo.toUpperCase()] : null;
+        if (geoLang) return geoLang;
+
+        const navLang = (navigator.language || "tr").toLowerCase();
+        if (navLang.startsWith("zh") || navLang.startsWith("pt")) return navigator.language;
+        return navLang.split("-")[0] || "tr";
+      }
+
+      function getNewsCacheKey(rawTitle, lang = getNewsTargetLang()) {
+        return `wicca_news_tr_${lang}_${hashTitle(String(rawTitle || "").trim())}`;
+      }
+
+      function readCachedNewsTitle(rawTitle) {
+        const clean = String(rawTitle || "").trim();
+        if (!clean) return clean;
+        try {
+          const cached = localStorage.getItem(getNewsCacheKey(clean));
+          if (cached && cached.trim()) return cached.trim();
+        } catch (_) {}
+        return clean;
+      }
+
+      function getCachedTranslation(rawTitle, lang) {
+        const clean = String(rawTitle || "").trim();
+        if (!clean) return "";
+
+        const memKey = `${lang}:${clean}`;
+        if (translatedMemoryMap.has(memKey)) {
+          return translatedMemoryMap.get(memKey);
+        }
+
+        const cacheKey = getNewsCacheKey(clean, lang);
+        try {
+          const cached = localStorage.getItem(cacheKey);
+          if (cached && cached.trim()) {
+            const val = cached.trim();
+            translatedMemoryMap.set(memKey, val);
+            return val;
+          }
+        } catch (_) {}
+
+        return "";
+      }
+
+  async function translateDisplayedNewsItem(item, currentIndex) {
+  const rawTitle = String(item?.rawTitle || item?.title || "").trim();
+  if (!rawTitle || document.hidden) return "";
+
+  const lang = getNewsTargetLang();
+  if (lang.toLowerCase() === "en") return rawTitle;
+
+  const cached = getCachedTranslation(rawTitle, lang);
+  if (cached) {
+    item.title = cached;
+    item.isTranslated = true;
+    return cached;
+  }
+
+  const cacheKey = getNewsCacheKey(rawTitle, lang);
+  if (inFlightTranslations.has(cacheKey)) {
+    return inFlightTranslations.get(cacheKey);
+  }
+
+  const reqPromise = (async () => {
+    try {
+      const bridge = window.WiccaApp;
+      if (bridge && typeof bridge.translate === "function") {
+        const mlTranslated = String(bridge.translate(rawTitle, lang) || "").trim();
+        if (mlTranslated && mlTranslated !== rawTitle && !mlTranslated.includes("Error")) {
+          item.title = mlTranslated;
+          item.isTranslated = true;
+          translatedMemoryMap.set(`${lang}:${rawTitle}`, mlTranslated);
+          try {
+            localStorage.setItem(cacheKey, mlTranslated);
+          } catch (_) {}
+
+          if (newsPool[currentIndex] === item) {
+            const titleEl = newsSlot.querySelector(".news-title");
+            if (titleEl && titleEl.textContent !== mlTranslated) {
+              titleEl.textContent = mlTranslated;
+            }
+          }
+          return mlTranslated;
+        }
+      }
+    } catch (_) {}
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8500);
+    try {
+      const url = `${TR_API_BASE}/translate?q=${encodeURIComponent(rawTitle)}&lang=${encodeURIComponent(lang)}`;
+      const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+      if (!res.ok) return rawTitle;
+
+      const data = await res.json();
+      const translated = String(data?.translated || "").trim();
+      if (!translated || translated === rawTitle) return rawTitle;
+
+      item.title = translated;
+      item.isTranslated = true;
+      translatedMemoryMap.set(`${lang}:${rawTitle}`, translated);
+      try {
+        localStorage.setItem(cacheKey, translated);
+      } catch (_) {}
+
+      if (newsPool[currentIndex] === item) {
+        const titleEl = newsSlot.querySelector(".news-title");
+        if (titleEl && titleEl.textContent !== translated) {
+          titleEl.textContent = translated;
+        }
+      }
+      return translated;
+    } catch (_) {
+      return rawTitle;
+    } finally {
+      clearTimeout(timer);
+      inFlightTranslations.delete(cacheKey);
+    }
+  })();
+
+  inFlightTranslations.set(cacheKey, reqPromise);
+  return reqPromise;
+}
+
+      function applyNewsSlide(item, withTransition = false) {
+        if (!item) return;
+        if (newsFadeTimer !== null) {
+          clearTimeout(newsFadeTimer);
+          newsFadeTimer = null;
+        }
+
+        if (!withTransition || !document.getElementById("newsSlideSlot")) {
+          newsSlot.innerHTML = renderSingleNewsItem(item);
+          bindNewsBoxClick();
+          if (ENABLE_NEWS_TRANSLATION) {
+            translateDisplayedNewsItem(item, newsIndex);
+          }
+          return;
+        }
+
+        const slot = document.getElementById("newsSlideSlot");
+        slot.classList.add("is-fading");
+
+        newsFadeTimer = setTimeout(() => {
+          newsFadeTimer = null;
+          newsSlot.innerHTML = renderSingleNewsItem(item);
+          bindNewsBoxClick();
+          if (ENABLE_NEWS_TRANSLATION) {
+            translateDisplayedNewsItem(item, newsIndex);
+          }
+          const nextSlot = document.getElementById("newsSlideSlot");
+          if (nextSlot) {
+            nextSlot.classList.add("is-fading");
+            requestAnimationFrame(() => {
+              nextSlot.classList.remove("is-fading");
+            });
+          }
+        }, 240);
+      }
+
+      function stopNewsRotator() {
+        if (newsRotatorTimer !== null) {
+          clearInterval(newsRotatorTimer);
+          newsRotatorTimer = null;
+        }
+        if (newsFadeTimer !== null) {
+          clearTimeout(newsFadeTimer);
+          newsFadeTimer = null;
+        }
+      }
+
+
+      const NEWS_POLL_INTERVAL_MS = 15 * 60 * 1000; // 15 dakika (900000 ms)
+      const MARKET_POLL_INTERVAL_MS = 60 * 1000; // Piyasalar için 60 saniye
+      const NEWS_ROTATE_INTERVAL_MS = 7000; // 7 saniye
+
+      let marketPollTimer = null;
+      let newsPollTimer = null;
+
+      function startNewsRotator() {
+        stopNewsRotator();
+        if (document.hidden || newsPool.length <= 1) return;
+
+        const timerId = setInterval(() => {
+          if (newsRotatorTimer !== timerId || document.hidden) {
+            clearInterval(timerId);
+            return;
+          }
+          if (!newsPool.length) return;
+          newsIndex = (newsIndex + 1) % newsPool.length;
+          applyNewsSlide(newsPool[newsIndex], true);
+        }, NEWS_ROTATE_INTERVAL_MS);
+
+        newsRotatorTimer = timerId;
+      }
+
+      function scheduleNewsRetry() {
+        if (newsPool.length > 0 || newsBootAttempts >= 6 || document.hidden) return;
+        newsBootAttempts += 1;
+        clearTimeout(newsBootTimer);
+        newsBootTimer = setTimeout(() => {
+          refreshNews(wiccaNewsMode);
+        }, 1500);
+      }
+
+async function renderNews(list) {
+  const items = Array.isArray(list) ? list : (Array.isArray(list?.items) ? list.items : []);
+  const targetLang = typeof getNewsTargetLang === "function" ? getNewsTargetLang() : "tr";
+  const mapped = items
+    .map((x) => {
+      const rawTitle = String(x?.title || "").trim();
+      if (!rawTitle) return null;
+      const cached = (ENABLE_NEWS_TRANSLATION && targetLang.toLowerCase() !== "en")
+        ? (getCachedTranslation(rawTitle, targetLang) || "")
+        : rawTitle;
+      return {
+        ...x,
+        rawTitle,
+        title: cached || rawTitle,
+        isTranslated: Boolean(cached) || !ENABLE_NEWS_TRANSLATION || targetLang.toLowerCase() === "en"
+      };
+    })
+    .filter(Boolean);
+
+  if (!mapped.length) return scheduleNewsRetry();
+
+  const isSameList = newsPool.length > 0 && newsPool.map((n) => n.rawTitle).join("|") === mapped.map((n) => n.rawTitle).join("|");
+  newsPool = mapped;
+  newsBootAttempts = 0;
+  clearTimeout(newsBootTimer);
+
+  if (!isSameList) {
+    newsIndex = 0;
+    const first = newsPool[0];
+
+    if (first.isTranslated) {
+      newsSlot.innerHTML = renderSingleNewsItem(first);
+      bindNewsBoxClick();
+      startNewsRotator();
+    } else if (ENABLE_NEWS_TRANSLATION) {
+      await translateDisplayedNewsItem(first, 0);
+      if (newsPool[0] === first) {
+        newsSlot.innerHTML = renderSingleNewsItem(first);
+        bindNewsBoxClick();
+        startNewsRotator();
+      }
+    }
+  } else if (newsRotatorTimer === null && !document.hidden && newsPool.length > 1) {
+    startNewsRotator();
+  }
+}
+
+      window.addEventListener("wicca:news-ready", (ev) => {
+        const payload = ev?.detail?.data;
+        if (payload !== undefined) {
+          renderNews(payload);
+        }
+      });
+
+      async function refreshMarkets(geoCode = activeMarketGeo) {
+        const cleanGeo = /^[A-Z]{2}$/.test(String(geoCode || "").trim().toUpperCase())
+          ? String(geoCode).trim().toUpperCase()
+          : "MX";
+        activeMarketGeo = cleanGeo;
+
+        try {
+          const res = await fetch(`http://127.0.0.1:1337/markets?geo=${encodeURIComponent(cleanGeo)}`, {
+            cache: "no-store"
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          lastFeedSyncAt = Date.now();
+          renderMarkets(data);
+        } catch (err) {
+          console.warn("[Wicca-Markets] Hata:", err);
+        }
+      }
+
+      async function refreshNews(mode = wiccaNewsMode) {
+        try {
+          const query = `mode=${encodeURIComponent(mode)}&country=${encodeURIComponent(activeMarketGeo)}`;
+          const newsRes = await fetch(`http://127.0.0.1:1337/getnews?${query}`, { cache: "no-store" });
+          if (newsRes.ok) {
+            const newsData = await newsRes.json();
+            lastFeedSyncAt = Date.now();
+            syncNewsModeBadge();
+            window.dispatchEvent(new CustomEvent("wicca:news-ready", { detail: { data: newsData } }));
+          } else {
+            scheduleNewsRetry();
+          }
+        } catch (err) {
+          console.warn("[Wicca-News] Hata:", err);
+          scheduleNewsRetry();
+        }
+      }
+
+      function stopFeedPoll() {
+        if (typeof feedPollTimer !== "undefined" && feedPollTimer !== null) {
+          clearInterval(feedPollTimer);
+          feedPollTimer = null;
+        }
+        if (marketPollTimer !== null) {
+          clearInterval(marketPollTimer);
+          marketPollTimer = null;
+        }
+        if (newsPollTimer !== null) {
+          clearInterval(newsPollTimer);
+          newsPollTimer = null;
+        }
+      }
+
+  function startFeedPoll() {
+        stopFeedPoll();
+        if (document.hidden) return;
+
+        marketPollTimer = setInterval(() => {
+          if (document.hidden) return;
+          refreshMarkets(activeMarketGeo);
+        }, MARKET_POLL_INTERVAL_MS);
+
+        newsPollTimer = setInterval(() => {
+          if (document.hidden) return;
+          refreshNews(wiccaNewsMode);
+        }, NEWS_POLL_INTERVAL_MS);
+      }
+
+      if (modeBtn) {
+        modeBtn.addEventListener("click", () => {
+          wiccaNewsMode = wiccaNewsMode === "global" ? "local" : "global";
+          syncNewsModeBadge();
+          refreshNews(wiccaNewsMode);
+        });
+      }
+
+      window.addEventListener("wicca:geo-changed", (ev) => {
+        const nextGeo = ev?.detail?.geo || activeMarketGeo;
+        activeMarketGeo = nextGeo;
+        refreshMarkets(nextGeo);
+        syncNewsModeBadge();
+        refreshNews(wiccaNewsMode);
+      });
+
+      document.addEventListener("visibilitychange", () => {
+
+        
+        if (document.hidden) {
+          stopSp500Rotator();
+          stopNewsRotator();
+          stopFeedPoll();
+          clearTimeout(newsBootTimer);
+          return;
+        }
+
+        if (currentSp500Pool.length) {
+          applySp500Text(currentSp500Pool[sp500Index]);
+          if (currentSp500Pool.length > 1 && sp500Timer === null) {
+            startSp500Interval();
+          }
+        }
+
+        if (newsPool.length) {
+          applyNewsSlide(newsPool[newsIndex], false);
+          if (newsPool.length > 1 && newsRotatorTimer === null) {
+            startNewsRotator();
+          }
+        } else {
+          refreshNews(wiccaNewsMode);
+        }
+
+        if (marketPollTimer === null || newsPollTimer === null) {
+          startFeedPoll();
+        }
+      });
+
+      triggerMarketsRefresh = refreshMarkets;
+
+      syncNewsModeBadge();
+      refreshMarkets(activeMarketGeo);
+      refreshNews(wiccaNewsMode);
+      startFeedPoll();
+    })();
+
+
+
+  </script>
+</body>
+</html>
