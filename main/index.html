@@ -206,7 +206,11 @@
       line-height: 1.28;
       color: var(--accent);
       letter-spacing: 0.01em;
-      overflow-wrap: anywhere;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      user-select: none;
     }
 
     .core-sub {
@@ -610,7 +614,7 @@
 
     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;">
       <span id="newsModeLabel" style="font-size:0.75rem; color:var(--text-muted); letter-spacing:0.05em;">
-        HABER AKIŞI • GLOBAL
+        NEWS STREAM • GLOBAL
       </span>
       <button
         type="button"
@@ -627,6 +631,9 @@
     const rightActionsEl = document.getElementById("favRightActions");
     let isExpanded = false;
 
+    let activeMarketGeo = "TR";
+    let triggerMarketsRefresh = null;
+
     function openSite(url) {
       if (!url) return;
       if (window.WiccaApp && typeof window.WiccaApp.openUrl === "function") {
@@ -634,6 +641,52 @@
       } else {
         window.location.href = url;
       }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let headerDisplayMode = "flag";
+    try { localStorage.removeItem("wicca_header_mode"); } catch (_) {}
+    let lastHeaderState = null;
+
+    function getCountryFlagEmoji(countryCode) {
+      const code = String(countryCode || "TR").trim().toUpperCase();
+      if (!/^[A-Z]{2}$/.test(code)) return "🇹🇷";
+      const offset = 127397;
+      return String.fromCodePoint(code.charCodeAt(0) + offset, code.charCodeAt(1) + offset);
+    }
+
+    function buildFlagHtml(countryCode, sizePx = 26) {
+      const code = String(countryCode || "TR").trim().toUpperCase();
+      const emoji = getCountryFlagEmoji(code);
+      if (!/^[A-Z]{2}$/.test(code)) return `<span>${emoji}</span>`;
+
+      const ktorSrc = `http://127.0.0.1:1337/flag?code=${encodeURIComponent(code)}`;
+      const localSrc = `../data/flags/${code}.png`;
+      return `<img src="${ktorSrc}" alt="" style="width:${sizePx}px;height:${Math.round(sizePx * 0.72)}px;object-fit:cover;border-radius:3px;vertical-align:-3px;margin-right:6px;" onerror="if(this.dataset.triedLocal !== '1'){this.dataset.triedLocal='1'; this.src='${localSrc}';}else{this.replaceWith(document.createTextNode('${emoji}'));}" />`;
+    }
+
+    function paintConsoleHeader() {
+      const headerEl = document.getElementById("consoleHeader");
+      if (!headerEl || !lastHeaderState) return;
+      const { lat, lon, city, countryCode, weather } = lastHeaderState;
+      const cleanWeather = (weather && !/^(N\/A|NA|null|undefined)$/i.test(String(weather).trim()))
+        ? String(weather).trim()
+        : "";
+      const weatherPart = cleanWeather ? ` • ${escapeHtml(cleanWeather)}` : "";
+
+      const cleanCode = countryCode || "TR";
+      const flagHtml = buildFlagHtml(cleanCode, 26);
+      const placeName = city || cleanCode || `${lat}:${lon}`;
+      headerEl.innerHTML = `${flagHtml} <span>${escapeHtml(placeName)}</span>${weatherPart}`;
+      console.log("[HeaderNow]", headerEl.textContent, headerEl.innerHTML);
+      console.log("[WiccaHREF]", window.location.href);
     }
 
     (function initWiccaConsole() {
@@ -647,18 +700,7 @@
       const tickerEl = document.getElementById("searchTicker");
 
       const DEFAULT_TRENDS = [
-        "CORE ONLINE",
-        "WICCA SOFTWARE",
-        "WICCA CONSOLE",
-        "WICCA APP",
-        "WICCA BROWSER",
-        "WICCA SEARCH",
-        "WICCA NEWS",
-        "WICCA FAVORITES",
-        "WICCA TRENDS",
-        "WICCA MARKET",
-        "WICCA WEATHER",
-        "WICCA STATUS"
+        "CORE ONLINE"
       ];
 
       let trendEntries = DEFAULT_TRENDS.map((title) => ({ title, traffic: "", newsUrl: "" }));
@@ -672,8 +714,25 @@
       let hasLoadedRemoteTrends = false;
 
       function normalizeCountryCode(raw) {
-        const part = String(raw || "").split("/").pop().trim().toUpperCase();
-        return /^[A-Z]{2}$/.test(part) ? part : "";
+        if (!raw) return "";
+        const str = String(raw).trim().toUpperCase();
+        const part = str.includes("/") ? str.split("/").pop().trim() : str;
+
+        if (/^[A-Z]{2}$/.test(part)) return part;
+
+        const nameMap = {
+          "TURKEY": "TR", "TÜRKIYE": "TR", "TURKIYE": "TR",
+          "BRAZIL": "BR", "BRASIL": "BR",
+          "ARGENTINA": "AR",
+          "MEXICO": "MX",
+          "UNITED STATES": "US", "USA": "US",
+          "GERMANY": "DE", "DEUTSCHLAND": "DE",
+          "UNITED KINGDOM": "GB", "UK": "GB",
+          "FRANCE": "FR",
+          "JAPAN": "JP",
+          "RUSSIA": "RU"
+        };
+        return nameMap[part] || (part.length >= 2 ? part.substring(0, 2) : "TR");
       }
 
       function formatCoord(val, fallback) {
@@ -787,14 +846,14 @@
 
       function renderStatus(data) {
         const isOnline = Boolean(data && (data.online !== undefined ? data.online : true));
-        const rawLat = (data && data.lat != null) ? data.lat : (params.get("lat") || "");
-        const rawLon = (data && data.lon != null) ? data.lon : (params.get("lon") || params.get("lng") || "");
+        const rawLat = (data && data.lat != null && String(data.lat).trim() !== "") ? data.lat : (params.get("lat") || "41.0082");
+        const rawLon = (data && data.lon != null && String(data.lon).trim() !== "") ? data.lon : (params.get("lon") || params.get("lng") || "28.9784");
 
         const lat = formatCoord(rawLat, "41.0");
-        const lon = formatCoord(rawLon, "29.1");
+        const lon = formatCoord(rawLon, "29.0");
 
-        const city = (data && data.city) ? data.city : (params.get("city") || "");
-        const country = (data && data.country) ? data.country : (params.get("country") || "");
+        const city = (data && data.city && String(data.city).trim() !== "") ? data.city : (params.get("city") || "ISTANBUL");
+        const country = (data && data.country && String(data.country).trim() !== "") ? data.country : (params.get("country") || "TR");
         const locationTag = (data && data.locationTag) || (params.get("location")) || (city && country ? `${city}/${country}` : (city || country));
         const weather = (data && data.weather) || params.get("weather") || params.get("temp") || "";
 
@@ -805,6 +864,15 @@
           const detectedGeo = normalizeCountryCode(
             data?.country || data?.geo || params.get("country") || locationTag || ""
           );
+
+          if (detectedGeo && detectedGeo !== activeMarketGeo) {
+            activeMarketGeo = detectedGeo;
+            window.dispatchEvent(new CustomEvent("wicca:geo-changed", { detail: { geo: detectedGeo } }));
+            if (typeof triggerMarketsRefresh === "function") {
+              triggerMarketsRefresh(detectedGeo);
+            }
+          }
+
           if (!hasLoadedRemoteTrends || detectedGeo !== lastFetchedGeo) {
             lastFetchedGeo = detectedGeo;
             fetchTrends(detectedGeo);
@@ -830,14 +898,50 @@
             : "0 0 8px rgba(248, 113, 113, 0.6)";
         }
         if (headerEl) {
-          const locPart = locationTag ? ` (${locationTag})` : "";
-          const weatherPart = weather ? ` • ${weather}` : "";
-          headerEl.innerHTML = `${lat}:${lon}${locPart}${weatherPart}`;
+          try {
+            const cleanCountry = normalizeCountryCode(country || locationTag || activeMarketGeo) || "TR";
+            const cleanCity = String(city || "").trim() || "ISTANBUL";
+            lastHeaderState = {
+              lat: String(lat || "41.0"),
+              lon: String(lon || "29.0"),
+              city: cleanCity,
+              countryCode: cleanCountry,
+              weather: String(weather || "").trim()
+            };
+            paintConsoleHeader();
+          } catch (e) {
+            console.warn("paintConsoleHeader error:", e);
+            const flagHtml = buildFlagHtml("TR", 26);
+            headerEl.innerHTML = `${flagHtml} <span>ISTANBUL</span>`;
+          }
         }
+        let activeVersionStr = "";
+
+        async function fetchVersionTag() {
+          try {
+            const res = await fetch("version.control?t=" + Date.now(), { cache: "no-store" });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.version) {
+                activeVersionStr = `v${data.version}`;
+                const verTagEl = document.getElementById("versionTag");
+                if (verTagEl) verTagEl.textContent = activeVersionStr;
+                if (subEl) {
+                  subEl.textContent = currentOnlineState
+                    ? `System online (${activeVersionStr}). Use Search Console above to browse.`
+                    : `Local mode active (${activeVersionStr}). Use Search Console above to browse.`;
+                }
+              }
+            }
+          } catch (_) {}
+        }
+        fetchVersionTag();
+
         if (subEl) {
+          const verSuffix = activeVersionStr ? ` (${activeVersionStr})` : "";
           subEl.textContent = isOnline
-            ? "System online. Use Search Console above to browse. 1.0.8 "
-            : "Local mode active. Use Search Console above to browse.";
+            ? `System online${verSuffix}. Use Search Console above to browse.`
+            : `Local mode active${verSuffix}. Use Search Console above to browse.`;
         }
       }
 
@@ -868,6 +972,14 @@
         pillEl.addEventListener("submit", handleSearchSubmit);
       }
 
+      if (headerEl) {
+        headerEl.addEventListener("click", () => {
+          headerDisplayMode = headerDisplayMode === "flag" ? "coords" : "flag";
+          try { localStorage.setItem("wicca_header_mode", headerDisplayMode); } catch (_) {}
+          paintConsoleHeader();
+        });
+      }
+
       let statusPollTimer = null;
 
       async function fetchStatus() {
@@ -882,14 +994,14 @@
           const data = await res.json();
           renderStatus(data);
         } catch (err) {
-          const hasUrlParams = params.has("lat") || params.has("city") || params.has("location");
           renderStatus({
-            online: hasUrlParams ? true : false,
-            lat: params.get("lat"),
-            lon: params.get("lon") || params.get("lng"),
-            city: params.get("city"),
-            locationTag: params.get("location"),
-            weather: params.get("weather")
+            online: false,
+            lat: params.get("lat") || "41.0082",
+            lon: params.get("lon") || params.get("lng") || "28.9784",
+            city: params.get("city") || "ISTANBUL",
+            country: params.get("country") || activeMarketGeo || "TR",
+            locationTag: params.get("location") || "ISTANBUL/TR",
+            weather: params.get("weather") || ""
           });
         } finally {
           clearTimeout(timer);
@@ -921,6 +1033,25 @@
         }
       });
 
+      renderStatus({
+        online: true,
+        lat: params.get("lat") || "41.0082",
+        lon: params.get("lon") || params.get("lng") || "28.9784",
+        city: params.get("city") || "ISTANBUL",
+        country: params.get("country") || activeMarketGeo || "TR",
+        locationTag: params.get("location") || "ISTANBUL/TR",
+        weather: params.get("weather") || ""
+      });
+
+      window.addEventListener("online", () => {
+        setTimeout(() => {
+          fetchStatus();
+          if (typeof triggerMarketsRefresh === "function") {
+            triggerMarketsRefresh(activeMarketGeo);
+          }
+        }, 1500);
+      });
+
       startTrendTicker();
       fetchStatus();
       startStatusPoll();
@@ -938,7 +1069,7 @@
       if (!dockEl) return;
 
       const DEFAULT_FAVS = [
-        { title: "YouTube", url: "https://m.youtube.com/shorts" },
+        { title: "YouTube", url: "https://www.youtube.com/" },
         { title: "Google", url: "https://www.google.com/" },
         { title: "Wikipedia", url: "https://www.wikipedia.org/" },
         { title: "wiccasoft", url: "https://wiccasoft.xyz/" }
@@ -1021,7 +1152,19 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           const localList = parseFavsJson(raw);
-          return localList !== null ? localList : DEFAULT_FAVS.slice();
+          let list = localList !== null ? localList : DEFAULT_FAVS.slice();
+          let changed = false;
+          list = list.map(item => {
+            if (item && item.url && item.url.includes("youtube.com/shorts")) {
+              changed = true;
+              return { ...item, url: "https://www.youtube.com/" };
+            }
+            return item;
+          });
+          if (changed) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+          }
+          return list;
         } catch {
           return DEFAULT_FAVS.slice();
         }
@@ -1309,12 +1452,10 @@ function releaseFavTouchLock() {
     })();
 
 
-    let activeMarketGeo = "TR";
-    let triggerMarketsRefresh = null;
-
     window.addEventListener("wicca:geo-changed", (ev) => {
-      const nextGeo = String(ev?.detail?.geo || "").trim().toUpperCase();
-      if (/^[A-Z]{2}$/.test(nextGeo) && nextGeo !== activeMarketGeo) {
+      const rawGeo = String(ev?.detail?.geo || "").trim().toUpperCase();
+      const nextGeo = /^[A-Z]{2}$/.test(rawGeo) ? rawGeo : activeMarketGeo;
+      if (nextGeo && nextGeo !== activeMarketGeo) {
         activeMarketGeo = nextGeo;
         if (typeof triggerMarketsRefresh === "function") {
           triggerMarketsRefresh(activeMarketGeo);
@@ -1442,6 +1583,7 @@ function releaseFavTouchLock() {
 
       function renderMarkets(data) {
         if (!data || typeof data !== "object") return;
+        console.log("[Markets]", data?.geo, data?.localMarket?.code, data?.localFx?.pair);
 
         const tickerList = Array.isArray(data.globalTicker) ? data.globalTicker : [];
         const localMarket = data.localMarket || {};
@@ -1529,13 +1671,18 @@ function releaseFavTouchLock() {
 
       function syncNewsModeBadge() {
         const isLocal = wiccaNewsMode === "local";
+        const flagHtml = buildFlagHtml(activeMarketGeo, 20);
         if (modeBtn) {
-          modeBtn.textContent = isLocal ? `🇹🇷 LOCAL (${activeMarketGeo})` : "🌐 GLOBAL";
+          if (isLocal) {
+            modeBtn.innerHTML = `${flagHtml} LOCAL (${escapeHtml(activeMarketGeo)})`;
+          } else {
+            modeBtn.textContent = "🌐 GLOBAL";
+          }
         }
         if (modeLabel) {
           modeLabel.textContent = isLocal
-            ? `HABER AKIŞI • LOCAL (${activeMarketGeo})`
-            : "HABER AKIŞI • GLOBAL";
+            ? `NEWS STREAM • LOCAL (${activeMarketGeo})`
+            : "NEWS STREAM • GLOBAL";
         }
       }
 
@@ -1592,6 +1739,22 @@ function releaseFavTouchLock() {
       }
 
       function getNewsTargetLang() {
+        const geoToLang = {
+          "MX": "es", "ES": "es", "CO": "es", "AR": "es", "CL": "es", "PE": "es",
+          "TR": "tr",
+          "DE": "de", "AT": "de",
+          "FR": "fr", "BE": "fr",
+          "IT": "it",
+          "JP": "ja",
+          "KR": "ko",
+          "CN": "zh-CN", "TW": "zh-TW",
+          "RU": "ru",
+          "BR": "pt-BR", "PT": "pt-PT",
+          "US": "en", "GB": "en", "CA": "en", "AU": "en"
+        };
+        const geoLang = activeMarketGeo ? geoToLang[activeMarketGeo.toUpperCase()] : null;
+        if (geoLang) return geoLang;
+
         const navLang = (navigator.language || "tr").toLowerCase();
         if (navLang.startsWith("zh") || navLang.startsWith("pt")) return navigator.language;
         return navLang.split("-")[0] || "tr";
@@ -1851,7 +2014,7 @@ async function renderNews(list) {
       async function refreshMarkets(geoCode = activeMarketGeo) {
         const cleanGeo = /^[A-Z]{2}$/.test(String(geoCode || "").trim().toUpperCase())
           ? String(geoCode).trim().toUpperCase()
-          : "TR";
+          : "MX";
         activeMarketGeo = cleanGeo;
 
         try {
@@ -1923,11 +2086,12 @@ async function renderNews(list) {
         });
       }
 
-      window.addEventListener("wicca:geo-changed", () => {
-        if (wiccaNewsMode === "local") {
-          syncNewsModeBadge();
-          refreshNews("local");
-        }
+      window.addEventListener("wicca:geo-changed", (ev) => {
+        const nextGeo = ev?.detail?.geo || activeMarketGeo;
+        activeMarketGeo = nextGeo;
+        refreshMarkets(nextGeo);
+        syncNewsModeBadge();
+        refreshNews(wiccaNewsMode);
       });
 
       document.addEventListener("visibilitychange", () => {
