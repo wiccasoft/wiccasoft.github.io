@@ -561,6 +561,9 @@
 <body>
   <main class="app-shell">
     <div class="top-stack">
+      <div id="topVersionBadge" style="display:flex; justify-content:flex-end; align-items:center; padding:0 8px 3px 8px; font-size:0.7rem; font-family:monospace; color:var(--text-muted); letter-spacing:0.06em; opacity:0.85;">
+        <span id="versionTagTop">v1.0.0</span>
+      </div>
       <div class="search-box-wrap">
         <form class="search-pill is-offline" id="wiccaSearchForm">
           <input
@@ -915,8 +918,15 @@
             headerEl.innerHTML = `${flagHtml} <span>ISTANBUL</span>`;
           }
         }
-        const rawVer = (data && data.version) || window.wiccaVersion || "";
+        const rawVer = (data && data.version && data.version !== "null" && data.version !== "undefined")
+          ? String(data.version)
+          : (window.wiccaVersion || "1.0.0");
         const cleanVer = rawVer ? ` (v${String(rawVer).replace(/^v/i, '')})` : "";
+
+        const verTagTopEl = document.getElementById("versionTagTop");
+        if (verTagTopEl && rawVer) {
+          verTagTopEl.textContent = `v${String(rawVer).replace(/^v/i, '')}`;
+        }
 
         const verTagEl = document.getElementById("versionTag");
         if (verTagEl && rawVer) {
