@@ -19,6 +19,6 @@
        "BR": [
         { "label": "UOL", "url": "https://www.lanacion.com.ar/arc/outboundfeeds/rss/?outputType=xml" }
       ],
-      "TR": [ { "label": "dünya gzt", "url": "https://www.dunya.com/rss"}
+      "TR": { "label": "dünya gzt", "url": "https://www.dunya.com/rss"}
   }
 }
