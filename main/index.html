@@ -681,7 +681,7 @@
       const cleanWeather = (weather && !/^(N\/A|NA|null|undefined)$/i.test(String(weather).trim()))
         ? String(weather).trim()
         : "";
-      const weatherPart = cleanWeather ? ` • ${escapeHtml(cleanWeather)}` : "";
+      const weatherPart = cleanWeather ? `  • ${escapeHtml(cleanWeather)}` : "";
 
       const cleanCode = countryCode || "TR";
       const flagHtml = buildFlagHtml(cleanCode, 26);
