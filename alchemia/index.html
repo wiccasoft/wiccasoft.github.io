@@ -964,9 +964,37 @@ footer {
 </div>
 <body>
 
-    <header>
-       
+    <header style="position: fixed; top: 12px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; z-index: 9999999; pointer-events: none;">
+        <button
+            type="button"
+            class="alchemia-privacy-btn"
+            title="Open Privacy Policy"
+            aria-label="Privacy Policy"
+            onclick="openWiccaPrivacy()"
+            style="pointer-events: auto;"
+        >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>Privacy</span>
+        </button>
+
+        <span id="alchemiaVersionTag" style="pointer-events: auto; font-size: 0.72rem; font-family: monospace; color: rgba(187, 134, 252, 0.85); letter-spacing: 0.08em; text-shadow: 0 0 8px rgba(187, 134, 252, 0.4);">v1.0.0</span>
     </header>
+
+    <script>
+    function openWiccaPrivacy() {
+        const url = "https://wiccasoft.xyz/privacy.html";
+        const bridge = window.WiccaBridge || window.WiccaApp || window.AndroidBridge || window.Android;
+        if (bridge && typeof bridge.openPrivacy === "function") {
+            bridge.openPrivacy(url);
+        } else if (bridge && typeof bridge.openUrl === "function") {
+            bridge.openUrl(url);
+        } else {
+            window.open(url, "_blank", "noopener,noreferrer");
+        }
+    }
+    </script>
 
 <!-- =========================================================================
      🎮 WICCA OS: NİHAİ 10X FRAKTAL ZAMAN MAKİNESİ KOKPİT PANEL ENJEKSİYONU
@@ -998,20 +1026,6 @@ footer {
         <button onclick="bendWiccaTime('FUTURE')" style="flex: 2; background: #111; color: #7a00ff; border: 1px solid #7a00ff; padding: 6px 8px; font-size: 11px; cursor: pointer; font-weight: bold; text-shadow: 0 0 5px #7a00ff; border-radius: 2px;">FUTURE ▶</button>
     </div>
 </div>
-
-    <a
-    href="https://wiccasoft.xyz/privacy.html"
-    target="_blank"
-    rel="noopener noreferrer"
-    class="alchemia-privacy-btn"
-    title="Open Privacy Policy"
-    aria-label="Privacy Policy"
->
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-    </svg>
-    <span>Privacy</span>
-</a>
 
 <!-- 🟢 TIME ENGINE BUTONUNUN TAM ALTINA GELECEK YENİ, TAŞMAYAN BAĞIMSIZ INFO ALANI -->
 <div id="wicca-cycle-info" style="
@@ -7458,6 +7472,24 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 });
+
+(async function updateAlchemiaVersionTag() {
+    const verEl = document.getElementById("alchemiaVersionTag");
+    if (!verEl) return;
+    const initialVer = (typeof window.wiccaVersion !== 'undefined' && window.wiccaVersion) ? window.wiccaVersion : "";
+    if (initialVer) {
+        verEl.textContent = `v${String(initialVer).replace(/^v/i, '')}`;
+    }
+    try {
+        const res = await fetch("http://127.0.0.1:1337/status", { cache: "no-store" });
+        if (res.ok) {
+            const data = await res.json();
+            if (data && data.version) {
+                verEl.textContent = `v${String(data.version).replace(/^v/i, '')}`;
+            }
+        }
+    } catch (_) {}
+})();
 </script>
 
 
