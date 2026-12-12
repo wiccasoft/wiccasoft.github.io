@@ -156,13 +156,15 @@ p { font-size: 1.15rem; color: #e2e8f0; margin-bottom: 35px; line-height: 1.6; t
 .features-title { font-size: 2.8rem; font-weight: 800; margin-bottom: 60px; color: #fff; text-shadow: 0 0 15px rgba(168, 85, 247, 0.3); }
 .features-title span { color: #a855f7; }
 
-/* 🏗️ 2x2 BALANCED GRID */
+/* 🏗️ 2x2 CENTERED GRID */
 .features-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(280px, 1fr));
     gap: 30px;
     max-width: 900px;
     width: 100%;
+    margin: 0 auto;
+    justify-content: center;
 }
 .feature-card {
     background: rgba(5, 5, 5, 0.8);
@@ -171,6 +173,7 @@ p { font-size: 1.15rem; color: #e2e8f0; margin-bottom: 35px; line-height: 1.6; t
     border-radius: 12px;
     transition: 0.4s ease;
     text-align: left;
+    width: 100%;
 }
 .feature-card:hover { transform: translateY(-8px); border-color: rgba(168, 85, 247, 0.4); box-shadow: 0 10px 30px rgba(168, 85, 247, 0.05); }
 .feature-card h3 { font-size: 1.4rem; color: #fff; margin-bottom: 15px; font-weight: 700; text-transform: capitalize; }
@@ -285,8 +288,9 @@ footer a:hover { color: #ffffff; }
         z-index: 12 !important;
     }
 
-    .features-grid {
+.features-grid {
         grid-template-columns: 1fr;
+        max-width: 420px;
     }
 }
     </style>
