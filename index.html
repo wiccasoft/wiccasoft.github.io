@@ -8,90 +8,84 @@
     <link rel="icon" href="favicon.png" type="image/png">
     <title>Wiccasoft | Metatron Core Solutions</title>
     <link rel="icon" href="favicon.ico" type="image/x-icon">
-    
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
 @font-face {
-    font-family: 'WiccaCustomFont'; /* Fonta vereceğimiz özel isim */
-    src: url('./assets/FORTE.woff2') format('woff2'), /* Ana web formatı */
-         url('./assets/FORTE.TTF') format('truetype'); /* Bilgisayarındaki orijinal format */
+    font-family: 'WiccaCustomFont';
+    src: url('./assets/FORTE.woff2') format('woff2'),
+         url('./assets/FORTE.TTF') format('truetype');
     font-weight: normal;
     font-style: normal;
-    font-display: swap; /* Sayfa yükleme hızını uçuran kritik kural */
+    font-display: swap;
 }
-
 
 body, html, h1, h2, h3, p, a, button, .btn {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
         
-        /* 🌊 ASTRO SMOOTH SCROLL & BODY CONFIG */
-        body, html { 
-            width: 100%; 
-            min-height: 100vh; 
-            overflow-x: hidden; 
-            overflow-y: auto; /* Aşağı kaymayı açtık */
-            scroll-behavior: smooth; /* Astro tarzı akıcı geçiş */
-            font-family: system-ui, -apple-system, sans-serif; 
-            background-color: #050505; 
-            color: #ffffff; 
-        }
+/* 🌊 ASTRO SMOOTH SCROLL & BODY CONFIG */
+body, html { 
+    width: 100%; 
+    min-height: 100vh; 
+    overflow-x: hidden; 
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    font-family: system-ui, -apple-system, sans-serif; 
+    background-color: #050505; 
+    color: #ffffff; 
+}
 
-        /* 🍿 WEBKIT SCROLLBAR */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #000000; }
-        ::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.2); border-radius: 4px; }
+/* 🍿 WEBKIT SCROLLBAR */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #000000; }
+::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.2); border-radius: 4px; }
 
+/* 🩻 BRAND LOGO: TOMOGRAFİ TARAMA MODU */
+.brand-logo {
+    height: 35px;
+    width: auto;
+    filter: none;
+    opacity: 0.9;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
 
-        /* 🩻 BRAND LOGO: TOMOGRAFİ TARAMA MODU */
-        .brand-logo {
-            height: 35px;
-            width: auto;
-            filter: none; /* 🌈 Açılışta kendi orijinal renkleriyle yüklenir */
-            opacity: 0.9;
-            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Akıcı geçiş */
-        }
+.brand-logo:hover {
+    opacity: 1;
+    filter: invert(1) hue-rotate(90deg) brightness(1.5) drop-shadow(0 0 12px #00ffcc);
+    transform: scale(1.03);
+}
 
-        .brand-logo:hover {
-            opacity: 1;
-            /* 🩺 X-Ray / Tomografi Efekti: Renkleri ters yüz edip, medikal yeşil/mavi siber ışık basar */
-            filter: invert(1) hue-rotate(90deg) brightness(1.5) drop-shadow(0 0 12px #00ffcc);
-            transform: scale(1.03); /* Hafif bir nabız/büyüme hareketi */
-        }
-
-        .logo-link { 
-            display: flex; 
-            align-items: center; 
-            text-decoration: none; 
-        }
+.logo-link { 
+    display: flex; 
+    align-items: center; 
+    text-decoration: none; 
+}
         
-        
-        /* 👑 HEADER *invert(0.5); /* 🌟 Renkli logoyu saf premium beyaza çevirir */
-        header { position: fixed; top: 0; left: 0; width: 100%; height: 70px; background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(8px); display: flex; justify-content: space-between; align-items: center; padding: 0 40px; z-index: 10; border-bottom: 1px solid rgba(168, 85, 247, 0.1); }
-        .brand-logo { height: 35px; width: auto; }
-        nav { display: flex; gap: 25px; }
-        nav a { color: #cccccc; text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color 0.3s; }
-        nav a:hover { color: #a855f7; }
+/* 👑 HEADER */
+header { position: fixed; top: 0; left: 0; width: 100%; height: 70px; background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(8px); display: flex; justify-content: space-between; align-items: center; padding: 0 40px; z-index: 10; border-bottom: 1px solid rgba(168, 85, 247, 0.1); }
+nav { display: flex; gap: 25px; }
+nav a { color: #cccccc; text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color 0.3s; }
+nav a:hover { color: #a855f7; }
 
-        /* 🏗️ ANA VİEWPORT (İlk Ekran Bölümü) */
-        .main-viewport { position: relative; width: 100vw; height: 100vh; overflow: hidden; display: flex; justify-content: center; align-items: center; background-color: #050505; }
-
-        .main-viewport {
+/* 🏗️ ANA VİEWPORT */
+.main-viewport {
     position: relative;
     width: 100%;
     min-height: 100vh;
     overflow: hidden;
-    /* 🚀 HEPSİNİ TEK YERDEN AŞAĞI KAYDIRAN SİHİRLİ SATIR: */
-    margin-top: 0vh !important; /* İhtiyaca göre 12vh veya 15vh de yapabilirsin */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #050505;
+    margin-top: 0vh !important;
 }
 
-
-/* 🖼 ORIGINAL SALVADOR (MASAÜSTÜ ANA AYARI) */
+/* 🖼 ORIGINAL SALVADOR */
 .salvador-image {
     position: absolute;
     width: 70% !important;
-    max-width: 380px !important; /* Masaüstünde taşmasını engelleyen katı sınır */
+    max-width: 380px !important;
     height: auto !important;
     top: 40% !important;
     left: 50% !important;
@@ -103,12 +97,11 @@ body, html, h1, h2, h3, p, a, button, .btn {
     mask-image: radial-gradient(ellipse 65% 75% at 50% 55%, rgba(0, 0, 0, 1) 60%, rgba(0, 0, 0, 0) 100%);
     -webkit-mask-image: radial-gradient(ellipse 65% 75% at 50% 55%, rgba(0, 0, 0, 1) 60%, rgba(0, 0, 0, 0) 100%);
 }
-        /* 🛸 METATRON 3D ÇEKİRDEK */
-        .metatron-three-iframe-holder { position: absolute; top: 60%; left: 50%; transform: translate(-50%, -50%) scale(0.9); width: 100vw; height: 100vh; z-index: 2; pointer-events: none; display: flex; justify-content: center; align-items: center; }
-        .metatron-iframe { width: 100%; height: 100%; border: none; }
 
+/* 🛸 METATRON 3D ÇEKİRDEK */
+.metatron-three-iframe-holder { position: absolute; top: 60%; left: 50%; transform: translate(-50%, -50%) scale(0.9); width: 100vw; height: 100vh; z-index: 2; pointer-events: none; display: flex; justify-content: center; align-items: center; }
+.metatron-iframe { width: 100%; height: 100%; border: none; }
 
-        /* 🛸 YENİ MERKEZİ SANAT KAPSAYICISI VE MOBİL DÜZENLEMELER */
 .art-core-container {
     position: absolute;
     top: 50%;
@@ -119,145 +112,142 @@ body, html, h1, h2, h3, p, a, button, .btn {
     z-index: 1;
     pointer-events: none;
 }
-        /* 🌌 SİBERPUNK MASK TABAKASI */
-        .cyber-dark-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle, rgba(5, 5, 5, 0.4) 25%, rgba(5, 5, 5, 0.85) 75%);
-            z-index: 3;
-            pointer-events: none;
-        }
 
-        /* 👑 ÖN PLAN KATMANI */
-        .hero-content-layer { position: relative; z-index: 4; text-align: center; max-width: 350px; padding: 20px; pointer-events: auto; margin-top: 70px; }
+/* 🌌 SİBERPUNK MASK TABAKASI */
+.cyber-dark-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(5, 5, 5, 0.4) 25%, rgba(5, 5, 5, 0.85) 75%);
+    z-index: 3;
+    pointer-events: none;
+}
 
+/* 👑 ÖN PLAN KATMANI */
+.hero-content-layer { position: relative; z-index: 4; text-align: center; max-width: 350px; padding: 20px; pointer-events: auto; margin-top: 70px; }
 
-        /* 🎯 BAŞLIK KİLİDİ */
-        h1 { 
-            font-size: 3.6rem; 
-            font-weight: 900; 
-            color: #ffffff; 
-            margin-bottom: 15px; 
-            letter-spacing: -1px;
-            text-shadow: 0 0 20px rgba(168, 85, 247, 0.6), 0 4px 10px rgba(0, 0, 0, 0.9); 
-        }
-        h1 span { color: #a855f7; }
+/* 🎯 BAŞLIK KİLİDİ */
+h1 { 
+    font-size: 3.6rem; 
+    font-weight: 900; 
+    color: #ffffff; 
+    margin-bottom: 15px; 
+    letter-spacing: -1px;
+    text-shadow: 0 0 20px rgba(168, 85, 247, 0.6), 0 4px 10px rgba(0, 0, 0, 0.9); 
+}
+h1 span { color: #a855f7; }
 
-        p { font-size: 1.15rem; color: #e2e8f0; margin-bottom: 35px; line-height: 1.6; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); }
+p { font-size: 1.15rem; color: #e2e8f0; margin-bottom: 35px; line-height: 1.6; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); }
 
-        /* 🕹️ BUTONLAR */
-        .btn-container { display: flex; gap: 15px; justify-content: center; }
-        .btn { padding: 12px 28px; font-size: 1rem; font-weight: 600; text-decoration: none; border-radius: 8px; transition: all 0.3s ease; }
+/* 🕹️ BUTONLAR */
+.btn-container { display: flex; gap: 15px; justify-content: center; }
+.btn { padding: 12px 28px; font-size: 1rem; font-weight: 600; text-decoration: none; border-radius: 8px; transition: all 0.3s ease; }
 
-        /* Features Butonu */
-        .btn-features { background-color: #a855f7; color: white; }
-        .btn-features:hover { background-color: #9333ea; box-shadow: 0 0 15px rgba(168, 85, 247, 0.6); }
+.btn-features { background-color: #a855f7; color: white; }
+.btn-features:hover { background-color: #9333ea; box-shadow: 0 0 15px rgba(168, 85, 247, 0.6); }
 
-        /* Download Butonu */
-        .btn-download { background: transparent; color: white; border: 1px solid #ffffff; }
-        .btn-download:hover { background-color: #ffffff; color: #000000; box-shadow: 0 0 15px rgba(255, 255, 255, 0.6); }
+.btn-download { background: transparent; color: white; border: 1px solid #ffffff; }
+.btn-download:hover { background-color: #ffffff; color: #000000; box-shadow: 0 0 15px rgba(255, 255, 255, 0.6); }
 
-        /* 🖤 FEATURES SECTION (PARASEMPATİK RE-DESIGN) */
-        .features-section { background-color: #000000; min-height: 100vh; padding: 120px 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-top: 1px solid rgba(168, 85, 247, 0.1); }
-        .features-title { font-size: 2.8rem; font-weight: 800; margin-bottom: 60px; color: #fff; text-shadow: 0 0 15px rgba(168, 85, 247, 0.3); }
-        .features-title span { color: #a855f7; }
+/* 🖤 FEATURES SECTION */
+.features-section { background-color: #000000; min-height: 100vh; padding: 120px 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-top: 1px solid rgba(168, 85, 247, 0.1); }
+.features-title { font-size: 2.8rem; font-weight: 800; margin-bottom: 60px; color: #fff; text-shadow: 0 0 15px rgba(168, 85, 247, 0.3); }
+.features-title span { color: #a855f7; }
 
-        /* 🏗️ TRIPLE GRID */
-        .features-grid { display: flex; gap: 30px; max-width: 1200px; width: 100%; flex-wrap: wrap; justify-content: center; }
-        .feature-card { background: rgba(5, 5, 5, 0.8); border: 1px solid rgba(168, 85, 247, 0.1); padding: 40px; border-radius: 12px; flex: 1; min-width: 300px; max-width: 360px; transition: 0.4s ease; text-align: left; }
-        .feature-card:hover { transform: translateY(-8px); border-color: rgba(168, 85, 247, 0.4); box-shadow: 0 10px 30px rgba(168, 85, 247, 0.05); }
-        .feature-card h3 { font-size: 1.4rem; color: #fff; margin-bottom: 15px; font-weight: 700; text-transform: capitalize; }
-        .feature-card p { color: #94a3b8; line-height: 1.6; font-size: 1rem; text-shadow: none; margin-bottom: 0; }
+/* 🏗️ 2x2 BALANCED GRID */
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(280px, 1fr));
+    gap: 30px;
+    max-width: 900px;
+    width: 100%;
+}
+.feature-card {
+    background: rgba(5, 5, 5, 0.8);
+    border: 1px solid rgba(168, 85, 247, 0.1);
+    padding: 40px;
+    border-radius: 12px;
+    transition: 0.4s ease;
+    text-align: left;
+}
+.feature-card:hover { transform: translateY(-8px); border-color: rgba(168, 85, 247, 0.4); box-shadow: 0 10px 30px rgba(168, 85, 247, 0.05); }
+.feature-card h3 { font-size: 1.4rem; color: #fff; margin-bottom: 15px; font-weight: 700; text-transform: capitalize; }
+.feature-card p { color: #94a3b8; line-height: 1.6; font-size: 1rem; text-shadow: none; margin-bottom: 0; }
 
-        
-        /* 👣 FOOTER */
-        footer { width: 100%; height: 60px; background: rgba(5, 5, 5, 0.95); display: flex; justify-content: space-between; align-items: center; padding: 0 40px; font-size: 0.85rem; color: #666666; border-top: 1px solid rgba(168, 85, 247, 0.05); }
-        footer a { color: #888888; text-decoration: none; transition: color 0.3s; }
-        footer a:hover { color: #ffffff; }
-
+/* 👣 FOOTER */
+footer { width: 100%; height: 60px; background: rgba(5, 5, 5, 0.95); display: flex; justify-content: space-between; align-items: center; padding: 0 40px; font-size: 0.85rem; color: #666666; border-top: 1px solid rgba(168, 85, 247, 0.05); }
+footer a { color: #888888; text-decoration: none; transition: color 0.3s; }
+footer a:hover { color: #ffffff; }
 
 .product-logo-container {
-  position: absolute; /* Butonların altındaki konumunu sabitlemek için absolute şart */
-  left: 50%;
-  transform: translateX(-50%); /* Yatayda kusursuz ortalar */
-  top: 85%; /* Ekran yüksekliğine göre butonların hemen altına hizalar */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  max-width: 240px; /* Geniş ekranlarda devasa durmaması için ideal boyut */
-  z-index: 10;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 85%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 240px;
+    z-index: 10;
 }
 
 .wicca-product-logo {
-  width: 100%;
-  height: auto;
-  object-fit: contain;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
 }
 
-
-
-/* Ekran genişliği EN AZ 1200px olduğunda (Masaüstünde) çalışır */
 @media (min-width: 1200px) {
-
-       .main-viewport {
+    .main-viewport {
         height: 100vh !important;
         display: flex !important;
         flex-direction: column !important;
-        justify-content: center !important; /* Dikeyde tam ortalama */
-        align-items: center !important;     /* Yatayda tam ortalama */
+        justify-content: center !important;
+        align-items: center !important;
         position: relative !important;
         overflow: hidden !important;
     }
 
     .salvador-image {
         width: 500px !important; 
-         top: 40% !important;
-    left: 50% !important;
+        top: 40% !important;
+        left: 50% !important;
     }
 }
 
-/* 📱 Mobil Ekranlar İçin Konum Dengelemesi */
-/* 📱 MOBİL CİHAZLAR İÇİN KUSURSUZ KATMAN HİYERARŞİSİ */
-/* 📱 MOBİL CİHAZLAR İÇİN KUSURSUZ MERKEZLEME VE KATMAN HİYERARŞİSİ */
 @media (max-width: 768px) {
-    /* 1. Ana taşıyıcıyı ekran yüksekliğine kilitliyor ve tam merkezleme flex yapısına alıyoruz */
- .main-viewport {
+    .main-viewport {
         height: 100vh !important;
         display: flex !important;
-
         flex-direction: column !important;
-        justify-content: center !important; /* Dikeyde tam ortalama */
-        align-items: center !important;     /* Yatayda tam ortalama */
+        justify-content: center !important;
+        align-items: center !important;
         position: relative !important;
         overflow: hidden !important;
     }
 
-      /* 📱 Sadece telefonlarda resmi büyüten ve ekrana oturtan mobil kilit */
-/* 🖼 ORIGINAL SALVADOR (MASAÜSTÜ ANA AYARI) */
-.salvador-image {
-    position: absolute;
-    width: 500px !important; /* Büyük ekranlarda direkt 500px sabit kalır */
-    height: auto !important;
-    top: 40% !important;
-    left: 50% !important;
-    transform: translate(-50%, -50%) scale(0.7) !important;
-    z-index: 1;
-}
-    /* 2. KRİTİK ALAN: Yazı ve buton katmanını tamamen esnetip kürelerin tam merkezine oturtuyoruz */
-    .hero-content-layer {
-        position: relative !important;
-        margin-top: 0 !important; /* Eski sabit üst boşlukları sıfırlıyoruz */
-        padding: 0 20px !important;
-        text-align: center !important;
-        z-index: 10 !important; /* 3D Kürelerin kesinlikle tam üstünde kalmasını sağlar */
-        pointer-events: auto !important; /* Butonların tıklanabilirliğini korur */
+    .salvador-image {
+        position: absolute;
+        width: 500px !important;
+        height: auto !important;
+        top: 40% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) scale(0.7) !important;
+        z-index: 1;
     }
 
-    /* 3. Mobilde iç içe giren yazıları ve butonları dengeliyoruz */
+    .hero-content-layer {
+        position: relative !important;
+        margin-top: 0 !important;
+        padding: 0 20px !important;
+        text-align: center !important;
+        z-index: 10 !important;
+        pointer-events: auto !important;
+    }
+
     h1 {
         font-size: 2.2rem !important;
         letter-spacing: -0.5px !important;
@@ -270,21 +260,17 @@ body, html, h1, h2, h3, p, a, button, .btn {
         color: rgba(255, 255, 255, 0.8) !important;
     }
 
-    /* 4. KRİTİK ALAN: 3D Küreleri ekranın değil, yazının tam arka planına hizalıyoruz */
     .metatron-three-iframe-holder {
         position: absolute !important;
         top: 55% !important;
         left: 50% !important;
-        transform: translate(-50%, -50%) scale(0.66) !important; /* Küre boyutu mobilde yazıyı sarmalasın diye optimize edildi */
+        transform: translate(-50%, -50%) scale(0.66) !important;
         width: 100vw !important;
         height: 100vh !important;
-        z-index: 2 !important; /* Yazı katmanının (10) arkasında kalır */
-        pointer-events: none !important; /* İframe boşluklarının buton tıklamalarını yutmasını engeller */
+        z-index: 2 !important;
+        pointer-events: none !important;
     }
 
-   
-
-    /* 6. Alt kısımdaki wicca ürün logosunun yerleşimi */
     .product-logo-container {
         font-family: 'WiccaCustomFont'; 
         position: absolute !important;
@@ -293,49 +279,48 @@ body, html, h1, h2, h3, p, a, button, .btn {
         max-width: 140px !important;
         z-index: 12 !important;
     }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
 }
     </style>
 </head>
 <body>
 
     <header>
-         <a href="#" class="logo-link"><img src="logo.png" alt="Wiccasoft Logo" class="brand-logo" /></a>
+        <a href="#" class="logo-link"><img src="logo.png" alt="Wiccasoft Logo" class="brand-logo" /></a>
         <nav>
             <a href="#features">about</a>
         </nav>
     </header>
 
-<!-- 🌌 İlk Katman: Kahraman Alanı -->
-<main class="main-viewport">
-    
-
-    <div class="art-core-container">
-        <img src="Salvator_Mundi_oil_on_walnut.jpg" alt="Salvador Mundi Art" class="salvador-image" />
-        <div class="metatron-three-iframe-holder">
-            <iframe src="metatron.html" title="Wiccasoft Metatron Engine" class="metatron-iframe" scrolling="no" allowtransparency="true"></iframe>
+    <!-- 🌌 İlk Katman: Kahraman Alanı -->
+    <main class="main-viewport">
+        <div class="art-core-container">
+            <img src="Salvator_Mundi_oil_on_walnut.jpg" alt="Salvador Mundi Art" class="salvador-image" />
+            <div class="metatron-three-iframe-holder">
+                <iframe src="metatron.html" title="Wiccasoft Metatron Engine" class="metatron-iframe" scrolling="no" allowtransparency="true"></iframe>
+            </div>
         </div>
-    </div>
 
-    <div class="cyber-dark-overlay"></div>
+        <div class="cyber-dark-overlay"></div>
 
-    <div class="hero-content-layer">
-        <h1>All in One <span>Browser</span></h1>
-        <p>Browse the world at the speed of light with electron infrastructure</p>
-        <div class="btn-container">
-            <a href="#features" class="btn btn-features">features</a>
-            <a href="#" class="btn btn-download">get for desktop</a>
+        <div class="hero-content-layer">
+            <h1>All in One <span>Browser</span></h1>
+            <p>Browse the world at the speed of light with electron infrastructure</p>
+            <div class="btn-container">
+                <a href="#features" class="btn btn-features">features</a>
+                <a href="#" class="btn btn-download">get for desktop</a>
+            </div>
         </div>
-    </div>
 
-    <div class="product-logo-container">
-        <img src="/assets/productlogo.png" alt="Wicca Logo" class="wicca-product-logo">
-    </div>
-</main>
+        <div class="product-logo-container">
+            <img src="/assets/productlogo.png" alt="Wicca Logo" class="wicca-product-logo">
+        </div>
+    </main>
 
-
-
-    <!-- 🖤 İkinci Katman: Parasempatik Özellikler Tablosu (Tam İstediğin 3 Ana Hat) -->
-    <!-- 🖤 İkinci Katman: Parasempatik Özellikler Tablosu (Global English Version) -->
+    <!-- 🖤 İkinci Katman: Core Features (2x2 Simetrik Düzen) -->
     <section id="features" class="features-section">
         <h2 class="features-title">Core <span>Features</span></h2>
         <div class="features-grid">
@@ -348,8 +333,12 @@ body, html, h1, h2, h3, p, a, button, .btn {
                 <p>An ultra-optimized, parasympathetic-aligned cyber architecture designed to minimize hardware strain and eye fatigue.</p>
             </div>
             <div class="feature-card">
-                <h3>no track user data</h3>
-                <p>Strict zero-tracking policy. Your data belongs exclusively to your local device consciousness, not to ad corporations.</p>
+                <h3>zero-database architecture</h3>
+                <p>No central database and no server-side data storage or tampering. Desktop has no location tracking; mobile uses location only for live local modules.</p>
+            </div>
+            <div class="feature-card">
+                <h3>instant air updates</h3>
+                <p>Lightweight JSON-driven Over-the-Air (OTA) module delivery and offline-first caching keep your workspace updated in real time without heavy store reinstalls.</p>
             </div>
         </div>
     </section>
@@ -363,7 +352,7 @@ body, html, h1, h2, h3, p, a, button, .btn {
         </div>
     </footer>
 
-    <!-- 🚀 EKSİKSİZ, KAPATILMIŞ DİNAMİK SCRIPT -->
+    <!-- 🚀 DİNAMİK PLATFORM SCRIPT -->
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             const downloadBtn = document.querySelector(".btn-download");
@@ -397,6 +386,5 @@ body, html, h1, h2, h3, p, a, button, .btn {
         });
     </script>
 
-    
 </body>
 </html>
