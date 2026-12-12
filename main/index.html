@@ -681,7 +681,7 @@
       const cleanWeather = (weather && !/^(N\/A|NA|null|undefined)$/i.test(String(weather).trim()))
         ? String(weather).trim()
         : "";
-      const weatherPart = cleanWeather ? ` <br>  ${escapeHtml(cleanWeather)}` : "";//•
+      const weatherPart = cleanWeather ? `  ${escapeHtml(cleanWeather)}` : "";//•
 
       const cleanCode = countryCode || "TR";
       const flagHtml = buildFlagHtml(cleanCode, 26);
@@ -691,7 +691,7 @@
       headerEl.style.display = "flex";
       headerEl.style.alignItems = "center";
       headerEl.style.justifyContent = "space-between";
-      headerEl.innerHTML = `<div style="display:flex; align-items:center;">${flagHtml} <span>${escapeHtml(placeName)}</span>${weatherPart}</div>${verBadge}`;
+      headerEl.innerHTML = `<div style="display:flex; align-items:center; gap:8px;">${flagHtml}<span>${escapeHtml(placeName)}</span>${weatherPart}</div>${verBadge}`;
     }
 
     (function initWiccaConsole() {
