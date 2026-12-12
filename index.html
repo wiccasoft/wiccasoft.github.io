@@ -353,26 +353,23 @@ footer a:hover { color: #ffffff; }
     </footer>
 
     <!-- 🚀 DİNAMİK PLATFORM SCRIPT -->
-    <script>
+<script>
         document.addEventListener("DOMContentLoaded", () => {
             const downloadBtn = document.querySelector(".btn-download");
             const userAgent = window.navigator.userAgent.toLowerCase();
-            
-            let osName = "desktop";
-            let downloadUrl = "#";
 
-            // 📱 MOBİL PLATFORMLAR
+            let osName = "desktop";
+            let downloadUrl = "#desktop-link";
+
             if (userAgent.includes("android")) {
                 osName = "Android";
                 downloadUrl = "https://github.com/wiccasoft/wiccasoft.github.io/releases/download/v1.0.0/wicca.apk";
             } else if (userAgent.includes("iphone") || userAgent.includes("ipad") || userAgent.includes("ipod")) {
                 osName = "iOS";
                 downloadUrl = "#ios-link";
-            }
-            // 💻 MASAÜSTÜ PLATFORMLAR
-            else if (userAgent.includes("win")) {
+            } else if (userAgent.includes("win")) {
                 osName = "Windows";
-                downloadUrl = "#windows-link"; 
+                downloadUrl = "#windows-link";
             } else if (userAgent.includes("mac")) {
                 osName = "Mac";
                 downloadUrl = "#mac-link";
@@ -381,8 +378,18 @@ footer a:hover { color: #ffffff; }
                 downloadUrl = "#linux-link";
             }
 
-            downloadBtn.textContent = `get for ${osName}`;
-            downloadBtn.href = downloadUrl;
+            const hasRealLink = /^https?:\/\//i.test(downloadUrl);
+
+            if (hasRealLink) {
+                downloadBtn.textContent = `get for ${osName}`;
+                downloadBtn.href = downloadUrl;
+            } else {
+                downloadBtn.textContent = `${osName} coming soon`;
+                downloadBtn.href = "https://github.com/wiccasoft/wiccasoft.github.io/issues";
+                downloadBtn.target = "_blank";
+                downloadBtn.rel = "noopener noreferrer";
+                downloadBtn.title = `Request ${osName} build on GitHub`;
+            }
         });
     </script>
 
