@@ -176,6 +176,11 @@ p { font-size: 1.15rem; color: #e2e8f0; margin-bottom: 35px; line-height: 1.6; t
 .feature-card h3 { font-size: 1.4rem; color: #fff; margin-bottom: 15px; font-weight: 700; text-transform: capitalize; }
 .feature-card p { color: #94a3b8; line-height: 1.6; font-size: 1rem; text-shadow: none; margin-bottom: 0; }
 
+.feature-card h3.title-purple { color: #a855f7; }
+.feature-card h3.title-red { color: #ff4d6d; }
+.feature-card h3.title-green { color: #4ade80; }
+.feature-card h3.title-blue { color: #38bdf8; }
+        
 /* 👣 FOOTER */
 footer { width: 100%; height: 60px; background: rgba(5, 5, 5, 0.95); display: flex; justify-content: space-between; align-items: center; padding: 0 40px; font-size: 0.85rem; color: #666666; border-top: 1px solid rgba(168, 85, 247, 0.05); }
 footer a { color: #888888; text-decoration: none; transition: color 0.3s; }
@@ -321,23 +326,21 @@ footer a:hover { color: #ffffff; }
     </main>
 
     <!-- 🖤 İkinci Katman: Core Features (2x2 Simetrik Düzen) -->
-    <section id="features" class="features-section">
-        <h2 class="features-title">Core <span>Features</span></h2>
-        <div class="features-grid">
+<div class="features-grid">
             <div class="feature-card">
-                <h3>hybrid decentralized</h3>
+                <h3 class="title-purple">hybrid decentralized</h3>
                 <p>A next-generation Web5-powered decentralized identity and data layer engineered for absolute digital sovereignty.</p>
             </div>
             <div class="feature-card">
-                <h3>cardio metatron engine</h3>
+                <h3 class="title-red">cardio metatron engine</h3>
                 <p>An ultra-optimized, parasympathetic-aligned cyber architecture designed to minimize hardware strain and eye fatigue.</p>
             </div>
             <div class="feature-card">
-                <h3>zero-database architecture</h3>
-                <p>No central database and no server-side data storage or tampering. Desktop has no location tracking; mobile uses location only for live local modules.</p>
+                <h3 class="title-green">zero-database architecture</h3>
+                <p>No central database and no data stored on our servers. Desktop has no location tracking; mobile uses location only for live features, with JSON-driven almanac and air updates.</p>
             </div>
             <div class="feature-card">
-                <h3>Instant air updates</h3>
+                <h3 class="title-blue">instant air updates</h3>
                 <p>Lightweight JSON-driven Over-the-Air (OTA) module delivery and offline-first caching keep your workspace updated in real time without heavy store reinstalls.</p>
             </div>
         </div>
