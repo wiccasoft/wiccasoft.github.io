@@ -16,9 +16,12 @@
       "AR": [
         { "label": "La Nacion", "url": "https://www.lanacion.com.ar/arc/outboundfeeds/rss/?outputType=xml" }
       ],
-       "BR": [
-        { "label": "UOL", "url": "https://www.lanacion.com.ar/arc/outboundfeeds/rss/?outputType=xml" }
+      "BR": [
+        { "label": "G1 Globo", "url": "https://g1.globo.com/rss/g1/" }
       ],
-      "TR":  [{ "label": "dünya gzt", "url": "https://www.dunya.com/rss"}]
+      "TR": [
+        { "label": "Dünya Gzt", "url": "https://www.dunya.com/rss" }
+      ]
+    }
   }
 }
