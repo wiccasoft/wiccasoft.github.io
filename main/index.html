@@ -17,6 +17,11 @@
       --radius: 14px;
     }
 
+    @font-face {
+      font-family: 'digit7';
+      src: url('digital-7.ttf');
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -616,18 +621,40 @@
       <span id="newsModeLabel" style="font-size:0.75rem; color:var(--text-muted); letter-spacing:0.05em;">
         NEWS STREAM • GLOBAL
       </span>
-      <button
-        type="button"
-        id="newsFlagToggleBtn"
-        class="search-btn"
-        style="height:32px; padding:0 12px; font-size:0.75rem; border-radius:999px;"
-      >
-        🌐 GLOBAL
-      </button>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button
+          type="button"
+          class="alchemia-privacy-btn"
+          title="Open Privacy Policy"
+          onclick="openWiccaPrivacy()"
+          style="display:inline-flex; align-items:center; gap:4px; background:rgba(22,22,31,0.85); border:1px solid rgba(187,134,252,0.4); border-radius:14px; padding:4px 10px; color:#BB86FC; font-size:11px; font-weight:bold; cursor:pointer;"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px; height:13px;">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          <span>Privacy</span>
+        </button>
+        <button
+          type="button"
+          id="newsFlagToggleBtn"
+          class="search-btn"
+          style="height:32px; padding:0 12px; font-size:0.75rem; border-radius:999px;"
+        >
+          🌐 GLOBAL
+        </button>
+      </div>
     </div>
   </main>
 
   <script>
+    function openWiccaPrivacy() {
+      const url = "https://wiccasoft.xyz/privacy.html";
+      if (window.WiccaApp && typeof window.WiccaApp.openUrl === "function") {
+        window.WiccaApp.openUrl(url);
+      } else {
+        window.location.href = url;
+      }
+    }
     const rightActionsEl = document.getElementById("favRightActions");
     let isExpanded = false;
 
@@ -651,6 +678,19 @@
         .replace(/"/g, "&quot;");
     }
 
+    function decodeHtmlEntities(str) {
+      if (!str || typeof str !== "string") return "";
+      return str
+        .replace(/&#0*39;|&#8217;|&rsquo;|&lsquo;/g, "'")
+        .replace(/&quot;|&#0*34;|&#8220;|&#8221;|&rdquo;|&ldquo;/g, '"')
+        .replace(/&amp;|&#0*38;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&nbsp;|&#160;/g, " ")
+        .replace(/&mdash;|&#8212;/g, "—")
+        .replace(/&ndash;|&#8211;/g, "–");
+    }
+
     let headerDisplayMode = "flag";
     try { localStorage.removeItem("wicca_header_mode"); } catch (_) {}
     let lastHeaderState = null;
@@ -665,33 +705,59 @@
     function buildFlagHtml(countryCode, sizePx = 26) {
       const code = String(countryCode || "TR").trim().toUpperCase();
       const emoji = getCountryFlagEmoji(code);
-      if (!/^[A-Z]{2}$/.test(code)) return `<span>${emoji}</span>`;
+      if (!/^[A-Z]{2}$/.test(code)) return `<span style="vertical-align:middle;margin-right:8px;">${emoji}</span>`;
 
       const ktorSrc = `http://127.0.0.1:1337/flag?code=${encodeURIComponent(code)}`;
       const localSrc = `../data/flags/${code}.png`;
-      return `<img src="${ktorSrc}" alt="" style="width:${sizePx}px;height:${Math.round(sizePx * 0.72)}px;object-fit:cover;border-radius:3px;vertical-align:-3px;margin-right:6px;" onerror="if(this.dataset.triedLocal !== '1'){this.dataset.triedLocal='1'; this.src='${localSrc}';}else{this.replaceWith(document.createTextNode('${emoji}'));}" />`;
+      return `<img src="${ktorSrc}" alt="" style="width:${sizePx}px;height:${Math.round(sizePx * 0.72)}px;object-fit:cover;border-radius:3px;vertical-align:middle;margin-right:8px;flex-shrink:0;" onerror="if(this.dataset.triedLocal !== '1'){this.dataset.triedLocal='1'; this.src='${localSrc}';}else{this.replaceWith(document.createTextNode('${emoji}'));}" />`;
     }
 
     let activeVersionStr = "v1.0.0";
+
+    function getTemperatureColor(weatherStr) {
+      if (!weatherStr) return "#17D4FE";
+      const clean = String(weatherStr).replace(/[^0-9.-]/g, '');
+      const val = clean ? Number(clean) : NaN;
+      if (Number.isNaN(val)) return "#17D4FE";
+      if (val >= 30) return "#ff5e00"; // 30 üstü Turuncu
+      if (val >= 20) return "#ffae00"; // 30 altı (20-29.9) Sarı
+      if (val >= 10) return "#00ffaa"; // 20 altı (10-19.9) Yeşil
+      return "#17D4FE";               // 10 altı Mavi
+    }
 
     function paintConsoleHeader() {
       const headerEl = document.getElementById("consoleHeader");
       if (!headerEl || !lastHeaderState) return;
       const { lat, lon, city, countryCode, weather } = lastHeaderState;
-      const cleanWeather = (weather && !/^(N\/A|NA|null|undefined)$/i.test(String(weather).trim()))
+      const cleanCode = (countryCode || "TR").trim().toUpperCase();
+      const isUS = cleanCode === "US";
+
+      let cleanWeather = (weather && !/^(N\/A|NA|null|undefined)$/i.test(String(weather).trim()))
         ? String(weather).trim()
         : "";
-      const weatherPart = cleanWeather ? `  ${escapeHtml(cleanWeather)}` : "";//•
 
-      const cleanCode = countryCode || "TR";
+      if (cleanWeather && isUS && cleanWeather.includes("°C")) {
+        const cNum = Number(cleanWeather.replace(/[^0-9.-]/g, ''));
+        if (!Number.isNaN(cNum)) {
+          const fNum = Math.round((cNum * 9 / 5) + 32);
+          const iconStr = cleanWeather.replace(/^[^°]*°C\s*/, '');
+          cleanWeather = `${fNum}°F ${iconStr}`.trim();
+        }
+      }
+
+      const tempColor = getTemperatureColor(cleanWeather);
+      const weatherPart = cleanWeather ? ` <span style="font-family:'digit7', monospace; font-size:1.15rem; color:${tempColor}; margin-left:6px; letter-spacing:2px;">${escapeHtml(cleanWeather)}</span>` : "";
+
       const flagHtml = buildFlagHtml(cleanCode, 26);
-      const placeName = city || cleanCode || `${lat}:${lon}`;
-      const verBadge = activeVersionStr ? `<span style="font-size:0.75rem; font-family:monospace; color:var(--text-muted); opacity:0.85; font-weight:normal; margin-left:auto;">${escapeHtml(activeVersionStr)}</span>` : "";
+      const rawPlace = city || cleanCode || `${lat}:${lon}`;
+      const placeName = String(rawPlace).toUpperCase().replace(/İ/g, "I").replace(/İ/g, "I");
+      const verBadge = activeVersionStr ? `<span style="font-size:0.75rem; font-family:monospace; color:var(--text-muted); opacity:0.85; font-weight:normal; margin-left:auto; display:inline-flex; align-items:center; line-height:1;">${escapeHtml(activeVersionStr)}</span>` : "";
 
       headerEl.style.display = "flex";
       headerEl.style.alignItems = "center";
       headerEl.style.justifyContent = "space-between";
-      headerEl.innerHTML = `<div style="display:flex; align-items:center; gap:8px;">${flagHtml}<span>${escapeHtml(placeName)}</span>${weatherPart}</div>${verBadge}`;
+      headerEl.style.lineHeight = "1";
+      headerEl.innerHTML = `<div style="display:flex; align-items:center; line-height:1;">${flagHtml} <span style="font-family:'digit7', monospace; font-size:1.15rem; color:#17D4FE; letter-spacing:2px;">${escapeHtml(placeName)}</span>${weatherPart}</div>${verBadge}`;
     }
 
     (function initWiccaConsole() {
@@ -828,11 +894,10 @@
 
           const parsed = list
             .map((item) => {
-              if (typeof item === "string") {
-                return { title: item.trim(), traffic: "", newsUrl: "" };
-              }
+              const rawTitle = typeof item === "string" ? item.trim() : (item?.title || item?.query || "").trim();
+              const cleanTitle = decodeHtmlEntities(rawTitle);
               return {
-                title: (item?.title || item?.query || "").trim(),
+                title: cleanTitle,
                 traffic: (item?.approxTraffic || "").trim(),
                 newsUrl: (item?.newsUrl || "").trim()
               };
@@ -1665,14 +1730,14 @@ function releaseFavTouchLock() {
         const flagHtml = buildFlagHtml(activeMarketGeo, 20);
         if (modeBtn) {
           if (isLocal) {
-            modeBtn.innerHTML = `${flagHtml} LOCAL (${escapeHtml(activeMarketGeo)})`;
+            modeBtn.innerHTML = `${flagHtml} LOCAL`;
           } else {
             modeBtn.textContent = "🌐 GLOBAL";
           }
         }
         if (modeLabel) {
           modeLabel.textContent = isLocal
-            ? `NEWS STREAM • LOCAL (${activeMarketGeo})`
+            ? "NEWS STREAM • LOCAL"
             : "NEWS STREAM • GLOBAL";
         }
       }
