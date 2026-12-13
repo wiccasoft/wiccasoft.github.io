@@ -32,9 +32,9 @@
 <iframe id="kronos" style="width: 100%;height: 50px;border: 0;margin-left: 0px;margin-top: 40px"></iframe>
 
 <!--<textarea disabled  id="status" style="display: none;margin-left: 3px;"></textarea>-->
-<div id="wrapper" style="display: flex;z-index: 9">
-<div id="status"  contenteditable="false" style="display: none;z-index: 9;position:relative;margin-left: 3px; float: left;width: 100%"></div>
-<div id="wet"  contenteditable="true" style="display: none;position:relative;margin-left: 3px; float: right;width: 10%"></div>
+<div id="wrapper" style="position: relative; z-index: 9; padding: 0 4px; width: 100%; box-sizing: border-box;">
+<div id="status" contenteditable="false" style="display: block; z-index: 9; width: 100%; color: #17D4FE;"></div>
+<div id="wet" contenteditable="true" style="display: block; z-index: 99; position: absolute; top: 0; right: 8px; color: #17D4FE; font-family: digit7; font-size: 20px; letter-spacing: 2px; text-align: right; white-space: nowrap;">5.3°C<br><span style="font-size:21px;">🌤️</span></div>
 </div>
 
 <div id="sky" class="clock" style="background-size: cover;position:relative;">
@@ -285,10 +285,11 @@ animation: spin1 60s infinite linear;
   cursor: default;
 
     color: #17D4FE;
-    font-size: 20px;
+    font-size: 19px;
+    font-weight: bold;
     text-align: right; 
     font-family: digit7;
-    letter-spacing: 5px;
+    letter-spacing: 1px;
     line-height: 1.2;
 }
 
@@ -2506,22 +2507,114 @@ var sunv = true
 
 
 // Sayfa açıldığı an otomatik olarak Ktor sunucusundan son hava durumunu çeker
-async function initWeather() {
-    try {
-        // MainActivity'den gönderdiğimiz startLat ve startLon ile başlar
-        let response = await fetch(`http://localhost:1337/weather`);
-        let data = await response.json();
-        
-        console.log("RAM'den gelen hava durumu:", data.current_weather);
-        
-        // Örnek: Sıcaklığı ekrandaki uygun alana yazdırabilirsin
-        let temp = data.current_weather.temperature;
-         document.getElementById("weather-display").innerText = temp + "°C";
-        
-    } catch (err) {
-        console.error("Hava durumu yüklenemedi:", err);
-    }
+function getTempColor(cleanTemp) {
+    if (!cleanTemp || Number.isNaN(Number(cleanTemp))) return "#17D4FE";
+    var val = Number(cleanTemp);
+    if (val >= 30) return "#ff5e00"; // 30 üstü Turuncu
+    if (val >= 20) return "#ffae00"; // 30 altı (20-29.9) Sarı
+    if (val >= 10) return "#00ffaa"; // 20 altı (10-19.9) Yeşil
+    return "#17D4FE";               // 10 altı Mavi
 }
+
+function applyLiveWeatherToWet() {
+    var wetEl = document.getElementById("wet");
+    if (!wetEl) return false;
+
+    var parentWeather = "";
+    var parentQuery = "";
+    try {
+        if (window.parent && window.parent !== window) {
+            parentWeather = window.parent.wiccaWeather || "";
+            parentQuery = window.parent.location ? window.parent.location.search : "";
+        }
+    } catch (_) {}
+
+    var params = new URLSearchParams(window.location.search);
+    var parentParams = new URLSearchParams(parentQuery);
+
+    var raw = window.wiccaWeatherVal
+        || window.wiccaWeather
+        || parentWeather
+        || params.get("weather")
+        || params.get("temp")
+        || parentParams.get("weather")
+        || parentParams.get("temp")
+        || "";
+
+    var cleanTemp = String(raw).replace(/[^0-9.-]/g, '');
+    if (!cleanTemp) return false;
+
+    var displayTemp = cleanTemp + "°C";
+    var icon = "☀️";
+    if (raw.includes("🌧️") || raw.toLowerCase().includes("rain")) icon = "🌧️";
+    else if (raw.includes("❄️") || raw.toLowerCase().includes("snow")) icon = "❄️";
+    else if (raw.includes("🌫️") || raw.toLowerCase().includes("fog")) icon = "🌫️";
+    else if (raw.includes("⛈️") || raw.toLowerCase().includes("storm")) icon = "⛈️";
+    else if (raw.includes("⛅") || raw.includes("🌤️") || raw.toLowerCase().includes("cloud")) icon = "🌤️";
+
+    wetEl.style.display = "block";
+    wetEl.style.color = getTempColor(cleanTemp);
+    wetEl.innerHTML = displayTemp + "<br><span style='font-size:21px;'>" + icon + "</span>";
+    return true;
+}
+
+async function initWeather() {
+    if (applyLiveWeatherToWet()) {
+        return;
+    }
+
+    try {
+        let response = await fetch("http://127.0.0.1:1337/weather");
+        if (response.ok) {
+            let data = await response.json();
+            if (data && data.current_weather && data.current_weather.temperature != null) {
+                var temp = data.current_weather.temperature;
+                var code = data.current_weather.weathercode || 0;
+                var icon = "☀️";
+                if (code >= 1 && code <= 3) icon = "🌤️";
+                else if (code >= 45 && code <= 48) icon = "🌫️";
+                else if (code >= 51 && code <= 67) icon = "🌧️";
+                else if (code >= 71 && code <= 86) icon = "❄️";
+                else if (code >= 95) icon = "⛈️";
+
+                var wetEl = document.getElementById("wet");
+                if (wetEl) {
+                    wetEl.style.display = "block";
+                    wetEl.innerHTML = temp + "°C<br><span style='font-size:15px;'>" + icon + "</span>";
+                }
+                return;
+            }
+        }
+    } catch (_) {}
+
+    try {
+        let response = await fetch("http://127.0.0.1:1337/status");
+        if (response.ok) {
+            let data = await response.json();
+            if (data && data.weather) {
+                var clean = String(data.weather).replace(/[^0-9.-]/g, '');
+                if (clean) {
+                    var wetEl = document.getElementById("wet");
+                    if (wetEl) {
+                        wetEl.style.display = "block";
+                        wetEl.innerHTML = clean + "°C<br><span style='font-size:15px;'>☀️</span>";
+                    }
+                    return;
+                }
+            }
+        }
+    } catch (_) {}
+
+    setTimeout(initWeather, 2500);
+}
+
+window.addEventListener("DOMContentLoaded", applyLiveWeatherToWet);
+window.addEventListener("wicca:location", function(e) {
+    if (e && e.detail && e.detail.weather) {
+        window.wiccaWeather = e.detail.weather;
+        applyLiveWeatherToWet();
+    }
+});
 
 
 async function fetchWeatherFromServer(lat, lng) {
