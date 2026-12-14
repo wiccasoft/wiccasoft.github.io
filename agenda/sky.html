@@ -2507,13 +2507,20 @@ var sunv = true
 
 
 // Sayfa açıldığı an otomatik olarak Ktor sunucusundan son hava durumunu çeker
-function getTempColor(cleanTemp) {
+function getTempColor(cleanTemp, isFahrenheit) {
     if (!cleanTemp || Number.isNaN(Number(cleanTemp))) return "#17D4FE";
     var val = Number(cleanTemp);
-    if (val >= 30) return "#ff5e00"; // 30 üstü Turuncu
-    if (val >= 20) return "#ffae00"; // 30 altı (20-29.9) Sarı
-    if (val >= 10) return "#00ffaa"; // 20 altı (10-19.9) Yeşil
-    return "#17D4FE";               // 10 altı Mavi
+    if (isFahrenheit) {
+        if (val >= 86) return "#ff5e00";
+        if (val >= 68) return "#ffae00";
+        if (val >= 50) return "#00ffaa";
+        return "#17D4FE";
+    } else {
+        if (val >= 30) return "#ff5e00";
+        if (val >= 20) return "#ffae00";
+        if (val >= 10) return "#00ffaa";
+        return "#17D4FE";
+    }
 }
 
 function applyLiveWeatherToWet() {
@@ -2544,7 +2551,11 @@ function applyLiveWeatherToWet() {
     var cleanTemp = String(raw).replace(/[^0-9.-]/g, '');
     if (!cleanTemp) return false;
 
-    var displayTemp = cleanTemp + "°C";
+    var cNum = Number(cleanTemp);
+    var country = String(window.wiccaCountry || window.code || "").trim().toUpperCase();
+    var isUS = country === "US" || raw.includes("°F") || raw.includes("F");
+    var displayTemp = isUS ? Math.round((cNum * 9 / 5) + 32) + "°F" : cleanTemp + "°C";
+
     var icon = "☀️";
     if (raw.includes("🌧️") || raw.toLowerCase().includes("rain")) icon = "🌧️";
     else if (raw.includes("❄️") || raw.toLowerCase().includes("snow")) icon = "❄️";
@@ -2553,7 +2564,7 @@ function applyLiveWeatherToWet() {
     else if (raw.includes("⛅") || raw.includes("🌤️") || raw.toLowerCase().includes("cloud")) icon = "🌤️";
 
     wetEl.style.display = "block";
-    wetEl.style.color = getTempColor(cleanTemp);
+    wetEl.style.color = getTempColor(cleanTemp, isUS);
     wetEl.innerHTML = displayTemp + "<br><span style='font-size:21px;'>" + icon + "</span>";
     return true;
 }
@@ -2768,7 +2779,7 @@ function starTrek() {
     } 
     // Gece vakti: Gündüzün kapladığı yerden başlar, gece süresi kadar ilerler
     else if (typeof nlapse !== 'undefined' && nlapse >= 0) {
-    let dayArcSpan =  180//(dayL / 24) * 360;
+    let dayArcSpan =  180 -  ((dayL / 24) * 90); // Gündüzün kapladığı açı
         let nightArcSpan = 180//(nightL / 24) * 180;
         currentProgressAngle = dayArcSpan + (nlapse * nightArcSpan);
     }
@@ -2821,7 +2832,7 @@ function starTrek() {
         let angleRad = angleDeg * (Math.PI / 180);
 
         let signLM = baseLM + (Math.sin(angleRad) * radiusX) - (zScale / 2);
-        let signBottom = baseBottom + (Math.cos(angleRad) * radiusY) - (zScale / 2);
+        let signBottom = baseBottom + (Math.cos(angleRad) * radiusY) - (zScale / 1.5);
 
         elem.style.left = signLM + "px";
         elem.style.bottom = signBottom + "px";
