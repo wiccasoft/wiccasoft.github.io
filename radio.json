@@ -3,59 +3,122 @@
   "radio_sources": {
     "global": [
       {
-        "label": "Radio Voyager",
-        "genre": "Electronic / Ambient",
-        "url": "http://92.48.87.11:8036/;stream/1"
-      },
-        {
-        "label": "Classical Channel",
-        "genre": "Classical / Ambient",
-        "url": "https://media-ssl.musicradio.com/ClassicFM"
-      },
-
-       {
-        "label": "Lounge Jazz",
-        "genre": "Lounge / Jazz",
-        "url": "http://198.105.216.204:8206/;stream/1"
+        "label": "Classic Vinyl HD",
+        "genre": "Classical, Swing, Jazz",
+        "url": "https://icecast.walmradio.com:8443/classic"
       },
       {
-        "label": "Synthwave FM",
-        "genre": "Synthwave / Retro",
-        "url": "https://STREAM_URL_BURAYA"
+        "label": "SomaFM Groove Salad",
+        "genre": "Ambient, Chillout",
+        "url": "https://ice6.somafm.com/groovesalad-128-mp3"
+      },
+      {
+        "label": "Dance Wave!",
+        "genre": "Electronic, House, Trance",
+        "url": "https://dancewave.online/dance.mp3"
+      },
+      {
+        "label": "BBC World Service",
+        "genre": "World News",
+        "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service"
+      },
+      {
+        "label": "Heart 80s",
+        "genre": "80s, Pop",
+        "url": "https://media-ssl.musicradio.com/Heart80sMP3"
+      },
+      {
+        "label": "REGGAE CHILL CAFE",
+        "genre": "Reggae, Chill",
+        "url": "https://maggie.torontocast.com:2020/stream/reggaechillcafe"
+      },
+      {
+        "label": "WALM 2 HD",
+        "genre": "Classical, Orchestral",
+        "url": "https://icecast.walmradio.com:8443/walm2"
+      },
+      {
+        "label": "Christmas Hits Radio NL",
+        "genre": "Seasonal, Holiday",
+        "url": "https://stream06.dotpoint.nl:8006/stream"
       }
     ],
     "local": {
       "TR": [
         {
-          "label": "Power FM",
-          "genre": "Pop / Hits",
-          "url": "https://STREAM_URL_BURAYA"
+          "label": "DamarTurk FM",
+          "genre": "Türkçe Müzik",
+          "url": "https://live.radyositesihazir.com:10997/stream?type=http&nocache=99881"
+        }
+      ],
+      "DE": [
+        {
+          "label": "MANGORADIO",
+          "genre": "Music, Variety",
+          "url": "https://mangoradio.stream.laut.fm/mangoradio"
         },
         {
-          "label": "TRT Radyo 1",
-          "genre": "Haber / Kültür",
-          "url": "https://STREAM_URL_BURAYA"
+          "label": "SWR3",
+          "genre": "News, Pop, Rock",
+          "url": "https://liveradio.swr.de/sw282p3/swr3/play.mp3"
+        },
+        {
+          "label": "Deutschlandfunk",
+          "genre": "Culture, News",
+          "url": "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3?aggregator=web"
         }
       ],
-      "MX": [
+      "FR": [
         {
-          "label": "Reactor 105.7",
-          "genre": "Rock / Indie",
-          "url": "https://STREAM_URL_BURAYA"
+          "label": "RMC Info Talk Sport",
+          "genre": "Sports, News",
+          "url": "https://audio.bfmtv.com/rmcradio_128.mp3?aw_0_1st.playerId=RMC_audio_web&aggregator=RMC_audio_web"
+        },
+        {
+          "label": "Europe 1",
+          "genre": "General, Talk",
+          "url": "https://europe1.lmn.fm/europe1.mp3"
         }
       ],
-      "AR": [
+      "IT": [
         {
-          "label": "Radio Mitre",
-          "genre": "Noticias / Talk",
-          "url": "https://STREAM_URL_BURAYA"
+          "label": "Radio Armisa",
+          "genre": "Italian, Pop, 80s-90s",
+          "url": "https://onair.armisa.it/listen/armisa/radio.mp3"
         }
       ],
-      "BR": [
+      "GB": [
         {
-          "label": "Jovem Pan FM",
-          "genre": "Pop / Hits",
-          "url": "https://STREAM_URL_BURAYA"
+          "label": "Heart 80s",
+          "genre": "80s, Pop",
+          "url": "https://media-ssl.musicradio.com/Heart80sMP3"
+        },
+        {
+          "label": "BBC World Service",
+          "genre": "News",
+          "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service"
+        }
+      ],
+      "IN": [
+        {
+          "label": "Hindi Gold Radio",
+          "genre": "Hindi Hits",
+          "url": "https://azuracast.vibesounds.in:8010/radio.mp3"
+        },
+        {
+          "label": "Bollywood Gaane Purane",
+          "genre": "Classic Bollywood",
+          "url": "https://stream.zeno.fm/6n6ewddtad0uv"
+        },
+        {
+          "label": "BIG 92.7 FM",
+          "genre": "Hindi, Urdu",
+          "url": "https://stream.zeno.fm/dbstwo3dvhhtv"
+        },
+        {
+          "label": "Kishore Kumar Radio",
+          "genre": "Hindi Classics",
+          "url": "https://stream.zeno.fm/0ghtfp8ztm0uv"
         }
       ]
     }
