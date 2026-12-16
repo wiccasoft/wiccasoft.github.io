@@ -1,0 +1,63 @@
+{
+  "version": "1.0.0",
+  "radio_sources": {
+    "global": [
+      {
+        "label": "Radio Voyager",
+        "genre": "Electronic / Ambient",
+        "url": "http://92.48.87.11:8036/;stream/1"
+      },
+        {
+        "label": "Classical Channel",
+        "genre": "Classical / Ambient",
+        "url": "https://media-ssl.musicradio.com/ClassicFM"
+      },
+
+       {
+        "label": "Lounge Jazz",
+        "genre": "Lounge / Jazz",
+        "url": "http://198.105.216.204:8206/;stream/1"
+      },
+      {
+        "label": "Synthwave FM",
+        "genre": "Synthwave / Retro",
+        "url": "https://STREAM_URL_BURAYA"
+      }
+    ],
+    "local": {
+      "TR": [
+        {
+          "label": "Power FM",
+          "genre": "Pop / Hits",
+          "url": "https://STREAM_URL_BURAYA"
+        },
+        {
+          "label": "TRT Radyo 1",
+          "genre": "Haber / Kültür",
+          "url": "https://STREAM_URL_BURAYA"
+        }
+      ],
+      "MX": [
+        {
+          "label": "Reactor 105.7",
+          "genre": "Rock / Indie",
+          "url": "https://STREAM_URL_BURAYA"
+        }
+      ],
+      "AR": [
+        {
+          "label": "Radio Mitre",
+          "genre": "Noticias / Talk",
+          "url": "https://STREAM_URL_BURAYA"
+        }
+      ],
+      "BR": [
+        {
+          "label": "Jovem Pan FM",
+          "genre": "Pop / Hits",
+          "url": "https://STREAM_URL_BURAYA"
+        }
+      ]
+    }
+  }
+}
