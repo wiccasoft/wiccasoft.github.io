@@ -1,11 +1,16 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "radio_sources": {
-    "global": [      
+    "global": [
       {
         "label": "Classic Vinyl HD",
         "genre": "Classical, Swing, Jazz",
         "url": "https://icecast.walmradio.com:8443/classic"
+      },
+      {
+        "label": "WALM 2 HD",
+        "genre": "Classical, Orchestral",
+        "url": "https://icecast.walmradio.com:8443/walm2"
       },
       {
         "label": "SomaFM Groove Salad",
@@ -13,9 +18,19 @@
         "url": "https://ice6.somafm.com/groovesalad-128-mp3"
       },
       {
-        "label": "Dance Wave!",
-        "genre": "Electronic, House, Trance",
-        "url": "https://dancewave.online/dance.mp3"
+        "label": "SomaFM Secret Agent",
+        "genre": "Downtempo, Jazz, Lounge",
+        "url": "https://ice6.somafm.com/secretagent-128-mp3"
+      },
+      {
+        "label": "SomaFM Left Coast 70s",
+        "genre": "70s, Soft Rock",
+        "url": "https://ice4.somafm.com/seventies-320-mp3"
+      },
+      {
+        "label": "SomaFM Underground 80s",
+        "genre": "80s, New Wave, Synthpop",
+        "url": "https://ice4.somafm.com/u80s-128-mp3"
       },
       {
         "label": "BBC World Service",
@@ -23,9 +38,44 @@
         "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service"
       },
       {
+        "label": "Smooth Chill",
+        "genre": "Chillout, Lounge",
+        "url": "https://media-ssl.musicradio.com/ChillMP3"
+      },
+      {
+        "label": "Smooth Jazz Lounge",
+        "genre": "Smooth Jazz, Lounge",
+        "url": "https://radio4.vip-radios.fm:18060/stream-128kmp3-SmoothJazzLounge"
+      },
+      {
+        "label": "Instrumental Jazz",
+        "genre": "Instrumental, Jazz",
+        "url": "https://jfm1.hostingradio.ru:14536/ijstream.mp3"
+      },
+      {
+        "label": "Dance Wave!",
+        "genre": "Electronic, House, Trance",
+        "url": "https://dancewave.online/dance.mp3"
+      },
+      {
+        "label": "Dance Wave Retro!",
+        "genre": "90s Dance",
+        "url": "https://dancewave.online/retrodance.mp3"
+      },
+      {
+        "label": "Intense Radio",
+        "genre": "Dance, Electronic, Trance",
+        "url": "https://secure.live-streams.nl/main"
+      },
+      {
         "label": "Heart 80s",
         "genre": "80s, Pop",
         "url": "https://media-ssl.musicradio.com/Heart80sMP3"
+      },
+      {
+        "label": "Heart 90s",
+        "genre": "90s, Pop",
+        "url": "https://media-ssl.musicradio.com/Heart90sMP3"
       },
       {
         "label": "REGGAE CHILL CAFE",
@@ -33,9 +83,19 @@
         "url": "https://maggie.torontocast.com:2020/stream/reggaechillcafe"
       },
       {
-        "label": "WALM 2 HD",
-        "genre": "Classical, Orchestral",
-        "url": "https://icecast.walmradio.com:8443/walm2"
+        "label": "Only Hits K-Pop",
+        "genre": "K-Pop",
+        "url": "https://kpop.onlyhit.us/play"
+      },
+      {
+        "label": "Radio Classique",
+        "genre": "Classical",
+        "url": "https://radioclassique.ice.infomaniak.ch/radioclassique-high.mp3"
+      },
+      {
+        "label": "RdMix Classic Rock",
+        "genre": "70s, 80s, 90s Rock",
+        "url": "https://cast1.torontocast.com:4610/stream"
       },
       {
         "label": "Christmas Hits Radio NL",
@@ -49,26 +109,34 @@
           "label": "DamarTurk FM",
           "genre": "Türkçe Müzik",
           "url": "https://live.radyositesihazir.com:10997/stream?type=http&nocache=99881"
-        }
-      ],
-      "DE": [
-        {
-          "label": "MANGORADIO",
-          "genre": "Music, Variety",
-          "url": "https://mangoradio.stream.laut.fm/mangoradio"
         },
         {
-          "label": "SWR3",
-          "genre": "News, Pop, Rock",
-          "url": "https://liveradio.swr.de/sw282p3/swr3/play.mp3"
+          "label": "JOY TÜRK",
+          "genre": "Türkçe Slow, Pop",
+          "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_SC?/"
         },
         {
-          "label": "Deutschlandfunk",
-          "genre": "Culture, News",
-          "url": "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3?aggregator=web"
+          "label": "SÜPER FM 2",
+          "genre": "Türkçe Pop",
+          "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER2_SC?/"
+        },
+        {
+          "label": "Radyo Şiran",
+          "genre": "Folk, Türkü",
+          "url": "https://live.radyositesihazir.com/8078/stream"
         }
       ],
       "FR": [
+        {
+          "label": "Radio Classique",
+          "genre": "Classical",
+          "url": "https://radioclassique.ice.infomaniak.ch/radioclassique-high.mp3"
+        },
+        {
+          "label": "RFI Monde",
+          "genre": "News, Info",
+          "url": "https://rfiafrique64k.ice.infomaniak.ch/rfimonde-64.mp3"
+        },
         {
           "label": "RMC Info Talk Sport",
           "genre": "Sports, News",
@@ -78,47 +146,206 @@
           "label": "Europe 1",
           "genre": "General, Talk",
           "url": "https://europe1.lmn.fm/europe1.mp3"
+        },
+        {
+          "label": "Chérie FM",
+          "genre": "Pop, Soft",
+          "url": "https://cdnradio.streamakaci.com/cheriefm1.mp3"
+        },
+        {
+          "label": "NRJ Paris",
+          "genre": "Hits, Pop, Top 40",
+          "url": "https://streaming.nrjaudio.fm/ou5k6tirv93h"
+        },
+        {
+          "label": "EuroDance 90",
+          "genre": "90s Eurodance",
+          "url": "https://stream-eurodance90.fr/radio/8000/128.mp3?1627933323"
         }
       ],
       "IT": [
         {
+          "label": "Virgin Radio Italy",
+          "genre": "Rock, Alternative",
+          "url": "https://icy.unitedradio.it/Virgin.mp3"
+        },
+        {
           "label": "Radio Armisa",
-          "genre": "Italian, Pop, 80s-90s",
+          "genre": "Italian, 80s, 90s",
           "url": "https://onair.armisa.it/listen/armisa/radio.mp3"
+        },
+        {
+          "label": "70 80 90",
+          "genre": "Oldies, Hits",
+          "url": "https://rblive.it:8170/radio.mp3"
+        }
+      ],
+      "DE": [
+        {
+          "label": "Deutschlandfunk",
+          "genre": "Culture, News",
+          "url": "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3?aggregator=web"
+        },
+        {
+          "label": "Deutschlandfunk Kultur",
+          "genre": "Culture, News",
+          "url": "https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3?aggregator=web"
+        },
+        {
+          "label": "SWR3",
+          "genre": "News, Pop, Rock",
+          "url": "https://liveradio.swr.de/sw282p3/swr3/play.mp3"
+        },
+        {
+          "label": "1LIVE",
+          "genre": "Pop, Rock",
+          "url": "https://wdr-1live-live.icecastssl.wdr.de/wdr/1live/live/mp3/128/stream.mp3"
+        },
+        {
+          "label": "WDR4",
+          "genre": "Oldies",
+          "url": "https://wdr-wdr4-live.icecastssl.wdr.de/wdr/wdr4/live/mp3/128/stream.mp3"
+        },
+        {
+          "label": "Bayern 3",
+          "genre": "Pop",
+          "url": "https://dispatcher.rndfnk.com/br/br3/live/mp3/mid"
+        },
+        {
+          "label": "NDR 2",
+          "genre": "Pop",
+          "url": "https://icecast.ndr.de/ndr/ndr2/niedersachsen/mp3/128/stream.mp3"
+        },
+        {
+          "label": "BR24",
+          "genre": "News",
+          "url": "https://dispatcher.rndfnk.com/br/br24/live/mp3/mid"
+        },
+        {
+          "label": "MANGORADIO",
+          "genre": "Music, Variety",
+          "url": "https://mangoradio.stream.laut.fm/mangoradio"
         }
       ],
       "GB": [
+        {
+          "label": "BBC World Service",
+          "genre": "World News",
+          "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service"
+        },
+        {
+          "label": "Smooth Chill",
+          "genre": "Chillout, Lounge",
+          "url": "https://media-ssl.musicradio.com/ChillMP3"
+        },
         {
           "label": "Heart 80s",
           "genre": "80s, Pop",
           "url": "https://media-ssl.musicradio.com/Heart80sMP3"
         },
         {
-          "label": "BBC World Service",
-          "genre": "News",
-          "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service"
+          "label": "Heart 90s",
+          "genre": "90s, Pop",
+          "url": "https://media-ssl.musicradio.com/Heart90sMP3"
+        },
+        {
+          "label": "Heart Dance",
+          "genre": "Dance, Pop",
+          "url": "https://media-ssl.musicradio.com/HeartDanceMP3"
+        },
+        {
+          "label": "Gold",
+          "genre": "Classic Hits, Oldies",
+          "url": "https://media-ssl.musicradio.com/GoldMP3"
         }
       ],
-      "IN": [
+      "ES": [
         {
-          "label": "Hindi Gold Radio",
-          "genre": "Hindi Hits",
-          "url": "https://azuracast.vibesounds.in:8010/radio.mp3"
+          "label": "LOS40 Classic",
+          "genre": "Pop Rock",
+          "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_CLASSIC.mp3"
         },
         {
-          "label": "Bollywood Gaane Purane",
-          "genre": "Classic Bollywood",
-          "url": "https://stream.zeno.fm/6n6ewddtad0uv"
+          "label": "RNE Radio 5",
+          "genre": "News, Talk",
+          "url": "https://d131.rndfnk.com/star/crtve/rne5/main/mp3/128/stream.mp3?aggregator=tunein&cid=01GEP4MW5CAHPYP1EXHVKWFJ8W&sid=2OeE42hivuba6dTGvjnMGjKByQe&token=cdczXcnimVx4AY4iamqYbTMdu3cK7oBxmS2UQN9cWc0&tvf=pdPcDBxuVxdkMTMxLnJuZGZuay5jb20"
         },
         {
-          "label": "BIG 92.7 FM",
-          "genre": "Hindi, Urdu",
-          "url": "https://stream.zeno.fm/dbstwo3dvhhtv"
+          "label": "Kiss FM España",
+          "genre": "80s, 90s",
+          "url": "https://adhandler.kissfmradio.cires21.com/get_link?url=https://bbkissfm.kissfmradio.cires21.com/bbkissfm.mp3"
+        }
+      ],
+      "NL": [
+        {
+          "label": "Sky Radio",
+          "genre": "Pop, Hits",
+          "url": "https://www.mp3streams.nl/zender/skyradio/stream/8-mp3-128"
         },
         {
-          "label": "Kishore Kumar Radio",
-          "genre": "Hindi Classics",
-          "url": "https://stream.zeno.fm/0ghtfp8ztm0uv"
+          "label": "Intense Radio",
+          "genre": "Dance, Trance",
+          "url": "https://secure.live-streams.nl/main"
+        }
+      ],
+      "AT": [
+        {
+          "label": "ORF Hitradio Ö3",
+          "genre": "Pop, Hits",
+          "url": "https://orf-live.ors-shoutcast.at/oe3-q2a"
+        },
+        {
+          "label": "ORF FM4",
+          "genre": "Alternative, Electronic",
+          "url": "https://orf-live.ors-shoutcast.at/fm4-q2a"
+        }
+      ],
+      "US": [
+        {
+          "label": "Classic Vinyl HD",
+          "genre": "Classical, Swing, Jazz",
+          "url": "https://icecast.walmradio.com:8443/classic"
+        },
+        {
+          "label": "MSNBC",
+          "genre": "News",
+          "url": "https://tunein.cdnstream1.com/3511_96.mp3"
+        },
+        {
+          "label": "Top Hits",
+          "genre": "Charts, Top 40",
+          "url": "https://api.onlyhit.us/tophits"
+        }
+      ],
+      "BR": [
+        {
+          "label": "Smooth Jazz Lounge",
+          "genre": "Jazz, Lounge",
+          "url": "https://radio4.vip-radios.fm:18060/stream-128kmp3-SmoothJazzLounge"
+        },
+        {
+          "label": "Sertaneja 106.7",
+          "genre": "Country, Sertanejo",
+          "url": "https://sc4s.cdn.upx.com:8067/stream"
+        }
+      ],
+      "PL": [
+        {
+          "label": "ESKA Gorąca 20",
+          "genre": "Dance, Pop, Rock",
+          "url": "https://waw.ic.smcdn.pl/6130-1.mp3"
+        }
+      ],
+      "JP": [
+        {
+          "label": "Retro-Ko Radio",
+          "genre": "Electronic",
+          "url": "https://radio.retroko.com/listen/retroko/radio.mp3"
+        },
+        {
+          "label": "Japan City Pop",
+          "genre": "City Pop",
+          "url": "https://play.streamafrica.net/japancitypop"
         }
       ]
     }
