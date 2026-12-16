@@ -1,14 +1,7 @@
 {
   "version": "1.0.0",
   "radio_sources": {
-    "global": [
-     {
-        "label": "Classic FM",
-        "genre": "Classical, Lounge",
-        "url": "https://media-ssl.musicradio.com/ClassicFM"
-      },
-
-      
+    "global": [      
       {
         "label": "Classic Vinyl HD",
         "genre": "Classical, Swing, Jazz",
