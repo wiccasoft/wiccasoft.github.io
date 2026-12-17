@@ -1,15 +1,15 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "tv_channels": {
     "global": [
       {
         "name": "BBC News",
-        "embedUrl": "https://www.youtube.com/embed/16niRr50-MS?autoplay=1&muted=0&playsinline=1&enablejsapi=1&origin=http://127.0.0.1:1337",
+        "embedUrl": "https://www.youtube.com/embed/16niRr50-MS",
         "watchUrl": "https://www.youtube.com/watch?v=16niRr50-MS"
       },
       {
         "name": "Euronews English",
-        "embedUrl": "https://www.youtube.com/embed/pykpO5kQJ98?autoplay=1&muted=0&playsinline=1&enablejsapi=1&origin=http://127.0.0.1:1337",
+        "embedUrl": "https://www.youtube.com/embed/pykpO5kQJ98",
         "watchUrl": "https://www.youtube.com/watch?v=pykpO5kQJ98"
       }
     ],
@@ -17,19 +17,21 @@
       "TR": [
         {
           "name": "TRT Haber",
-          "embedUrl": "https://www.youtube.com/embed/wQyRme4Sans?autoplay=1&muted=0&playsinline=1&enablejsapi=1&origin=http://127.0.0.1:1337",
-          "watchUrl": "https://www.youtube.com/watch?v=wQyRme4Sans",
-          "streamUrl": "https://tv-trthaber.medya.trt.com.tr/master.m3u8"
+          "streamUrl": "https://tv-trthaber.medya.trt.com.tr/master.m3u8",
+          "embedUrl": "https://tv-trthaber.medya.trt.com.tr/master.m3u8",
+          "watchUrl": "https://www.youtube.com/channel/UC5Gk679Z_4Qy91T1U6v0KFA/live"
         },
         {
           "name": "NTV Canlı",
-          "embedUrl": "https://www.youtube.com/embed/pqq5c6k70kk?autoplay=1&muted=0&playsinline=1&enablejsapi=1&origin=http://127.0.0.1:1337",
-          "watchUrl": "https://www.youtube.com/watch?v=pqq5c6k70kk"
+          "streamUrl": "https://live.ntv.com.tr/ntv/live/playlist.m3u8",
+          "embedUrl": "https://live.ntv.com.tr/ntv/live/playlist.m3u8",
+          "watchUrl": "https://www.youtube.com/c/NTV/live"
         },
         {
           "name": "CNN Türk",
-          "embedUrl": "https://www.youtube.com/embed/vhW239lR4Y1?autoplay=1&muted=0&playsinline=1&enablejsapi=1&origin=http://127.0.0.1:1337",
-          "watchUrl": "https://www.youtube.com/watch?v=vhW239lR4Y1"
+          "streamUrl": "https://live.cnnturk.com/cnnturk/live/playlist.m3u8",
+          "embedUrl": "https://live.cnnturk.com/cnnturk/live/playlist.m3u8",
+          "watchUrl": "https://www.youtube.com/c/cnnturk/live"
         }
       ]
     }
