@@ -1,16 +1,21 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "tv_channels": {
     "global": [
       {
-        "name": "BBC News",
-        "embedUrl": "https://www.youtube.com/embed/16niRr50-MS",
-        "watchUrl": "https://www.youtube.com/watch?v=16niRr50-MS"
+        "name": "Euronews English",
+        "streamUrl": "https://euronews-euronews-english-1-us.wurl.tv/playlist.m3u8",
+        "watchUrl": "https://www.youtube.com/watch?v=pykpO5kQJ98"
       },
       {
-        "name": "Euronews English",
-        "embedUrl": "https://www.youtube.com/embed/pykpO5kQJ98",
-        "watchUrl": "https://www.youtube.com/watch?v=pykpO5kQJ98"
+        "name": "France 24 English",
+        "streamUrl": "https://static.france24.com/live/F24_EN_LO_HLS/live_tv-video=1000000.m3u8",
+        "watchUrl": "https://www.france24.com/en/live"
+      },
+      {
+        "name": "Al Jazeera English",
+        "streamUrl": "https://live-hls-web-aje.getaj.net/AJE/index.m3u8",
+        "watchUrl": "https://www.youtube.com/watch?v=gCNeDWCI0vo"
       }
     ],
     "local": {
@@ -18,20 +23,27 @@
         {
           "name": "TRT Haber",
           "streamUrl": "https://tv-trthaber.medya.trt.com.tr/master.m3u8",
-          "embedUrl": "https://tv-trthaber.medya.trt.com.tr/master.m3u8",
           "watchUrl": "https://www.youtube.com/channel/UC5Gk679Z_4Qy91T1U6v0KFA/live"
         },
         {
           "name": "NTV Canlı",
           "streamUrl": "https://live.ntv.com.tr/ntv/live/playlist.m3u8",
-          "embedUrl": "https://live.ntv.com.tr/ntv/live/playlist.m3u8",
           "watchUrl": "https://www.youtube.com/c/NTV/live"
         },
         {
           "name": "CNN Türk",
           "streamUrl": "https://live.cnnturk.com/cnnturk/live/playlist.m3u8",
-          "embedUrl": "https://live.cnnturk.com/cnnturk/live/playlist.m3u8",
           "watchUrl": "https://www.youtube.com/c/cnnturk/live"
+        },
+        {
+          "name": "Habertürk",
+          "streamUrl": "https://live.haberturk.com/haberturk/live/playlist.m3u8",
+          "watchUrl": "https://www.youtube.com/c/haberturk/live"
+        },
+        {
+          "name": "Euronews Türkçe",
+          "streamUrl": "https://euronews-euronews-turkish-1-tr.samsung.wurl.tv/playlist.m3u8",
+          "watchUrl": "https://www.youtube.com/c/euronewsTr/live"
         }
       ]
     }
