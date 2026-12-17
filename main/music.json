@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "music_streams": {
     "lofi": [
       {
@@ -16,7 +16,7 @@
     "playlists": [
       {
         "title": "Wicca Cyber Lounge Playlist",
-        "embedUrl": "https://www.youtube.com/watch?v=IFAN2qgcMAQ&list=RDIFAN2qgcMAQ&start_radio=1&autoplay=1&origin=http://127.0.0.1:1337",
+        "embedUrl": "https://www.youtube.com/embed/IFAN2qgcMAQ?list=RDIFAN2qgcMAQ&autoplay=1&origin=http://127.0.0.1:1337",
         "watchUrl": "https://www.youtube.com/watch?v=IFAN2qgcMAQ&list=RDIFAN2qgcMAQ&start_radio=1"
       }
     ]
