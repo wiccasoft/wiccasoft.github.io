@@ -16,8 +16,8 @@
     "playlists": [
       {
         "title": "Wicca Cyber Lounge Playlist",
-        "embedUrl": "https://www.youtube-nocookie.com/embed/videoseries?list=PL4fGSI1pDJn6jWpXwf89w4L8v-n11Q-2k&autoplay=1&origin=http://127.0.0.1:1337",
-        "watchUrl": "https://www.youtube.com/playlist?list=PL4fGSI1pDJn6jWpXwf89w4L8v-n11Q-2k"
+        "embedUrl": "https://www.youtube.com/watch?v=IFAN2qgcMAQ&list=RDIFAN2qgcMAQ&start_radio=1&autoplay=1&origin=http://127.0.0.1:1337",
+        "watchUrl": "https://www.youtube.com/watch?v=IFAN2qgcMAQ&list=RDIFAN2qgcMAQ&start_radio=1"
       }
     ]
   }
