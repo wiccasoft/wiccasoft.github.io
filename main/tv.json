@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "tv_channels": {
+    "global": [
+      {
+        "name": "BBC News",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/16niRr50-MS?autoplay=1&muted=0&playsinline=1&enablejsapi=1&origin=http://127.0.0.1:1337",
+        "watchUrl": "https://www.youtube.com/watch?v=16niRr50-MS"
+      },
+      {
+        "name": "Euronews English",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/pykpO5kQJ98?autoplay=1&muted=0&playsinline=1&enablejsapi=1&origin=http://127.0.0.1:1337",
+        "watchUrl": "https://www.youtube.com/watch?v=pykpO5kQJ98"
+      }
+    ],
+    "local": {
+      "TR": [
+        {
+          "name": "TRT Haber",
+          "embedUrl": "https://www.youtube-nocookie.com/embed/5-6X0tA-3E0?autoplay=1&muted=0&playsinline=1&enablejsapi=1&origin=http://127.0.0.1:1337",
+          "watchUrl": "https://www.youtube.com/watch?v=5-6X0tA-3E0"
+        },
+        {
+          "name": "NTV Canlı",
+          "embedUrl": "https://www.youtube-nocookie.com/embed/XEJ91T1U6v0?autoplay=1&muted=0&playsinline=1&enablejsapi=1&origin=http://127.0.0.1:1337",
+          "watchUrl": "https://www.youtube.com/watch?v=XEJ91T1U6v0"
+        },
+        {
+          "name": "CNN Türk",
+          "embedUrl": "https://www.youtube-nocookie.com/embed/vhW239lR4Y1?autoplay=1&muted=0&playsinline=1&enablejsapi=1&origin=http://127.0.0.1:1337",
+          "watchUrl": "https://www.youtube.com/watch?v=vhW239lR4Y1"
+        }
+      ]
+    }
+  }
+}
