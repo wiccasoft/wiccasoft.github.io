@@ -23,7 +23,7 @@
   {
     "id": "france24-en",
     "name": "France 24 English",
-    "streamUrl": "",
+    "streamUrl": "https://dash3.antik.sk/live/test_france24_eng/playlist.m3u8",
     "watchUrl": "https://www.youtube.com/@France24_en/streams"
   }
 ],
