@@ -9,6 +9,16 @@
         "streamUrl": "https://www.bloomberg.com/media-manifest/streams/eu.m3u8",
         "watchUrl": "https://www.bloomberg.com/live"
       },
+
+            {
+        "id": "bbc-world",
+        "name": "BBC World",
+        "logoUrl": "assets/bbc.png",
+        "streamUrl": "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/mobile_wifi_main_hd_abr_v2.m3u8",
+        "watchUrl": "https://www.bloomberg.com/live"
+      },
+
+      
       {
         "id": "cnbc-eu",
         "name": "CNBC eu",
