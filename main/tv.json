@@ -3,6 +3,20 @@
   "tv_channels": {
     "global": [
       {
+        "id": "bloomberg-us",
+        "name": "Bloomberg US",
+        "logoUrl": "assets/bloomberg.png",
+        "streamUrl": "https://www.bloomberg.com/media-manifest/streams/phoenix-us.m3u8",
+        "watchUrl": "https://www.bloomberg.com/live"
+      },
+      {
+        "id": "fox-livenow",
+        "name": "LiveNOW from FOX",
+        "logoUrl": "assets/fox.png",
+        "streamUrl": "https://fox-foxnewsnow-vizio.amagi.tv/playlist.m3u8",
+        "watchUrl": "https://www.livenowfox.com/"
+      },
+      {
         "id": "aljazeera-en",
         "name": "Al Jazeera English",
         "logoUrl": "assets/al-jazeera-logo.png",
