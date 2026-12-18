@@ -3,10 +3,17 @@
   "tv_channels": {
     "global": [
       {
-        "id": "bloomberg-us",
-        "name": "Bloomberg US",
+        "id": "bloomberg-eu",
+        "name": "Bloomberg eu",
         "logoUrl": "assets/bloomberg-markets.png",
-        "streamUrl": "https://www.bloomberg.com/media-manifest/streams/phoenix-us.m3u8",
+        "streamUrl": "https://www.bloomberg.com/media-manifest/streams/eu.m3u8",
+        "watchUrl": "https://www.bloomberg.com/live"
+      },
+            {
+        "id": "cnbc-eu",
+        "name": "CNBC eu",
+        "logoUrl": "assets/cnbc.png",
+        "streamUrl": "https://n-2-1.eu.cdn-redge.media/livehls/oeu/mt/live/cnbc_europe/live.livx/playlist.m3u8",
         "watchUrl": "https://www.bloomberg.com/live"
       },
       {
