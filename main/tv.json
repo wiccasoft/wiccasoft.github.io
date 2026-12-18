@@ -36,6 +36,20 @@
         "logoUrl": "assets/France_24.png",
         "streamUrl": "https://dash3.antik.sk/live/test_france24_eng/playlist.m3u8",
         "watchUrl": "https://www.youtube.com/@France24_en/streams"
+      },
+        {
+        "id": "nhk-world",
+        "name": "NHK World-Japan",
+        "logoUrl": "assets/nhk.png",
+        "streamUrl": "https://media-tyo.hls.nhkworld.jp/hls/w/live/master.m3u8",
+        "watchUrl": "https://www3.nhk.or.jp/nhkworld/en/live/"
+      },
+      {
+        "id": "cgtn-en",
+        "name": "CGTN English",
+        "logoUrl": "assets/cgtn.png",
+        "streamUrl": "https://news.cgtn.com/resource/live/english/cgtn-news.m3u8",
+        "watchUrl": "https://www.cgtn.com/tv"
       }
     ],
     "local": {
