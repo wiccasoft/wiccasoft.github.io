@@ -9,7 +9,7 @@
         "streamUrl": "https://www.bloomberg.com/media-manifest/streams/eu.m3u8",
         "watchUrl": "https://www.bloomberg.com/live"
       },
-            {
+      {
         "id": "cnbc-eu",
         "name": "CNBC eu",
         "logoUrl": "assets/cnbc.png",
@@ -58,6 +58,13 @@
         "streamUrl": "https://english-livebkali.cgtn.com/live/encgtn.m3u8",
         "watchUrl": "https://www.cgtn.com/tv"
       }
+      ,{
+  "id": "global-live-music-tv",
+  "name": "Live Music TV",
+  "logoUrl": "assets/music-tv.png",
+  "streamUrl": "",
+  "watchUrl": "https://www.youtube.com/results?search_query=live+music+tv+24/7"
+}
     ],
     "local": {
       "TR": [
