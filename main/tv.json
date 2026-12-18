@@ -4,19 +4,27 @@
     "global": [
       {
         "name": "Euronews English",
-        "streamUrl": "https://euronews-euronews-english-1-us.wurl.tv/playlist.m3u8",
-        "watchUrl": "https://www.youtube.com/watch?v=pykpO5kQJ98"
+        "streamUrl": "",
+        "watchUrl": "https://www.dailymotion.com/player/metadata/video/xc6d1nm"
       },
-      {
-        "name": "France 24 English",
-        "streamUrl": "https://static.france24.com/live/F24_EN_LO_HLS/live_tv-video=1000000.m3u8",
-        "watchUrl": "https://www.france24.com/en/live"
-      },
-      {
-        "name": "Al Jazeera English",
-        "streamUrl": "https://live-hls-web-aje.getaj.net/AJE/index.m3u8",
-        "watchUrl": "https://www.youtube.com/watch?v=gCNeDWCI0vo"
-      }
+     {
+      "id": "aljazeera-en",
+      "name": "Al Jazeera English",
+      "streamUrl": "",
+      "watchUrl": "https://www.aljazeera.com/live"
+    },
+    {
+      "id": "dw-news",
+      "name": "DW News",
+      "streamUrl": "",
+      "watchUrl": "https://www.dw.com/en/live-tv/s-100825"
+    },
+    {
+      "id": "france24-en",
+      "name": "France 24 English",
+      "streamUrl": "",
+      "watchUrl": "https://www.france24.com/en/live"
+    }
     ],
     "local": {
       "TR": [
