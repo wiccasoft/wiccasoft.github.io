@@ -12,7 +12,7 @@
       {
         "id": "fox-livenow",
         "name": "LiveNOW from FOX",
-        "logoUrl": "assets/fox.png",
+        "logoUrl": "assets/fox-news.png",
         "streamUrl": "https://fox-foxnewsnow-vizio.amagi.tv/playlist.m3u8",
         "watchUrl": "https://www.livenowfox.com/"
       },
