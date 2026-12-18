@@ -5,7 +5,7 @@
       {
         "id": "bloomberg-us",
         "name": "Bloomberg US",
-        "logoUrl": "assets/bloomberg-markets.jpg",
+        "logoUrl": "assets/bloomberg-markets.png",
         "streamUrl": "https://www.bloomberg.com/media-manifest/streams/phoenix-us.m3u8",
         "watchUrl": "https://www.bloomberg.com/live"
       },
