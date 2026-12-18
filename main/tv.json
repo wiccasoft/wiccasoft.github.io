@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.0",
   "tv_channels": {
     "global": [
       {
         "id": "bloomberg-us",
         "name": "Bloomberg US",
-        "logoUrl": "assets/bloomberg-markets.png",
+        "logoUrl": "assets/bloomberg-markets.jpg",
         "streamUrl": "https://www.bloomberg.com/media-manifest/streams/phoenix-us.m3u8",
         "watchUrl": "https://www.bloomberg.com/live"
       },
