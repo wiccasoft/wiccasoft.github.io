@@ -2,18 +2,17 @@
   "version": "1.0.5",
   "tv_channels": {
    "global": [
-
   {
     "id": "aljazeera-en",
     "name": "Al Jazeera English",
-    "streamUrl": "",
-    "watchUrl": "https://live-hls-web-aje.getaj.net/AJE/index.m3u8"
+    "streamUrl": "https://live-hls-web-aje.getaj.net/AJE/index.m3u8",
+    "watchUrl": "https://www.aljazeera.com/live"
   },
   {
     "id": "dw-news",
     "name": "DW News",
-    "streamUrl": "",
-    "watchUrl": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8"
+    "streamUrl": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8",
+    "watchUrl": "https://www.dw.com/en/live-tv/s-100825"
   },
   {
     "id": "france24-en",
