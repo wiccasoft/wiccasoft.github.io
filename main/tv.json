@@ -112,10 +112,51 @@
           "streamUrl": " https://dogus.daioncdn.net/kralpoptv/kralpoptv.m3u8?app=kralpoptv_web",
           "watchUrl": "https://www.youtube.com/c/euronewsTr/live"
         }
-
-
        
       ],
+
+      "IT": [
+  {
+    "id": "rai-news-24",
+    "name": "Rai News 24",
+    "logoUrl": "assets/fox-news.png",
+    "streamUrl": "https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/rai_news_24/live.livx/playlist.m3u8",
+    "watchUrl": "https://www.rainews.it/diretta"
+  },
+          {
+    "id": "rai-1",
+    "name": "Rai 1",
+    "logoUrl": "assets/fox-news.png",
+    "streamUrl": "http://team-tv.co:81/rai1/index.m3u8",
+    "watchUrl": "https://www.rainews.it/diretta"
+  },
+
+        
+  {
+    "id": "tg24-it",
+    "name": "Sky TG24",
+    "logoUrl": "assets/fox-news.png",
+    "streamUrl": "https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/tgcom24/live.livx/playlist.m3u8",
+    "watchUrl": "https://video.sky.it/ dirette"
+  },
+  {
+    "id": "trspr-it",
+    "name": "TR SPORT",
+    "logoUrl": "assets/fox-news.png",
+    "streamUrl": "https://livetr.teleromagna.it/mia/live/playlist.m3u8",
+    "watchUrl": "https://www.tgcom24.mediaset.it/diretta/"
+  },
+    {
+    "id": "Str5-it",
+    "name": "Stereo 5 TV",
+    "logoUrl": "assets/fox-news.png",
+    "streamUrl": "https://stream1.aswifi.it/stereo5/live/index.m3u8",
+    "watchUrl": "https://www.tgcom24.mediaset.it/diretta/"
+  }
+
+       
+],
+      
       "IN": [
         {
           "id": "tv9-bharatvarsh",
