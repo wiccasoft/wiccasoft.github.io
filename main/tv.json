@@ -13,7 +13,7 @@
             {
         "id": "bbc-world",
         "name": "BBC World",
-        "logoUrl": "assets/bbc.png",
+        "logoUrl": "assets/BBC_World_News.png",
         "streamUrl": "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/mobile_wifi_main_hd_abr_v2.m3u8",
         "watchUrl": "https://www.bloomberg.com/live"
       },
@@ -68,13 +68,7 @@
         "streamUrl": "https://english-livebkali.cgtn.com/live/encgtn.m3u8",
         "watchUrl": "https://www.cgtn.com/tv"
       }
-      ,{
-  "id": "global-live-music-tv",
-  "name": "Live Music TV",
-  "logoUrl": "assets/music-tv.png",
-  "streamUrl": "",
-  "watchUrl": "https://www.youtube.com/results?search_query=live+music+tv+24/7"
-}
+
     ],
     "local": {
       "TR": [
