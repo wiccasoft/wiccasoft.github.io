@@ -2,12 +2,7 @@
   "version": "1.0.4",
   "tv_channels": {
    "global": [
-  {
-    "id": "euronews-en",
-    "name": "Euronews English",
-    "streamUrl": "",
-    "watchUrl": "https://www.youtube.com/channel/UCSrZ3UV4jOidv8ppoVuvW9Q/live"
-  },
+
   {
     "id": "aljazeera-en",
     "name": "Al Jazeera English",
