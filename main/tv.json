@@ -61,6 +61,15 @@
           "streamUrl": "https://tv-trthaber.medya.trt.com.tr/master.m3u8",
           "watchUrl": "https://www.youtube.com/channel/UC5Gk679Z_4Qy91T1U6v0KFA/live"
         },
+
+         {
+          "id": "TRT-bel-TR",
+          "name": "TRT Haber",
+          "logoUrl": "assets/fox-news.png",
+          "streamUrl": "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8",
+          "watchUrl": ""
+        },
+
         {
           "id": "ATV-TR",
           "name": "ATV Canlı",
