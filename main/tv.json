@@ -5,18 +5,21 @@
   {
     "id": "aljazeera-en",
     "name": "Al Jazeera English",
+    "logoUrl": "assets/al-jazeera-logo.png"
     "streamUrl": "https://live-hls-web-aje-fa.thehlive.com/AJE/index.m3u8",
     "watchUrl": "https://www.aljazeera.com/live"
   },
   {
     "id": "dw-news",
     "name": "DW News",
+    "logoUrl": "assets/deutschewelle.png"
     "streamUrl": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8",
     "watchUrl": "https://www.dw.com/en/live-tv/s-100825"
   },
   {
     "id": "france24-en",
-    "name": "France 24 English",
+    "name": "France 24 English"
+     "logoUrl": "assets/,France_24.png"
     "streamUrl": "https://dash3.antik.sk/live/test_france24_eng/playlist.m3u8",
     "watchUrl": "https://www.youtube.com/@France24_en/streams"
   }
