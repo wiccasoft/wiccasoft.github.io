@@ -60,6 +60,11 @@
           "watchUrl": "https://www.youtube.com/channel/UC5Gk679Z_4Qy91T1U6v0KFA/live"
         },
         {
+          "name": "ATV Canlı",
+          "streamUrl": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_360p.m3u8",
+          "watchUrl": "https://www.youtube.com/@atvturkiye/streams"
+        },
+        {
           "name": "NTV Canlı",
           "streamUrl": "https://live.ntv.com.tr/ntv/live/playlist.m3u8",
           "watchUrl": "https://www.youtube.com/c/NTV/live"
