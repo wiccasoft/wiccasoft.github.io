@@ -11,13 +11,24 @@
         { "id": "c2", "title": "Moonlight Sonata (Adagio)", "artist": "L.v. Beethoven", "videoId": "4Tr0otuiQuU" }
       ]
     },
+
+     {
+      "id": "dark jazz",
+      "label": "dark jazz",
+      "era": "1970s",
+      "tracks": [
+        { "id": "j1", "title": "Marquee Moon", "artist": "Television", "videoId": "EOtzIAv_o_M" },
+        { "id": "j2", "title": "La Villa Strangiato", "artist": "Rush", "videoId": "YQPHsONF_tE" }
+      ]
+    },
+    
     {
       "id": "inst-70s",
       "label": "70s Rock Inst",
       "era": "1970s",
       "tracks": [
-        { "id": "r1", "title": "Marquee Moon", "artist": "Television", "videoId": "jlbunmCbReE" },
-        { "id": "r2", "title": "La Villa Strangiato", "artist": "Rush", "videoId": "YQPHsONF_tE" }
+        { "id": "r1", "title": "Dark Jazz & Downtempo Trip Hop :: Deep Bass and Slow Beats for Dark Rooms", "artist": "Television", "videoId": "jlbunmCbReE" },
+        { "id": "r2", "title": "Dubai’s Hottest Party Vibes / Tori levett @Boatriders @technoandchill", "artist": "/Tori levett", "videoId": "Ix5xVIWhlbQ" }
       ]
     },
     {
