@@ -17,8 +17,8 @@
       "label": "dark jazz",
       "era": "1970s",
       "tracks": [
-        { "id": "j1", "title": "Marquee Moon", "artist": "Television", "videoId": "EOtzIAv_o_M" },
-        { "id": "j2", "title": "La Villa Strangiato", "artist": "Rush", "videoId": "YQPHsONF_tE" }
+        { "id": "j1", "title": "Dark Jazz & Downtempo Trip Hop :: Deep Bass and Slow Beats for Dark Roomsn", "artist": "VELVET STATIC", "videoId": "EOtzIAv_o_M" },
+        { "id": "j2", "title": "Dubai’s Hottest Party Vibes / Tori levett @Boatriders @technoandchill", "artist": "Rush", "videoId": "YQPHsONF_tE" }
       ]
     },
     
@@ -28,7 +28,7 @@
       "era": "1970s",
       "tracks": [
         { "id": "r1", "title": "Dark Jazz & Downtempo Trip Hop :: Deep Bass and Slow Beats for Dark Rooms", "artist": "Television", "videoId": "jlbunmCbReE" },
-        { "id": "r2", "title": "Dubai’s Hottest Party Vibes / Tori levett @Boatriders @technoandchill", "artist": "/Tori levett", "videoId": "Ix5xVIWhlbQ" }
+        { "id": "r2", "title": "Dubai’s Hottest Party Vibes / Tori levett @Boatriders @technoandchill", "artist": "Tori levettt", "videoId": "Ix5xVIWhlbQ" }
       ]
     },
     {
