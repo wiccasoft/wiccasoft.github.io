@@ -1,0 +1,52 @@
+{
+  "version": "1.1.0",
+  "title": "Wicca wPlay",
+  "collections": [
+    {
+      "id": "classical",
+      "label": "Classical",
+      "era": "Pre-1990",
+      "tracks": [
+        { "id": "c1", "title": "Cello Suite No. 1 in G Major", "artist": "J.S. Bach", "videoId": "mGQLXRTl3Z0" },
+        { "id": "c2", "title": "Moonlight Sonata (Adagio)", "artist": "L.v. Beethoven", "videoId": "4Tr0otuiQuU" }
+      ]
+    },
+    {
+      "id": "inst-70s",
+      "label": "70s Rock Inst",
+      "era": "1970s",
+      "tracks": [
+        { "id": "r1", "title": "Marquee Moon", "artist": "Television", "videoId": "jlbunmCbReE" },
+        { "id": "r2", "title": "La Villa Strangiato", "artist": "Rush", "videoId": "YQPHsONF_tE" }
+      ]
+    },
+    {
+      "id": "alt-rock",
+      "label": "Alternative Rock",
+      "era": "1980s–1990",
+      "tracks": [
+        { "id": "a1", "title": "How Soon Is Now?", "artist": "The Smiths", "videoId": "hnpILIIo9ek" },
+        { "id": "a2", "title": "Just Like Heaven", "artist": "The Cure", "videoId": "n3nPiA46A94" },
+        { "id": "a3", "title": "Debaser", "artist": "Pixies", "videoId": "PVyS9JwtIqo" }
+      ]
+    },
+    {
+      "id": "blues",
+      "label": "Blues",
+      "era": "Classic / Pre-1990",
+      "tracks": [
+        { "id": "bl1", "title": "The Thrill Is Gone", "artist": "B.B. King & Eric Clapton", "videoId": "4fk2prKnYnI" },
+        { "id": "bl2", "title": "Pride and Joy", "artist": "Stevie Ray Vaughan", "videoId": "wVjdMLAMbM0" }
+      ]
+    },
+    {
+      "id": "smooth-jazz",
+      "label": "Smooth Jazz",
+      "era": "Pre-1990",
+      "tracks": [
+        { "id": "sj1", "title": "Breezin'", "artist": "George Benson", "videoId": "5QjTK0pL1go" },
+        { "id": "sj2", "title": "Mister Magic", "artist": "Grover Washington Jr.", "videoId": "W83M4kP_4Kk" }
+      ]
+    }
+  ]
+}
