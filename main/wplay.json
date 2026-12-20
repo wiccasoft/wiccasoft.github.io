@@ -1,5 +1,5 @@
 {
-  "version": "0.0.5",
+  "version": "0.0.6",
   "title": "Wicca wPlay",
   "collections": [
 
@@ -8,7 +8,7 @@
       "label": "global news",
       "era": "now",
       "tracks": [
-        { "id": "n0", "title": "THE CARTERS - APESHIT", "artist": "Beyonce", "videoId": "kbMqWXnpXc" },
+        { "id": "n0", "title": "Gwen Stefani - Christmas Eve (Live On The Today Show/2017)", "artist": "Gwen Stefani", "videoId": "FvPW3Ui_r5g" },
         { "id": "n1", "title": "Ntv canlı yayın", "artist": "NTV", "videoId": "pqq5c6k70kk" },
         { "id": "n2", "title": "🔴 Al Jazeera English | Live", "artist": "Al Jazeera", "videoId": "gCNeDWCI0vo" },
         { "id": "n3", "title": "🔴 CNN Headlines: 24/7 Live News", "artist": "CNN", "videoId": "GotlA1KKWoo" },
