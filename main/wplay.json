@@ -1,5 +1,5 @@
 {
-  "version": "0.0.4",
+  "version": "0.0.5",
   "title": "Wicca wPlay",
   "collections": [
 
@@ -8,14 +8,14 @@
       "label": "global news",
       "era": "now",
       "tracks": [
-        { "id": "nz", "title": "THE CARTERS - APESHIT", "artist": "Beyonce", "videoId": "kbMqWXnpXc" },
-        { "id": "n0", "title": "Ntv canlı yayın", "artist": "NTV", "videoId": "pqq5c6k70kk" },
-        { "id": "n1", "title": "🔴 Al Jazeera English | Live", "artist": "Al Jazeera", "videoId": "gCNeDWCI0vo" },
-        { "id": "n2", "title": "🔴 CNN Headlines: 24/7 Live News", "artist": "CNN", "videoId": "GotlA1KKWoo" },
-        { "id": "n3", "title": "🔴 Sky News live", "artist": "SKY", "videoId": "53SxFKpbKDE" },
-        { "id": "n4", "title": "🔴 DW News livestream | Headline news from around the world", "artist": "DW", "videoId": "LuKwFajn37U" },
-        { "id": "n5", "title": "🔴 GB News: Watch GB News LIVE and FREE 24/7", "artist": "GB", "videoId": "EDbWwVR7i9Q" },
-        { "id": "n6", "title": "🔴 RANCE 24 English – International Breaking News & Top stories", "artist": "FR", "videoId": "HvZt-nh9sGg" }      
+        { "id": "n0", "title": "THE CARTERS - APESHIT", "artist": "Beyonce", "videoId": "kbMqWXnpXc" },
+        { "id": "n1", "title": "Ntv canlı yayın", "artist": "NTV", "videoId": "pqq5c6k70kk" },
+        { "id": "n2", "title": "🔴 Al Jazeera English | Live", "artist": "Al Jazeera", "videoId": "gCNeDWCI0vo" },
+        { "id": "n3", "title": "🔴 CNN Headlines: 24/7 Live News", "artist": "CNN", "videoId": "GotlA1KKWoo" },
+        { "id": "n4", "title": "🔴 Sky News live", "artist": "SKY", "videoId": "53SxFKpbKDE" },
+        { "id": "n5", "title": "🔴 DW News livestream | Headline news from around the world", "artist": "DW", "videoId": "LuKwFajn37U" },
+        { "id": "n6", "title": "🔴 GB News: Watch GB News LIVE and FREE 24/7", "artist": "GB", "videoId": "EDbWwVR7i9Q" },
+        { "id": "n7", "title": "🔴 RANCE 24 English – International Breaking News & Top stories", "artist": "FR", "videoId": "HvZt-nh9sGg" }      
       ]
     },
     {
