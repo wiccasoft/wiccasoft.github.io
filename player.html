@@ -10,11 +10,51 @@
 <body>
   <iframe id="yt" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
   <script>
+    const yt = document.getElementById('yt');
     const id = new URLSearchParams(location.search).get('v');
+    let isPlaying = Boolean(id);
+
     if (id) {
-      document.getElementById('yt').src =
-        `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
+      const origin = encodeURIComponent(location.origin || 'https://wiccasoft.xyz');
+      yt.src =
+        `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${origin}`;
     }
+
+    function sendYtCommand(func) {
+      if (!yt || !yt.contentWindow) return;
+      yt.contentWindow.postMessage(
+        JSON.stringify({ event: 'command', func, args: [] }),
+        '*'
+      );
+    }
+
+    window.addEventListener('message', (event) => {
+      let data = event.data;
+      if (typeof data === 'string') {
+        try { data = JSON.parse(data); } catch (_) { return; }
+      }
+      if (!data || data.source !== 'wicca-host') return;
+
+      if (data.cmd === 'pause') {
+        sendYtCommand('pauseVideo');
+        isPlaying = false;
+      } else if (data.cmd === 'play') {
+        sendYtCommand('playVideo');
+        isPlaying = true;
+      } else if (data.cmd === 'toggle') {
+        if (isPlaying) {
+          sendYtCommand('pauseVideo');
+          isPlaying = false;
+        } else {
+          sendYtCommand('playVideo');
+          isPlaying = true;
+        }
+      }
+
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ source: 'wicca-player', playing: isPlaying }, '*');
+      }
+    });
   </script>
 </body>
 </html>
