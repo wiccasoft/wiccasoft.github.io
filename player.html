@@ -55,6 +55,24 @@
         window.parent.postMessage({ source: 'wicca-player', playing: isPlaying }, '*');
       }
     });
+
+
+
+    function onPlayerStateChange(event) {
+  if (event.data === 0) { // 0 = YT.PlayerState.ENDED (Video Bitti!)
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ source: 'wicca-player', event: 'ended', state: 0, playing: false }, '*');
+    }
+  } else if (event.data === 1) { // 1 = PLAYING (Oynatılıyor)
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ source: 'wicca-player', event: 'playing', state: 1, playing: true }, '*');
+    }
+  } else if (event.data === 2) { // 2 = PAUSED (Duraklatıldı)
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ source: 'wicca-player', event: 'paused', state: 2, playing: false }, '*');
+    }
+  }
+}
   </script>
 </body>
 </html>
