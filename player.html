@@ -4,28 +4,59 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
     html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; }
-    iframe { width:100%; height:100%; border:none; }
+    #yt, iframe { width:100%; height:100%; border:none; }
   </style>
 </head>
 <body>
-  <iframe id="yt" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+  <div id="yt"></div>
   <script>
-    const yt = document.getElementById('yt');
     const id = new URLSearchParams(location.search).get('v');
+    let player = null;
     let isPlaying = Boolean(id);
 
-    if (id) {
-      const origin = encodeURIComponent(location.origin || 'https://wiccasoft.xyz');
-      yt.src =
-        `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${origin}`;
+    function postToParent(payload) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ source: 'wicca-player', ...payload }, '*');
+      }
     }
 
-    function sendYtCommand(func) {
-      if (!yt || !yt.contentWindow) return;
-      yt.contentWindow.postMessage(
-        JSON.stringify({ event: 'command', func, args: [] }),
-        '*'
-      );
+    function onPlayerStateChange(event) {
+      if (event.data === 0) {
+        isPlaying = false;
+        postToParent({ event: 'ended', state: 0, playing: false });
+      } else if (event.data === 1) {
+        isPlaying = true;
+        postToParent({ event: 'playing', state: 1, playing: true });
+      } else if (event.data === 2) {
+        isPlaying = false;
+        postToParent({ event: 'paused', state: 2, playing: false });
+      }
+    }
+
+    function onPlayerError(event) {
+      postToParent({ event: 'error', code: event.data, playing: false });
+    }
+
+    function onYouTubeIframeAPIReady() {
+      if (!id) return;
+      player = new YT.Player('yt', {
+        videoId: id,
+        playerVars: {
+          autoplay: 1,
+          playsinline: 1,
+          rel: 0,
+          modestbranding: 1,
+          enablejsapi: 1,
+          origin: location.origin || 'https://wiccasoft.xyz'
+        },
+        events: {
+          onReady: (e) => {
+            try { e.target.playVideo(); } catch (_) {}
+          },
+          onStateChange: onPlayerStateChange,
+          onError: onPlayerError
+        }
+      });
     }
 
     window.addEventListener('message', (event) => {
@@ -33,46 +64,36 @@
       if (typeof data === 'string') {
         try { data = JSON.parse(data); } catch (_) { return; }
       }
-      if (!data || data.source !== 'wicca-host') return;
+      if (!data || data.source !== 'wicca-host' || !player) return;
 
-      if (data.cmd === 'pause') {
-        sendYtCommand('pauseVideo');
-        isPlaying = false;
-      } else if (data.cmd === 'play') {
-        sendYtCommand('playVideo');
-        isPlaying = true;
-      } else if (data.cmd === 'toggle') {
-        if (isPlaying) {
-          sendYtCommand('pauseVideo');
+      try {
+        if (data.cmd === 'pause') {
+          player.pauseVideo();
           isPlaying = false;
-        } else {
-          sendYtCommand('playVideo');
+        } else if (data.cmd === 'play') {
+          player.playVideo();
+          isPlaying = true;
+        } else if (data.cmd === 'toggle') {
+          if (isPlaying) {
+            player.pauseVideo();
+            isPlaying = false;
+          } else {
+            player.playVideo();
+            isPlaying = true;
+          }
+        } else if (data.cmd === 'replay') {
+          player.seekTo(0, true);
+          player.playVideo();
           isPlaying = true;
         }
-      }
+      } catch (_) {}
 
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ source: 'wicca-player', playing: isPlaying }, '*');
-      }
+      postToParent({ playing: isPlaying });
     });
 
-
-
-    function onPlayerStateChange(event) {
-  if (event.data === 0) { // 0 = YT.PlayerState.ENDED (Video Bitti!)
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ source: 'wicca-player', event: 'ended', state: 0, playing: false }, '*');
-    }
-  } else if (event.data === 1) { // 1 = PLAYING (Oynatılıyor)
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ source: 'wicca-player', event: 'playing', state: 1, playing: true }, '*');
-    }
-  } else if (event.data === 2) { // 2 = PAUSED (Duraklatıldı)
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ source: 'wicca-player', event: 'paused', state: 2, playing: false }, '*');
-    }
-  }
-}
+    const apiTag = document.createElement('script');
+    apiTag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(apiTag);
   </script>
 </body>
 </html>
