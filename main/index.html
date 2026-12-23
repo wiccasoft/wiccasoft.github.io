@@ -1310,18 +1310,8 @@
     <!-- 4. MUSIC PANEL -->
     <div id="panelMusic" class="wicca-tab-panel">
       <div class="music-card">
-        <div class="music-mode-bar">
-          <button type="button" class="music-mode-btn active" id="btnMusicModeLofi" onclick="setWiccaMusicMode('lofi')">
-            <img src="http://127.0.0.1:1337/drawable/music.png" alt="" onerror="this.src='../drawable/music.png'" />
-            <span>Chill & Lofi</span>
-          </button>
-          <button type="button" class="music-mode-btn" id="btnMusicModePlayer" onclick="setWiccaMusicMode('player')">
-            <img src="http://127.0.0.1:1337/drawable/player.png" alt="" onerror="this.src='../drawable/player.png'" />
-            <span>Music Player</span>
-          </button>
-        </div>
         <div id="musicContentArea">
-          <!-- Music content loaded via JS -->
+          <!-- Music Player loaded directly via JS -->
         </div>
       </div>
     </div>
@@ -1494,7 +1484,10 @@
           musicIframe.dataset.savedSrc = musicIframe.src;
           musicIframe.src = "about:blank";
         }
-      } else {
+      } else if (tabName === "music") {
+        if (typeof renderWMusicPlayerUI === "function") {
+          renderWMusicPlayerUI();
+        }
         const musicIframe = document.querySelector("#musicContentArea iframe");
         if (musicIframe && musicIframe.dataset.savedSrc && musicIframe.src === "about:blank") {
           musicIframe.src = musicIframe.dataset.savedSrc;
@@ -2868,7 +2861,7 @@
         iframeEl.style.maxHeight = isShorts ? "none" : "";
         iframeEl.style.height = "100%";
         iframeEl.style.width = "100%";
-        iframeEl.src = `https://wiccasoft.xyz/player.html?v=${encodeURIComponent(videoId)}`;
+        iframeEl.src = `https://wiccasoft.xyz/player.html?v=${encodeURIComponent(videoId)}&ch=tv`;
       }
     }
 
@@ -2969,7 +2962,8 @@
 
       if (isEnded) {
         console.log("[WICCA_AUTOPLAY] Video bitti sinyali alındı!");
-        if (currentActiveTab === "music" && document.getElementById("btnMusicModePlayer")?.classList.contains("active")) {
+        const targetChannel = data.channel || (currentActiveTab === "music" ? "music" : "tv");
+        if (targetChannel === "music" && document.getElementById("btnMusicModePlayer")?.classList.contains("active")) {
           stepWMusicTrack(1);
         } else {
           stepWPlayTrack(1);
@@ -3007,7 +3001,7 @@
       }
       const curTrack = wPlayState.currentTrack;
       if (iframe && curTrack && curTrack.videoId) {
-        iframe.src = `https://wiccasoft.xyz/player.html?v=${encodeURIComponent(curTrack.videoId)}&ts=${Date.now()}`;
+        iframe.src = `https://wiccasoft.xyz/player.html?v=${encodeURIComponent(curTrack.videoId)}&ch=tv&ts=${Date.now()}`;
       }
     }
 
@@ -3169,7 +3163,7 @@
 
       await refreshWMusicCatalog();
       wMusicState.isInitialized = true;
-      setWiccaMusicMode("lofi");
+      setWiccaMusicMode("player");
     }
 
     function selectWMusicCollection(colId) {
@@ -3193,7 +3187,7 @@
 
       const frame = document.getElementById("wmusicIframePlayer");
       if (frame) {
-        frame.src = `https://wiccasoft.xyz/player.html?v=${encodeURIComponent(track.videoId)}`;
+        frame.src = `https://wiccasoft.xyz/player.html?v=${encodeURIComponent(track.videoId)}&ch=music`;
       }
     }
 
@@ -3259,7 +3253,7 @@
         <div style="display:flex; flex-direction:column; gap:10px;">
           <div class="tv-player-wrap" style="display:block; min-height:200px;">
             <iframe id="wmusicIframePlayer"
-              src="${escapeHtml(currentSrc && currentSrc !== "about:blank" ? currentSrc : `https://wiccasoft.xyz/player.html?v=${encodeURIComponent(curVideoId)}`)}"
+              src="${escapeHtml(currentSrc && currentSrc !== "about:blank" ? currentSrc : `https://wiccasoft.xyz/player.html?v=${encodeURIComponent(curVideoId)}&ch=music`)}"
               referrerpolicy="strict-origin-when-cross-origin"
               allow="autoplay; encrypted-media; picture-in-picture"
               allowfullscreen
