@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
     html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; }
-    #yt, iframe { width:100%; height:100%; border:none; }
+    #yt, iframe, audio { width:100%; height:100%; border:none; }
   </style>
 </head>
 <body>
@@ -13,13 +13,45 @@
     const params = new URLSearchParams(location.search);
     const id = params.get('v');
     const channel = params.get('ch') || 'tv';
+    const audioUrl = params.get('audio');
     let player = null;
-    let isPlaying = Boolean(id);
+    let audioEl = null;
+    let isPlaying = Boolean(audioUrl || id);
 
     function postToParent(payload) {
       if (window.parent && window.parent !== window) {
         window.parent.postMessage({ source: 'wicca-player', channel, ...payload }, '*');
       }
+    }
+
+    function initAudioMode(src) {
+      const host = document.getElementById('yt');
+      if (host) host.remove();
+      audioEl = document.createElement('audio');
+      audioEl.src = src;
+      audioEl.autoplay = true;
+      audioEl.playsInline = true;
+      audioEl.preload = 'auto';
+      audioEl.style.cssText = 'position:fixed;inset:0;opacity:0;pointer-events:none;';
+      document.body.appendChild(audioEl);
+
+      audioEl.addEventListener('play', () => {
+        isPlaying = true;
+        postToParent({ event: 'playing', state: 1, playing: true });
+      });
+      audioEl.addEventListener('pause', () => {
+        isPlaying = false;
+        postToParent({ event: 'paused', state: 2, playing: false });
+      });
+      audioEl.addEventListener('ended', () => {
+        isPlaying = false;
+        postToParent({ event: 'ended', state: 0, playing: false });
+      });
+      audioEl.addEventListener('error', () => {
+        isPlaying = false;
+        postToParent({ event: 'error', code: -1, playing: false });
+      });
+      audioEl.play().catch(() => {});
     }
 
     function onPlayerStateChange(event) {
@@ -72,37 +104,45 @@
       if (typeof data === 'string') {
         try { data = JSON.parse(data); } catch (_) { return; }
       }
-      if (!data || data.source !== 'wicca-host' || !player) return;
+      if (!data || data.source !== 'wicca-host') return;
 
       try {
-        if (data.cmd === 'pause') {
-          player.pauseVideo();
-          isPlaying = false;
-        } else if (data.cmd === 'play') {
-          player.playVideo();
-          isPlaying = true;
-        } else if (data.cmd === 'toggle') {
-          if (isPlaying) {
-            player.pauseVideo();
-            isPlaying = false;
-          } else {
+        if (audioEl) {
+          if (data.cmd === 'pause') { audioEl.pause(); isPlaying = false; }
+          else if (data.cmd === 'play') { audioEl.play().catch(() => {}); isPlaying = true; }
+          else if (data.cmd === 'toggle') {
+            if (audioEl.paused) { audioEl.play().catch(() => {}); isPlaying = true; }
+            else { audioEl.pause(); isPlaying = false; }
+          } else if (data.cmd === 'replay') {
+            audioEl.currentTime = 0;
+            audioEl.play().catch(() => {});
+            isPlaying = true;
+          }
+        } else if (player) {
+          if (data.cmd === 'pause') { player.pauseVideo(); isPlaying = false; }
+          else if (data.cmd === 'play') { player.playVideo(); isPlaying = true; }
+          else if (data.cmd === 'toggle') {
+            if (isPlaying) { player.pauseVideo(); isPlaying = false; }
+            else { player.playVideo(); isPlaying = true; }
+          } else if (data.cmd === 'replay') {
+            player.seekTo(0, true);
             player.playVideo();
             isPlaying = true;
           }
-        } else if (data.cmd === 'replay') {
-          player.seekTo(0, true);
-          player.playVideo();
-          isPlaying = true;
         }
       } catch (_) {}
 
       postToParent({ playing: isPlaying });
     });
 
-    const apiTag = document.createElement('script');
-    apiTag.src = 'https://www.youtube.com/iframe_api';
-    document.head.appendChild(apiTag);
-    if (window.YT && window.YT.Player) initPlayer();
+    if (channel === 'music' && audioUrl) {
+      initAudioMode(audioUrl);
+    } else {
+      const apiTag = document.createElement('script');
+      apiTag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(apiTag);
+      if (window.YT && window.YT.Player) initPlayer();
+    }
   </script>
 </body>
 </html>
