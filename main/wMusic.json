@@ -1,0 +1,32 @@
+{
+  "version": "1.0.0",
+  "title": "Wicca wMusic",
+  "collections": [
+    {
+      "id": "music-lounge",
+      "label": "Lounge & Jazz",
+      "tracks": [
+        {
+          "id": "m1",
+          "title": "Smooth Operator",
+          "artist": "Sade",
+          "videoId": "4TYv2PhG89A",
+          "isShorts": false
+        }
+      ]
+    },
+    {
+      "id": "music-classical",
+      "label": "Classical",
+      "tracks": [
+        {
+          "id": "m2",
+          "title": "Cello Suite No. 1 in G Major",
+          "artist": "J.S. Bach",
+          "videoId": "mGQLXRTl3Z0",
+          "isShorts": false
+        }
+      ]
+    }
+  ]
+}
