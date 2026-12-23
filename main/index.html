@@ -422,20 +422,20 @@
       margin-top: 6px;
     }
 
-.fav-dock {
-  display: flex !important;
-  flex-direction: row !important;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-  white-space: nowrap !important;
-  -webkit-overflow-scrolling: touch !important;
-  touch-action: pan-x !important;
-  scrollbar-width: none;
-}
+    .fav-dock {
+      display: flex !important;
+      flex-direction: row !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      white-space: nowrap !important;
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: pan-x !important;
+      scrollbar-width: none;
+    }
 
-.fav-dock::-webkit-scrollbar {
-  display: none;
-}
+    .fav-dock::-webkit-scrollbar {
+      display: none;
+    }
 
     .fav-dock .fav-item {
       flex: 0 0 68px;
@@ -561,13 +561,539 @@
       gap: 8px;
       margin-top: 4px;
     }
+
+    /* 🛸 5 SEKMELİ KONSOL SEKMELERİ */
+    .wicca-tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      margin: 10px 0 6px 0;
+      padding: 5px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .wicca-tabs-bar::-webkit-scrollbar { display: none; }
+
+    .wicca-tab-btn {
+      flex: 1;
+      min-width: 52px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      position: relative;
+      user-select: none;
+    }
+
+    .wicca-tab-btn:active {
+      transform: scale(0.94);
+    }
+
+    .wicca-tab-btn.active {
+      background: var(--surface-elevated);
+      border-color: transparent;
+      color: var(--accent);
+      box-shadow: none;
+    }
+
+    .wicca-tab-icon {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      filter: grayscale(80%) opacity(0.7);
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    .wicca-tab-btn.active .wicca-tab-icon {
+      filter: none;
+      transform: scale(1.08);
+    }
+
+    .wicca-tab-live-badge {
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+
+    .mini-radio-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      background: rgba(248, 113, 113, 0.15);
+      color: #f87171;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mini-radio-close-btn:active {
+      transform: scale(0.9);
+      background: rgba(248, 113, 113, 0.3);
+    }
+
+    .mini-radio-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .mini-radio-info img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+    }
+
+    .mini-radio-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .mini-radio-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-radio-sub {
+      font-size: 0.68rem;
+      color: #4ade80;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-radio-controls button {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+      color: #120e1f;
+      font-size: 0.9rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* 📺 / 📻 / 🎵 / ♟️ SEKMELERİN İÇERİK PANELLERİ */
+    .wicca-tab-panel {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wicca-tab-panel.active {
+      display: flex;
+    }
+
+    /* 📻 RADYO KARTI STİLLERİ */
+    .radio-card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .radio-now-playing {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--surface-border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .radio-cover {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: #1e1b2e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .radio-cover img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+    .radio-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .radio-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .radio-genre {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .radio-btn-play {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+      color: #120e1f;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+    .radio-btn-play:active { transform: scale(0.92); }
+    .radio-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 8px;
+    }
+    .radio-station-chip {
+      background: var(--surface-elevated);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      text-align: left;
+      align-items: flex-start;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .radio-station-chip:active { transform: scale(0.97); }
+    .radio-station-chip.playing {
+      border-color: var(--accent);
+      background: rgba(169, 139, 255, 0.1);
+      box-shadow: none;
+    }
+    .radio-station-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: left !important;
+      display: block !important;
+    }
+    .radio-station-tag {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-align: left !important;
+      display: block !important;
+    }
+    #tvChannelList .radio-station-chip {
+      text-align: left !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+    }
+    .radio-mode-btn {
+      padding: 4px 10px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .radio-mode-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(169, 139, 255, 0.1);
+    }
+
+    /* 📺 LIVE TV STİLLERİ */
+    .tv-card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tv-player-wrap {
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: linear-gradient(135deg, #120e21 0%, #231b3d 50%, #17122a 100%);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(169, 139, 255, 0.35);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(169, 139, 255, 0.1);
+      position: relative;
+    }
+    .tv-player-wrap iframe, .tv-player-wrap video {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .tv-channels-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+      padding: 6px 0 75px;
+    }
+    .tv-channel-btn {
+      width: 54px;
+      height: 54px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--surface-border);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      user-select: none;
+      padding: 6px;
+    }
+    .tv-channel-btn:active {
+      transform: scale(0.92);
+    }
+    .tv-channel-btn.active {
+      background: rgba(169, 139, 255, 0.18);
+      border-color: var(--accent);
+      box-shadow: 0 0 10px rgba(169, 139, 255, 0.35);
+    }
+    .tv-channel-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+
+    .tv-close-overlay-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 25;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      background: rgba(20, 18, 29, 0.85);
+      color: #f87171;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+      transition: all 0.15s ease;
+      backdrop-filter: blur(4px);
+    }
+    .tv-close-overlay-btn:active {
+      transform: scale(0.9);
+      background: rgba(248, 113, 113, 0.3);
+    }
+
+    @media (orientation: landscape) {
+      .tv-player-wrap {
+        max-height: 82vh !important;
+        height: 82vh !important;
+      }
+      .tv-player-wrap video, .tv-player-wrap iframe {
+        max-height: 82vh !important;
+        height: 82vh !important;
+        object-fit: contain;
+      }
+    }
+
+    /* 🎵 MUSIC STİLLERİ */
+    .music-card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .music-mode-bar {
+      display: flex;
+      gap: 8px;
+    }
+    .music-mode-btn {
+      flex: 1;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .music-mode-btn img { width: 18px; height: 18px; object-fit: contain; }
+    .music-mode-btn.active {
+      background: var(--surface-elevated);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ♟️ SATRANÇ / CHESS STİLLERİ */
+    .chess-card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .chess-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chess-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chess-title img { width: 22px; height: 22px; }
+    .chess-mode-select {
+      display: flex;
+      gap: 6px;
+    }
+    .chess-mode-btn {
+      padding: 4px 10px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .chess-mode-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(169,139,255,0.1);
+    }
+    .chess-board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      width: min(100%, 320px);
+      aspect-ratio: 1;
+      border: 2px solid var(--surface-border);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    }
+    .chess-sq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      user-select: none;
+      cursor: pointer;
+      position: relative;
+    }
+    .chess-sq.light { background: #e2d6b5; color: #1a1a1a; }
+    .chess-sq.dark { background: #7a9a60; color: #1a1a1a; }
+    .chess-sq.selected { background: #baca44 !important; }
+    .chess-sq.target::after {
+      content: '';
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.85);
+      pointer-events: none;
+    }
+    .chess-captured-row {
+      width: min(100%, 320px);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .chess-captured-line {
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--surface-border);
+    }
+    .chess-captured-pieces {
+      letter-spacing: 2px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+    #panelChess {
+      padding-bottom: 24px;
+    }
+    .chess-status {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
   <main class="app-shell">
     <div class="top-stack">
       <div class="search-box-wrap">
-        <form class="search-pill is-offline" id="wiccaSearchForm">
+        <form class="search-pill is-online" id="wiccaSearchForm">
           <input
             type="text"
             id="wiccaSearchInput"
@@ -578,7 +1104,7 @@
             spellcheck="false"
           />
           <div class="search-ticker-clip">
-            <span class="search-placeholder-ticker is-offline" id="searchTicker">OFFLINE</span>
+            <span class="search-placeholder-ticker" id="searchTicker">🔥 Trend: CORE ONLINE</span>
           </div>
           <button type="submit" class="search-btn-inside"> 🜍 </button>
         </form>
@@ -615,36 +1141,235 @@
       <div id="aboveWeatherMarketSlot"></div>
     </section>
 
-    <section class="feed-grid" id="feedContainer"></section>
+    <!-- 🛸 5 TABS CONSOLE NAV BAR (ICON-ONLY) -->
+    <div class="wicca-tabs-bar" id="wConsoleTabBar">
+      <button type="button" class="wicca-tab-btn active" id="wTabNews" onclick="switchWiccaTab('news')" title="News">
+        <img src="http://127.0.0.1:1337/drawable/news.png" class="wicca-tab-icon" alt="News" onerror="this.onerror=null; this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-block';" />
+        <span class="wicca-tab-fallback-icon" style="display:none; font-size:1.2rem;">📰</span>
+      </button>
+      <button type="button" class="wicca-tab-btn" id="wTabRadio" onclick="switchWiccaTab('radio')" title="Radio">
+        <img id="wTabRadioIcon" src="http://127.0.0.1:1337/drawable/broadcast.png" class="wicca-tab-icon" alt="Radio" onerror="this.onerror=null; this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-block';" />
+        <span class="wicca-tab-fallback-icon" style="display:none; font-size:1.2rem;">🎙️</span>
+        <span class="wicca-tab-live-badge" id="wRadioLiveBadge" style="display:none;"></span>
+      </button>
+      <button type="button" class="wicca-tab-btn" id="wTabTv" onclick="switchWiccaTab('tv')" title="Live TV">
+        <img src="http://127.0.0.1:1337/drawable/live.png" class="wicca-tab-icon" alt="Live TV" onerror="this.onerror=null; this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-block';" />
+        <span class="wicca-tab-fallback-icon" style="display:none; font-size:1.2rem;">📺</span>
+      </button>
+      <button type="button" class="wicca-tab-btn" id="wTabMusic" onclick="switchWiccaTab('music')" title="Music">
+        <img id="wTabMusicIcon" src="http://127.0.0.1:1337/drawable/music.png" class="wicca-tab-icon" alt="Music" onerror="this.onerror=null; this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-block';" />
+        <span class="wicca-tab-fallback-icon" style="display:none; font-size:1.2rem;">🎵</span>
+      </button>
+      <button type="button" class="wicca-tab-btn" id="wTabChess" onclick="switchWiccaTab('chess')" title="Chess">
+        <img src="http://127.0.0.1:1337/drawable/king.png" class="wicca-tab-icon" alt="Chess" onerror="this.onerror=null; this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-block';" />
+        <span class="wicca-tab-fallback-icon" style="display:none; font-size:1.2rem;">♟️</span>
+      </button>
+    </div>
 
-    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;">
-      <span id="newsModeLabel" style="font-size:0.75rem; color:var(--text-muted); letter-spacing:0.05em;">
-        NEWS STREAM • GLOBAL
-      </span>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <button
-          type="button"
-          class="alchemia-privacy-btn"
-          title="Open Privacy Policy"
-          onclick="openWiccaPrivacy()"
-          style="display:inline-flex; align-items:center; gap:4px; background:rgba(22,22,31,0.85); border:1px solid rgba(187,134,252,0.4); border-radius:14px; padding:4px 10px; color:#BB86FC; font-size:11px; font-weight:bold; cursor:pointer;"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px; height:13px;">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          </svg>
-          <span>Privacy</span>
-        </button>
-        <button
-          type="button"
-          id="newsFlagToggleBtn"
-          class="search-btn"
-          style="height:32px; padding:0 12px; font-size:0.75rem; border-radius:999px;"
-        >
-          🌐 GLOBAL
-        </button>
+    <!-- 📻 BACKGROUND RADIO MINI PLAYER BAR -->
+    <div id="wiccaMiniRadioBar" class="wicca-mini-radio-bar" style="display:none;">
+      <div class="mini-radio-info" onclick="switchWiccaTab('radio')" title="Kanal Değiştir (Radyo Sekmesi)">
+        <img id="miniRadioIcon" src="http://127.0.0.1:1337/drawable/on_air.png" alt="" onerror="this.onerror=null; this.style.display='none';" />
+        <div class="mini-radio-text">
+          <span class="mini-radio-title" id="miniRadioTitle">Radio Voyager</span>
+          <span class="mini-radio-sub" id="miniRadioSub" style="font-size:0.72rem; color:var(--accent); display:none; max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></span>
+        </div>
+      </div>
+      <div class="mini-radio-controls" style="display:flex; align-items:center; gap:6px;">
+        <button type="button" id="miniRadioPlayBtn" onclick="event.stopPropagation(); toggleWiccaRadioPlay();" class="radio-btn-play" style="width:32px; height:32px; font-size:0.85rem; padding:0; border-radius:50%;" title="Duraklat / Başlat">⏸</button>
+        <button type="button" class="mini-radio-close-btn" onclick="closeWiccaRadioStream(event)" title="Yayını Kes" style="width:30px; height:30px; font-size:0.85rem;">✕</button>
+      </div>
+    </div>
+
+    <!-- 🔮 TAB PANELS -->
+    <!-- 1. NEWS PANEL -->
+    <div id="panelNews" class="wicca-tab-panel active">
+      <section class="feed-grid" id="feedContainer"></section>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;">
+        <span id="newsModeLabel" style="font-size:0.75rem; color:var(--text-muted); letter-spacing:0.05em;">
+          NEWS STREAM • GLOBAL
+        </span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button
+            type="button"
+            class="alchemia-privacy-btn"
+            title="Open Privacy Policy"
+            onclick="openWiccaPrivacy()"
+            style="display:inline-flex; align-items:center; gap:4px; background:rgba(22,22,31,0.85); border:1px solid rgba(187,134,252,0.4); border-radius:14px; padding:4px 10px; color:#BB86FC; font-size:11px; font-weight:bold; cursor:pointer;"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px; height:13px;">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>Privacy</span>
+          </button>
+          <button
+            type="button"
+            id="newsFlagToggleBtn"
+            class="search-btn"
+            style="height:32px; padding:0 12px; font-size:0.75rem; border-radius:999px;"
+          >
+            🌐 GLOBAL
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. RADIO PANEL -->
+    <div id="panelRadio" class="wicca-tab-panel">
+      <div class="radio-card">
+        <div class="radio-now-playing">
+          <div class="radio-cover">
+            <img id="radioNowPlayingImg" src="http://127.0.0.1:1337/drawable/broadcast.png" alt="" onerror="this.src='../drawable/broadcast.png'" />
+          </div>
+          <div class="radio-info">
+            <span class="radio-name" id="radioNowPlayingName">Radio Voyager</span>
+            <span class="radio-genre" id="radioNowPlayingGenre">Ambient / Chillwave Stream</span>
+          </div>
+          <button type="button" class="radio-btn-play" id="radioMainPlayBtn" onclick="toggleWiccaRadioPlay()">▶</button>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:0.78rem; font-weight:700; color:var(--accent);">STATIONS</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="radio-mode-btn active" id="btnRadioModeGlobal" onclick="setRadioListMode('global')">🌐 GLOBAL</button>
+            <button type="button" class="radio-mode-btn" id="btnRadioModeLocal" onclick="setRadioListMode('local')">📍 LOCAL</button>
+          </div>
+        </div>
+        <div class="radio-list" id="radioStationList">
+          <!-- Stations loaded via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. wPLAY (WICCA PLAY) PANEL -->
+    <div id="panelTv" class="wicca-tab-panel">
+      <div class="tv-card">
+        <div class="tv-player-wrap" id="tvPlayerContainer" style="display:none; position:relative;">
+          <div id="wplayYtHost" style="width:100%; height:100%; min-height:200px; display:block; border-radius:12px; overflow:hidden;"></div>
+          <video id="tvNativePlayer" controls playsinline style="width:100%; max-height:240px; height:100%; border-radius:12px; background:#000; display:none;"></video>
+          <iframe id="tvIframePlayer" src="about:blank" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%; max-height:240px; height:100%; border-radius:12px; border:none; display:none;"></iframe>
+          <div id="tvWebFallback" style="display:none; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:16px; background:var(--surface-elevated); border-radius:12px; border:1px solid var(--surface-border); text-align:center; min-height:170px;">
+            <span id="tvFallbackChannelTitle" style="font-size:0.92rem; font-weight:700; color:var(--accent);">WICCA wPLAY</span>
+            <p id="tvFallbackMsg" style="font-size:0.76rem; color:var(--text-muted); margin:0;">Müzik klibini izlemek için aşağıdaki listeden seçim yapabilirsiniz.</p>
+            <div style="display:flex; gap:8px; align-items:center; justify-content:center;">
+              <button type="button" id="tvRetryBtn" onclick="retryTvNativePlayer()" style="background:var(--surface); border:1px solid var(--accent); color:var(--accent); font-weight:700; padding:8px 14px; border-radius:20px; font-size:0.78rem; cursor:pointer;">
+                🔄 Yeniden Dene
+              </button>
+              <button type="button" onclick="openTvExternalWatch()" style="background:var(--accent); color:#000; font-weight:700; padding:8px 16px; border-radius:20px; border:none; font-size:0.78rem; cursor:pointer; box-shadow:0 0 10px rgba(169,139,255,0.4);">
+                🔴 KLİBİ İZLE
+              </button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:4px; margin:10px 0 6px;">
+          <div style="font-size:0.76rem; font-weight:700; color:var(--accent); white-space:nowrap;">WICCA wPLAY</div>
+          <div style="display:flex; gap:4px; align-items:center; flex-wrap:nowrap;">
+            <button type="button" id="tvPrevBtn" onclick="stepWPlayTrack(-1)" style="background:rgba(169,139,255,0.18); border:1px solid var(--accent); color:var(--accent); font-weight:700; width:34px; height:34px; border-radius:10px; font-size:0.95rem; cursor:pointer; display:none; align-items:center; justify-content:center;" title="Önceki Klip">
+              ⏮
+            </button>
+            <button type="button" id="tvPlayPauseBtn" onclick="toggleWPlayPlayPause()" style="background:rgba(169,139,255,0.28); border:1.5px solid var(--accent); color:var(--accent); font-weight:700; width:36px; height:36px; border-radius:11px; font-size:1.05rem; cursor:pointer; display:none; align-items:center; justify-content:center; box-shadow:0 0 10px rgba(169,139,255,0.35);" title="Duraklat / Oynat">
+              ⏸
+            </button>
+            <button type="button" id="tvReplayBtn" onclick="replayWPlayTrack()" style="background:rgba(169,139,255,0.18); border:1px solid var(--accent); color:var(--accent); font-weight:700; width:34px; height:34px; border-radius:10px; font-size:0.95rem; cursor:pointer; display:none; align-items:center; justify-content:center;" title="Klibi Baştan Yeniden Oynat">
+              🔄
+            </button>
+            <button type="button" id="tvNextBtn" onclick="stepWPlayTrack(1)" style="background:rgba(169,139,255,0.18); border:1px solid var(--accent); color:var(--accent); font-weight:700; width:34px; height:34px; border-radius:10px; font-size:0.95rem; cursor:pointer; display:none; align-items:center; justify-content:center;" title="Sonraki Klip">
+              ⏭
+            </button>
+            <button type="button" id="tvFullscreenBtn" onclick="toggleTvLandscapeMode()" style="background:rgba(169,139,255,0.18); border:1px solid var(--accent); color:var(--accent); font-weight:700; width:34px; height:34px; border-radius:10px; font-size:0.95rem; cursor:pointer; display:none; align-items:center; justify-content:center;" title="Yatay Tam Ekran">
+              ↔
+            </button>
+            <button type="button" id="tvClosePlayerBtn" onclick="closeWPlayPlayer()" style="background:rgba(248,113,113,0.15); border:1px solid rgba(248,113,113,0.4); color:#f87171; font-weight:700; width:34px; height:34px; border-radius:10px; font-size:0.95rem; cursor:pointer; display:none; align-items:center; justify-content:center;" title="Yayını Kapat">
+              ✕
+            </button>
+          </div>
+        </div>
+        <div class="radio-mode-bar" id="wPlayCategoryBar" style="display:flex; gap:6px; row-gap:6px; flex-wrap:wrap; padding-bottom:6px; margin-bottom:8px;">
+          <!-- wPlay Collections loaded via JS -->
+        </div>
+        <!-- wPlay BYO (Kendi Klip Kaynağını Ekle) Formu -->
+        <div id="wPlayByoForm" style="display:none; flex-direction:column; gap:6px; margin-bottom:10px; padding:10px; background:var(--surface-elevated); border:1px solid var(--surface-border); border-radius:12px;">
+          <div style="font-size:0.75rem; font-weight:700; color:var(--accent);">➕ KENDİ KLİP KAYNAĞINI EKLE (BYO)</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="byoTitleInput" placeholder="Klip / Eser Adı (ör: Bach Organ Suite)" style="flex:1; min-width:130px; background:var(--surface); border:1px solid var(--surface-border); border-radius:8px; padding:6px 10px; color:var(--text-main); font-size:0.75rem; outline:none;" />
+            <input type="text" id="byoUrlInput" placeholder="YouTube URL veya 11 Haneli Video ID" style="flex:1.4; min-width:160px; background:var(--surface); border:1px solid var(--surface-border); border-radius:8px; padding:6px 10px; color:var(--text-main); font-size:0.75rem; outline:none;" />
+            <button type="button" onclick="handleAddByoClick()" style="background:var(--accent); color:#000; font-weight:700; border:none; border-radius:8px; padding:6px 14px; font-size:0.75rem; cursor:pointer;">
+              + Ekle
+            </button>
+          </div>
+          <div id="byoStatusMsg" style="font-size:0.72rem; color:#f87171; display:none;"></div>
+          <div style="font-size:0.68rem; color:var(--text-muted); line-height:1.3;">
+            ⚠️ <i>Kendi eklediğiniz içeriklerin telif, lisans ve erişim sorumluluğu tamamen kullanıcıya aittir.</i>
+          </div>
+        </div>
+        <div class="tv-channels-grid" id="tvChannelList">
+          <!-- wPlay Tracks loaded via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. MUSIC PANEL -->
+    <div id="panelMusic" class="wicca-tab-panel">
+      <div class="music-card">
+        <div class="music-mode-bar">
+          <button type="button" class="music-mode-btn active" id="btnMusicModeLofi" onclick="setWiccaMusicMode('lofi')">
+            <img src="http://127.0.0.1:1337/drawable/music.png" alt="" onerror="this.src='../drawable/music.png'" />
+            <span>Chill & Lofi</span>
+          </button>
+          <button type="button" class="music-mode-btn" id="btnMusicModePlayer" onclick="setWiccaMusicMode('player')">
+            <img src="http://127.0.0.1:1337/drawable/player.png" alt="" onerror="this.src='../drawable/player.png'" />
+            <span>Music Player</span>
+          </button>
+        </div>
+        <div id="musicContentArea">
+          <!-- Music content loaded via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. CHESS PANEL -->
+    <div id="panelChess" class="wicca-tab-panel">
+      <div class="chess-card">
+        <div class="chess-header">
+          <div class="chess-title">
+            <img src="http://127.0.0.1:1337/drawable/king.png" alt="" onerror="this.src='../drawable/king.png'" />
+            <span>WICCA CHESS</span>
+          </div>
+          <div class="chess-mode-select">
+            <button type="button" class="chess-mode-btn active" id="btnChessAi" onclick="setChessMode('ai')">🤖 Bot</button>
+            <button type="button" class="chess-mode-btn" id="btnChess2p" onclick="setChessMode('2p')">👥 2 Players</button>
+            <button type="button" class="chess-mode-btn" onclick="initChessBoard()">🔄 New Game</button>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; width:100%; font-size:0.72rem; color:var(--text-muted);">
+          <span>DIFFICULTY:</span>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="chess-mode-btn" id="btnChessDiffEasy" onclick="setChessDifficulty('easy')">Easy</button>
+            <button type="button" class="chess-mode-btn" id="btnChessDiffMed" onclick="setChessDifficulty('medium')">Medium</button>
+            <button type="button" class="chess-mode-btn active" id="btnChessDiffHard" onclick="setChessDifficulty('hard')">Hard (Alpha-Beta)</button>
+          </div>
+        </div>
+
+        <div class="chess-board" id="chessBoard"></div>
+
+        <div class="chess-captured-row" id="chessCapturedBox">
+          <div class="chess-captured-line">
+            <span>Captured Black:</span>
+            <span class="chess-captured-pieces" id="capturedBlackList">-</span>
+          </div>
+          <div class="chess-captured-line">
+            <span>Captured White:</span>
+            <span class="chess-captured-pieces" id="capturedWhiteList">-</span>
+          </div>
+        </div>
+
+        <div class="chess-status" id="chessStatus">Turn: White (You)</div>
       </div>
     </div>
   </main>
+
+  <!-- KÜRESEL GİZLİ RADYO AUDIO ELEMENTİ -->
+  <audio id="wiccaGlobalRadioAudio" preload="auto"></audio>
 
   <script>
     function openWiccaPrivacy() {
@@ -691,9 +1416,2583 @@
         .replace(/&ndash;|&#8211;/g, "–");
     }
 
+    /* 🛸 5 SEKMELİ KONSOL SİSTEMİ MANTIĞI */
+    let currentActiveTab = "news";
+    const radioAudio = document.getElementById("wiccaGlobalRadioAudio");
+    let isRadioPlaying = false;
+    let currentRadioStation = null;
+    let hasRadioBeenActivated = false;
+    const ENABLE_MINI_RADIO_BAR = false; // Yüzen Mini Radyo Çubuğunu Şimdilik Devre Dışı Bırak (İleride 'true' Yapılabilir)
+
+    function switchWiccaTab(tabName) {
+      currentActiveTab = tabName;
+      const tabs = ["news", "radio", "tv", "music", "chess"];
+
+      tabs.forEach(t => {
+        const btn = document.getElementById(`wTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        const panel = document.getElementById(`panel${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        if (btn) btn.classList.toggle("active", t === tabName);
+        if (panel) panel.classList.toggle("active", t === tabName);
+      });
+
+      // Radyo oturumda başlatıldıysa ve Radyo sekmesinde değilsek mini barı göster (Özellik aktifse)
+      const miniBar = document.getElementById("wiccaMiniRadioBar");
+      if (miniBar) {
+        if (ENABLE_MINI_RADIO_BAR && hasRadioBeenActivated && currentRadioStation && tabName !== "radio") {
+          miniBar.style.display = "flex";
+        } else {
+          miniBar.style.display = "none";
+        }
+      }
+
+      // wPlay modundayken TV sekmesinden çıkıldığında sesi duraklat ve kalınan klibi DOM'da sakla
+      if (tabName !== "tv") {
+        if (wPlayState && wPlayState.currentTrack) {
+          wPlayState.savedTrackIndex = wPlayState.index;
+          wPlayState.savedTrack = wPlayState.currentTrack;
+        }
+        if (typeof wplayYtPlayer !== "undefined" && wplayYtPlayer && typeof wplayYtPlayer.pauseVideo === "function") {
+          try { wplayYtPlayer.pauseVideo(); } catch (_) {}
+        }
+      } else {
+        if (wPlayState && !wPlayState.isInitialized) {
+          initWPlaySystem();
+        } else {
+          if (typeof processGlobalDevPendingTracks === "function") {
+            processGlobalDevPendingTracks();
+          }
+          if (typeof selectWPlayCollection === "function" && wPlayState.activeCollectionId) {
+            selectWPlayCollection(wPlayState.activeCollectionId);
+          } else {
+            renderWPlayCategories();
+            renderWPlayTracks();
+          }
+        }
+        if (wPlayState && (wPlayState.savedTrack || wPlayState.currentTrack)) {
+          const container = document.getElementById("tvPlayerContainer");
+          const prevBtn = document.getElementById("tvPrevBtn");
+          const nextBtn = document.getElementById("tvNextBtn");
+          const fsBtn = document.getElementById("tvFullscreenBtn");
+          const closeBtn = document.getElementById("tvClosePlayerBtn");
+          const tvIframe = document.getElementById("tvIframePlayer");
+
+          if (container) container.style.display = "block";
+          if (prevBtn) prevBtn.style.display = "inline-flex";
+          if (nextBtn) nextBtn.style.display = "inline-flex";
+          if (fsBtn) fsBtn.style.display = "inline-flex";
+          if (closeBtn) closeBtn.style.display = "inline-flex";
+
+          if (tvIframe && tvIframe.style.display === "none") {
+            tvIframe.style.display = "block";
+          }
+        }
+      }
+
+      if (tabName !== "music") {
+        const musicIframe = document.querySelector("#musicContentArea iframe");
+        if (musicIframe && musicIframe.src !== "about:blank") {
+          musicIframe.dataset.savedSrc = musicIframe.src;
+          musicIframe.src = "about:blank";
+        }
+      } else {
+        const musicIframe = document.querySelector("#musicContentArea iframe");
+        if (musicIframe && musicIframe.dataset.savedSrc && musicIframe.src === "about:blank") {
+          musicIframe.src = musicIframe.dataset.savedSrc;
+        }
+      }
+
+      if (tabName === "chess") {
+        if (!chessBoardState || chessBoardState.length === 0) {
+          initChessBoard();
+        }
+      }
+    }
+
+    /* 📻 RADYO YÖNETİM SİSTEMİ */
+    const defaultRadioStations = {
+      global: [
+        { id: "g1", name: "Radio Voyager", url: "https://voyager.listenpowerapp.com/voyager/mpeg/icecast.audio", genre: "Ambient / Chillout" },
+        { id: "g2", name: "SomaFM Groove Salad", url: "http://ice1.somafm.com/groovesalad-128-mp3", genre: "Ambient / Downtempo" },
+        { id: "g3", name: "SomaFM Secret Agent", url: "http://ice1.somafm.com/secretagent-128-mp3", genre: "Spy / Lounge / Surf" },
+        { id: "g4", name: "Lofi Lounge Radio", url: "https://stream.zeno.fm/f3wvbbqmdg8uv", genre: "Lo-Fi Beats" },
+        { id: "g5", name: "Synthwave Cyber", url: "https://stream.nightride.fm/synthwave", genre: "Synthwave / Cyberpunk" }
+      ],
+      local: [
+        { id: "l1", name: "TRT Radyo 1", url: "https://mutes.radyotvonline.net/trtradyo1", genre: "Haber / Kültür" },
+        { id: "l2", name: "TRT FM", url: "https://mutes.radyotvonline.net/trtfm", genre: "Müzik / Kültür" },
+        { id: "l3", name: "Radyo ODTÜ", url: "http://stream.radyoodtu.com.tr:8008/", genre: "Alternatif / Rock" },
+        { id: "l4", name: "TRT Radyo 3", url: "https://mutes.radyotvonline.net/trtradyo3", genre: "Klasik / Jazz" }
+      ]
+    };
+
+    let radioData = { global: [], local: [] };
+    let radioListMode = "global";
+
+    async function initRadioSystem() {
+      try {
+        const res = await fetch("http://127.0.0.1:1337/radio", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          radioData.global = Array.isArray(data.global) ? data.global : [];
+          radioData.local = Array.isArray(data.local) ? data.local : [];
+        }
+      } catch (_) {}
+
+      if (!radioData.global.length && !radioData.local.length) {
+        radioData.global = defaultRadioStations.global;
+        radioData.local = defaultRadioStations.local;
+      }
+
+      // 1. Son dinlenen istasyonu localStorage'dan okuyup nesneyi eşleştir
+      let savedObj = null;
+      try {
+        const savedRaw = localStorage.getItem("wicca_last_radio");
+        if (savedRaw) savedObj = JSON.parse(savedRaw);
+      } catch (_) {}
+
+      if (savedObj && savedObj.name) {
+        const allStations = [...radioData.global, ...radioData.local];
+        const matched = allStations.find(s =>
+          s.name === savedObj.name ||
+          (s.url && savedObj.url && (s.url === savedObj.url || s.stream === savedObj.url)) ||
+          (s.id && savedObj.id && s.id === savedObj.id)
+        );
+        if (matched) {
+          const stUrl = matched.stream || matched.url;
+          currentRadioStation = {
+            id: matched.id || matched.name,
+            name: matched.name,
+            url: stUrl,
+            genre: matched.genre || "Live Stream"
+          };
+        } else {
+          currentRadioStation = savedObj;
+        }
+      }
+
+      // 2. Seçili kanal LOCAL listesindeyse, modu otomatik LOCAL yap
+      if (currentRadioStation && radioData.local.some(s => s.name === currentRadioStation.name || s.url === currentRadioStation.url || s.stream === currentRadioStation.url)) {
+        radioListMode = "local";
+        const btnGlobal = document.getElementById("btnRadioModeGlobal");
+        const btnLocal = document.getElementById("btnRadioModeLocal");
+        if (btnGlobal) btnGlobal.classList.remove("active");
+        if (btnLocal) btnLocal.classList.add("active");
+      }
+
+      const activeList = (radioListMode === "local" && radioData.local.length) ? radioData.local : radioData.global;
+      if (!currentRadioStation && activeList.length > 0) {
+        const first = activeList[0];
+        currentRadioStation = {
+          id: first.id || first.name,
+          name: first.name || "Radio",
+          url: first.stream || first.url,
+          genre: first.genre || "Live Stream"
+        };
+      }
+
+      isRadioPlaying = false;
+      hasRadioBeenActivated = false;
+      renderRadioStations();
+      updateRadioUI();
+    }
+
+    function setRadioListMode(mode) {
+      radioListMode = mode;
+      const btnGlobal = document.getElementById("btnRadioModeGlobal");
+      const btnLocal = document.getElementById("btnRadioModeLocal");
+      if (btnGlobal) btnGlobal.classList.toggle("active", mode === "global");
+      if (btnLocal) btnLocal.classList.toggle("active", mode === "local");
+      renderRadioStations();
+    }
+
+    function renderRadioStations() {
+      const container = document.getElementById("radioStationList");
+      if (!container) return;
+
+      const activeList = (radioListMode === "local" && radioData.local.length) ? radioData.local : radioData.global;
+      if (!activeList.length) {
+        container.innerHTML = `<div style="font-size:0.75rem; color:var(--text-muted); padding:10px;">No stations available</div>`;
+        return;
+      }
+
+      container.innerHTML = activeList.map(st => {
+        const stUrl = st.stream || st.url;
+        const isSelected = currentRadioStation && (currentRadioStation.name === st.name || currentRadioStation.url === stUrl || (currentRadioStation.id && currentRadioStation.id === st.id));
+        const isPlaying = isSelected && isRadioPlaying;
+        return `
+          <div class="radio-station-chip ${isPlaying ? 'playing' : (isSelected ? 'playing' : '')}" id="stChip_${st.id || escapeHtml(st.name)}" onclick="playRadioStation('${escapeHtml(stUrl)}', '${escapeHtml(st.name)}', '${escapeHtml(st.genre || 'Live Stream')}', '${st.id || ''}')">
+            <span class="radio-station-name">📻 ${escapeHtml(st.name)}</span>
+            <span class="radio-station-tag">${escapeHtml(st.genre || 'Live Stream')}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function playRadioStation(url, name, genre, id) {
+      currentRadioStation = { id, name, url, genre };
+      hasRadioBeenActivated = true;
+      try {
+        localStorage.setItem("wicca_last_radio", JSON.stringify(currentRadioStation));
+      } catch (_) {}
+
+      isRadioPlaying = true;
+      startRadioNowPlayingPoll();
+      updateRadioUI();
+      renderRadioStations();
+
+      if (window.WiccaApp && typeof window.WiccaApp.startRadioService === "function") {
+        try {
+          if (radioAudio) { radioAudio.pause(); radioAudio.src = ""; }
+          window.WiccaApp.startRadioService(url, name, genre);
+        } catch (_) {}
+      } else {
+        radioAudio.src = url;
+        radioAudio.play().catch(e => {
+          console.warn("Radio play error:", e);
+          isRadioPlaying = false;
+          updateRadioUI();
+          renderRadioStations();
+        });
+      }
+    }
+
+    let radioReconnectTimer = null;
+
+    function handleRadioStreamError() {
+      if (window.WiccaApp && typeof window.WiccaApp.startRadioService === "function") {
+        return;
+      }
+      if (isRadioPlaying && currentRadioStation) {
+        console.warn("[WICCA_RADIO] Stream disconnect detected. Auto-reconnecting...");
+        if (radioReconnectTimer) clearTimeout(radioReconnectTimer);
+        radioReconnectTimer = setTimeout(() => {
+          if (isRadioPlaying && currentRadioStation) {
+            const sep = currentRadioStation.url.includes("?") ? "&" : "?";
+            radioAudio.src = currentRadioStation.url + sep + "r=" + Date.now();
+            radioAudio.play().catch(_ => {});
+          }
+        }, 800);
+      }
+    }
+
+    if (radioAudio) {
+      radioAudio.addEventListener("error", handleRadioStreamError);
+      radioAudio.addEventListener("stalled", handleRadioStreamError);
+      radioAudio.addEventListener("ended", handleRadioStreamError);
+    }
+
+    let nowPlayingTrackTitle = "";
+    let nowPlayingPollTimer = null;
+
+    async function fetchRadioNowPlaying() {
+      if (!isRadioPlaying || !currentRadioStation || !currentRadioStation.url) return;
+      try {
+        const u = encodeURIComponent(currentRadioStation.url);
+        const res = await fetch(`http://127.0.0.1:1337/radio/nowplaying?url=${u}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.nowPlaying && data.nowPlaying.trim()) {
+            nowPlayingTrackTitle = data.nowPlaying.trim();
+            updateRadioUI();
+          }
+        }
+      } catch (_) {}
+    }
+
+    function startRadioNowPlayingPoll() {
+      stopRadioNowPlayingPoll();
+      nowPlayingPollTimer = setTimeout(() => {
+        if (isRadioPlaying) {
+          fetchRadioNowPlaying();
+          nowPlayingPollTimer = setInterval(() => {
+            if (isRadioPlaying) fetchRadioNowPlaying();
+          }, 20000);
+        }
+      }, 6000);
+    }
+
+    function stopRadioNowPlayingPoll() {
+      if (nowPlayingPollTimer) {
+        clearTimeout(nowPlayingPollTimer);
+        clearInterval(nowPlayingPollTimer);
+        nowPlayingPollTimer = null;
+      }
+      nowPlayingTrackTitle = "";
+    }
+
+    function toggleWiccaRadioPlay() {
+      if (!currentRadioStation && radioData.global.length > 0) {
+        const first = radioData.global[0];
+        currentRadioStation = {
+          id: first.id || first.name,
+          name: first.name || "Radio",
+          url: first.stream || first.url,
+          genre: first.genre || "Live Stream"
+        };
+      }
+      if (!currentRadioStation) return;
+
+      try {
+        localStorage.setItem("wicca_last_radio", JSON.stringify(currentRadioStation));
+      } catch (_) {}
+
+      if (isRadioPlaying) {
+        if (radioAudio) { radioAudio.pause(); radioAudio.src = ""; }
+        isRadioPlaying = false;
+        stopRadioNowPlayingPoll();
+        if (window.WiccaApp && typeof window.WiccaApp.stopRadioService === "function") {
+          try { window.WiccaApp.stopRadioService(); } catch (_) {}
+        }
+        updateRadioUI();
+        renderRadioStations();
+      } else {
+        hasRadioBeenActivated = true;
+        isRadioPlaying = true;
+        startRadioNowPlayingPoll();
+        updateRadioUI();
+        renderRadioStations();
+
+        const targetUrl = currentRadioStation.stream || currentRadioStation.url;
+        if (window.WiccaApp && typeof window.WiccaApp.startRadioService === "function") {
+          try {
+            if (radioAudio) { radioAudio.pause(); radioAudio.src = ""; }
+            window.WiccaApp.startRadioService(targetUrl, currentRadioStation.name, nowPlayingTrackTitle || currentRadioStation.genre);
+          } catch (_) {}
+        } else {
+          radioAudio.src = targetUrl;
+          radioAudio.play().catch(e => {
+            console.warn("Radio play error:", e);
+            isRadioPlaying = false;
+            if (window.WiccaApp && typeof window.WiccaApp.stopRadioService === "function") {
+              try { window.WiccaApp.stopRadioService(); } catch (_) {}
+            }
+            updateRadioUI();
+            renderRadioStations();
+          });
+        }
+      }
+    }
+
+    function closeWiccaRadioStream(e) {
+      if (e) e.stopPropagation();
+      if (radioAudio) {
+        radioAudio.pause();
+        radioAudio.src = "";
+      }
+      isRadioPlaying = false;
+      hasRadioBeenActivated = false;
+      stopRadioNowPlayingPoll();
+      if (window.WiccaApp && typeof window.WiccaApp.stopRadioService === "function") {
+        try { window.WiccaApp.stopRadioService(); } catch (_) {}
+      }
+      updateRadioUI();
+      renderRadioStations();
+    }
+
+    function updateRadioUI() {
+      const nameEl = document.getElementById("radioNowPlayingName");
+      const genreEl = document.getElementById("radioNowPlayingGenre");
+      const mainBtn = document.getElementById("radioMainPlayBtn");
+      const miniBtn = document.getElementById("miniRadioPlayBtn");
+      const miniTitle = document.getElementById("miniRadioTitle");
+      const miniSub = document.getElementById("miniRadioSub");
+      const liveBadge = document.getElementById("wRadioLiveBadge");
+      const radioIcon = document.getElementById("wTabRadioIcon");
+      const miniRadioIcon = document.getElementById("miniRadioIcon");
+      const miniBar = document.getElementById("wiccaMiniRadioBar");
+
+      if (currentRadioStation) {
+        if (nameEl) nameEl.textContent = currentRadioStation.name;
+        if (genreEl) {
+          genreEl.textContent = nowPlayingTrackTitle ? `🎵 ${nowPlayingTrackTitle}` : (currentRadioStation.genre || "Live Radio Stream");
+        }
+        if (miniTitle) miniTitle.textContent = currentRadioStation.name;
+        if (miniSub) {
+          miniSub.textContent = nowPlayingTrackTitle ? `🎵 ${nowPlayingTrackTitle}` : "";
+          miniSub.style.display = nowPlayingTrackTitle ? "block" : "none";
+        }
+      }
+
+      if (mainBtn) mainBtn.textContent = isRadioPlaying ? "⏸" : "▶";
+      if (miniBtn) miniBtn.textContent = isRadioPlaying ? "⏸" : "▶";
+
+      if (liveBadge) liveBadge.style.display = isRadioPlaying ? "block" : "none";
+      if (radioIcon) {
+        radioIcon.src = isRadioPlaying ? "http://127.0.0.1:1337/drawable/on_air.png" : "http://127.0.0.1:1337/drawable/broadcast.png";
+      }
+      if (miniRadioIcon) {
+        miniRadioIcon.src = isRadioPlaying ? "http://127.0.0.1:1337/drawable/on_air.png" : "http://127.0.0.1:1337/drawable/broadcast.png";
+      }
+
+      if (miniBar) {
+        miniBar.style.display = (ENABLE_MINI_RADIO_BAR && hasRadioBeenActivated && currentRadioStation && currentActiveTab !== "radio") ? "flex" : "none";
+      }
+
+      if ("mediaSession" in navigator && currentRadioStation) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: currentRadioStation.name || "Wicca Radio",
+            artist: nowPlayingTrackTitle || currentRadioStation.genre || "Live Radio Stream",
+            album: "Wicca Cyber Lounge"
+          });
+          navigator.mediaSession.playbackState = isRadioPlaying ? "playing" : "paused";
+          navigator.mediaSession.setActionHandler("play", () => toggleWiccaRadioPlay());
+          navigator.mediaSession.setActionHandler("pause", () => toggleWiccaRadioPlay());
+        } catch (_) {}
+      }
+    }
+
+    /* 🎬 WICCA wPLAY (90 Öncesi Müzik Video Kürasyonu & Otomatik Geçiş) */
+    const defaultWPlayData = {
+      version: "1.1.0",
+      title: "Wicca wPlay",
+      collections: [
+        {
+          id: "classical",
+          label: "Classical",
+          era: "Pre-1990",
+          tracks: [
+            { id: "c1", title: "Cello Suite No. 1 in G Major", artist: "J.S. Bach", videoId: "mGQLXRTl3Z0" },
+            { id: "c2", title: "Moonlight Sonata (Adagio)", artist: "L.v. Beethoven", videoId: "4Tr0otuiQuU" }
+          ]
+        },
+        {
+          id: "inst-70s",
+          label: "70s Rock Inst",
+          era: "1970s",
+          tracks: [
+            { id: "r1", title: "Marquee Moon", artist: "Television", videoId: "jlbunmCbReE" },
+            { id: "r2", title: "La Villa Strangiato", artist: "Rush", videoId: "YQPHsONF_tE" }
+          ]
+        },
+        {
+          id: "alt-rock",
+          label: "Alternative Rock",
+          era: "1980s–1990",
+          tracks: [
+            { id: "a1", title: "How Soon Is Now?", artist: "The Smiths", videoId: "hnpILIIo9ek" },
+            { id: "a2", title: "Just Like Heaven", artist: "The Cure", videoId: "n3nPiA46A94" },
+            { id: "a3", title: "Debaser", artist: "Pixies", videoId: "PVyS9JwtIqo" }
+          ]
+        },
+        {
+          id: "blues",
+          label: "Blues",
+          era: "Classic / Pre-1990",
+          tracks: [
+            { id: "bl1", title: "The Thrill Is Gone", artist: "B.B. King & Eric Clapton", videoId: "4fk2prKnYnI" },
+            { id: "bl2", title: "Pride and Joy", artist: "Stevie Ray Vaughan", videoId: "wVjdMLAMbM0" }
+          ]
+        },
+        {
+          id: "smooth-jazz",
+          label: "Smooth Jazz",
+          era: "Pre-1990",
+          tracks: [
+            { id: "sj1", title: "Breezin'", artist: "George Benson", videoId: "5QjTK0pL1go" },
+            { id: "sj2", title: "Mister Magic", artist: "Grover Washington Jr.", videoId: "W83M4kP_4Kk" }
+          ]
+        }
+      ]
+    };
+
+    const wPlayState = {
+      collections: [],
+      activeCollectionId: "",
+      tracks: [],
+      index: 0,
+      player: null,
+      apiReady: false,
+      isInitialized: false,
+      currentTrack: null
+    };
+
+    function loadYouTubeIframeApi() {
+      if (window.YT && window.YT.Player) {
+        wPlayState.apiReady = true;
+        return;
+      }
+      if (document.getElementById("wiccaYtApiScript")) return;
+      const tag = document.createElement("script");
+      tag.id = "wiccaYtApiScript";
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    }
+
+    const prevYtReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () {
+      wPlayState.apiReady = true;
+      if (typeof prevYtReady === "function") prevYtReady();
+    };
+
+    function normalizeSlug(s) {
+      return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    async function refreshWPlayCatalog(preserveActive = true) {
+      const prevActiveId = wPlayState.activeCollectionId;
+      try {
+        const res = await fetch(`http://127.0.0.1:1337/wplay?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          const rawCols = Array.isArray(data?.collections) ? data.collections : [];
+          if (rawCols.length > 0) {
+            const remoteCols = rawCols
+              .map(col => {
+                const isColShorts = normalizeSlug(col.id || col.label) === "shorts";
+                return {
+                  id: String(col.id || "").trim(),
+                  label: String(col.label || col.id || "Collection").trim(),
+                  era: String(col.era || "").trim(),
+                  tracks: Array.isArray(col.tracks)
+                    ? col.tracks
+                        .filter(t => t && String(t.videoId || "").trim().length > 0)
+                        .map(t => ({
+                          ...t,
+                          isShorts: t.isShorts === true || isColShorts || String(t.url || t.watchUrl || "").toLowerCase().includes("/shorts/") || String(t.id || "").toLowerCase().includes("shorts")
+                        }))
+                    : []
+                };
+              })
+              .filter(col => col.id);
+
+            // Preserve in-memory dev added tracks & new collections with slug normalization
+            if (wPlayState.collections && wPlayState.collections.length) {
+              const removedIds = window.__wiccaRemovedDevIds || new Set();
+              remoteCols.forEach(rCol => {
+                if (Array.isArray(rCol.tracks)) {
+                  rCol.tracks = rCol.tracks.filter(t => !removedIds.has(t.videoId));
+                }
+                const rSlug = normalizeSlug(rCol.id || rCol.label);
+                const memCol = wPlayState.collections.find(m =>
+                  normalizeSlug(m.id) === rSlug || normalizeSlug(m.label) === rSlug
+                );
+                if (memCol && Array.isArray(memCol.tracks)) {
+                  memCol.tracks.forEach(mTrack => {
+                    if (!removedIds.has(mTrack.videoId) && !rCol.tracks.some(t => t.videoId === mTrack.videoId)) {
+                      rCol.tracks.push(mTrack);
+                    }
+                  });
+                }
+              });
+
+              wPlayState.collections.forEach(mCol => {
+                const mSlug = normalizeSlug(mCol.id || mCol.label);
+                if (!remoteCols.some(r => normalizeSlug(r.id || r.label) === mSlug)) {
+                  remoteCols.push(mCol);
+                }
+              });
+            }
+
+            wPlayState.collections = remoteCols;
+            console.log("[WICCA_HTML_DEBUG] refreshWPlayCatalog running. Remote cols:", remoteCols.length, "Pending dev tracks:", window.wiccaDevPendingTracks ? window.wiccaDevPendingTracks.length : 0);
+          }
+        }
+      } catch (_) {}
+
+      if (!wPlayState.collections || !wPlayState.collections.length) {
+        wPlayState.collections = defaultWPlayData.collections;
+      }
+
+      if (window.WICCA_DEV === true || window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost" || Boolean(localStorage.getItem("wicca_wplay_dev_draft_v1"))) {
+        try {
+          const draftRaw = localStorage.getItem("wicca_wplay_dev_draft_v1");
+          if (draftRaw) {
+            const draftObj = JSON.parse(draftRaw);
+            if (Array.isArray(draftObj?.collections) && draftObj.collections.length > 0) {
+              const draftCols = draftObj.collections;
+              const removedIds = window.__wiccaRemovedDevIds || new Set();
+
+              draftCols.forEach(dCol => {
+                const dSlug = normalizeSlug(dCol.id || dCol.label);
+                let matchingCol = wPlayState.collections.find(c => normalizeSlug(c.id || c.label) === dSlug);
+                if (!matchingCol) {
+                  matchingCol = { id: dCol.id, label: dCol.label || dCol.id, era: "Dev", tracks: [] };
+                  wPlayState.collections.push(matchingCol);
+                }
+                if (Array.isArray(dCol.tracks) && dCol.tracks.length > 0) {
+                  const isDraftShorts = dSlug === "shorts";
+                  const filteredTracks = dCol.tracks
+                    .filter(t => t && t.videoId && !removedIds.has(t.videoId))
+                    .map(t => ({
+                      ...t,
+                      isShorts: t.isShorts === true || isDraftShorts || String(t.url || t.watchUrl || "").toLowerCase().includes("/shorts/") || String(t.id || "").toLowerCase().includes("shorts")
+                    }));
+                  if (filteredTracks.length > 0) {
+                    matchingCol.tracks = filteredTracks;
+                  }
+                }
+              });
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (typeof processPendingDevTracks === "function") {
+        processPendingDevTracks();
+      }
+
+      if (preserveActive && prevActiveId && wPlayState.collections.some(c => c.id === prevActiveId)) {
+        wPlayState.activeCollectionId = prevActiveId;
+      } else if (!wPlayState.activeCollectionId && wPlayState.collections.length) {
+        wPlayState.activeCollectionId = wPlayState.collections[0].id;
+      }
+
+      const activeCol = wPlayState.collections.find(c => c.id === wPlayState.activeCollectionId) || wPlayState.collections[0];
+      if (activeCol) {
+        wPlayState.tracks = activeCol.tracks || [];
+      }
+
+      renderWPlayCategories();
+      renderWPlayTracks();
+    }
+
+    async function initWPlaySystem() {
+      if (wPlayState && wPlayState.isInitialized) return;
+      wPlayState.isInitialized = true;
+      loadYouTubeIframeApi();
+      await refreshWPlayCatalog(true);
+
+      if (window.WICCA_DEV === true && typeof initWPlayDevTools === "function") {
+        initWPlayDevTools();
+      }
+    }
+
+    /* 🛠️ WICCA wPLAY DEV EDIT TOOLS (DEBUG BUILD ONLY) */
+    function initWPlayDevTools() {
+      // DEV JSON button removed from header to keep controls in 1 clean single row
+      return;
+    }
+
+    /* 🛠️ YOUTUBE PAGE DEV ADD-TO-CATEGORY FLOATING OVERLAY BAR (DEBUG BUILD ONLY) */
+    function initYouTubeDevAddBar() {
+      if (window.WICCA_DEV !== true || !window.WiccaDev) return;
+      if (document.getElementById("ytDevAddBar")) return;
+
+      const bar = document.createElement("div");
+      bar.id = "ytDevAddBar";
+      bar.style.cssText = "position:fixed; left:10px; right:10px; bottom:14px; z-index:9999; display:flex; gap:6px; align-items:center; padding:8px 10px; background:var(--surface-elevated); border:1px solid var(--accent); border-radius:14px; box-shadow:0 8px 24px rgba(0,0,0,0.65);";
+      bar.innerHTML = `
+        <select id="ytDevCatSelect" style="background:var(--surface); color:var(--text-main); border:1px solid var(--surface-border); border-radius:8px; padding:6px 8px; font-size:0.74rem; outline:none;"></select>
+        <input id="ytDevUrlInput" type="text" placeholder="YouTube URL / ID" style="flex:1.2; min-width:110px; background:var(--surface); color:var(--text-main); border:1px solid var(--surface-border); border-radius:8px; padding:6px 8px; font-size:0.74rem; outline:none;" />
+        <input id="ytDevTitleInput" type="text" placeholder="Title" style="flex:1; min-width:90px; background:var(--surface); color:var(--text-main); border:1px solid var(--surface-border); border-radius:8px; padding:6px 8px; font-size:0.74rem; outline:none;" />
+        <button type="button" id="ytDevAddBtn" style="background:var(--accent); color:#120e1f; border:none; border-radius:8px; padding:6px 10px; font-size:0.72rem; font-weight:700; cursor:pointer; white-space:nowrap;">Add to Category</button>
+      `;
+      document.body.appendChild(bar);
+
+      const sel = document.getElementById("ytDevCatSelect");
+      const cols = (wPlayState.collections || []).filter(c => c && c.id !== "byo-custom");
+      sel.innerHTML = cols.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label || c.id)}</option>`).join("");
+
+      document.getElementById("ytDevAddBtn").addEventListener("click", () => {
+        const colId = sel.value;
+        const rawUrl = (document.getElementById("ytDevUrlInput")?.value || window.WICCA_LAST_YT_URL || window.location.href || "").trim();
+        const videoId = extractYouTubeVideoId(rawUrl);
+        if (!videoId) return;
+
+        const title = (document.getElementById("ytDevTitleInput")?.value || window.WICCA_LAST_YT_TITLE || document.title || videoId).trim();
+
+        // 1. Remove from all other categories to prevent duplicates
+        const allCols = (wPlayState.collections || []).filter(c => c && c.id !== "byo-custom");
+        allCols.forEach(c => {
+          if (Array.isArray(c.tracks)) {
+            c.tracks = c.tracks.filter(t => t.videoId !== videoId);
+          }
+        });
+
+        // 2. Insert into selected target collection
+        const col = allCols.find(c => c.id === colId);
+        if (!col) return;
+
+        col.tracks = Array.isArray(col.tracks) ? col.tracks : [];
+        const entry = { id: `${colId}_${videoId}`, title, artist: "wPlay", videoId };
+        col.tracks.push(entry);
+
+        if (wPlayState.activeCollectionId === colId) {
+          wPlayState.tracks = col.tracks;
+          renderWPlayTracks();
+        }
+
+        copyWPlayDevJsonSilent();
+      });
+    }
+
+    function processGlobalDevPendingTracks() {
+      const pending = window.wiccaDevPendingTracks;
+      if (!Array.isArray(pending) || !pending.length) return;
+
+      window.wiccaDevPendingTracks = [];
+
+      window.__wiccaPendingDevTracks = window.__wiccaPendingDevTracks || [];
+      pending.forEach(item => {
+        if (!item || !item.videoId) return;
+        const isItemShorts = item.isShorts === true || String(item.url || "").toLowerCase().includes("shorts") || String(item.colId || "").toLowerCase().includes("shorts");
+        window.__wiccaPendingDevTracks.push({
+          colId: item.colId || item.category || "",
+          title: item.title || item.videoId,
+          videoId: item.videoId,
+          url: item.url || "",
+          isShorts: isItemShorts
+        });
+      });
+
+      if (typeof processPendingDevTracks === "function") {
+        processPendingDevTracks();
+      }
+    }
+
+    window.addEventListener("wicca:dev-tracks-updated", processGlobalDevPendingTracks);
+
+    window.__wiccaPendingDevTracks = window.__wiccaPendingDevTracks || [];
+
+    function parseArtistAndTitle(rawTitle) {
+      let clean = String(rawTitle || "")
+        .replace(/ - YouTube/gi, "")
+        .replace(/- YouTube/gi, "")
+        .replace(/\(Official Video\)/gi, "")
+        .replace(/\[Official Video\]/gi, "")
+        .replace(/\(Official HD Video\)/gi, "")
+        .replace(/\[Full HD Remastered\]/gi, "")
+        .replace(/\(Official Music Video\)/gi, "")
+        .replace(/ - Official - \d{4}/gi, "")
+        .replace(/ - Official/gi, "")
+        .replace(/@\w+/g, "")
+        .replace(/::.*$/g, "")
+        .replace(/\(Live\)/gi, "")
+        .trim();
+
+      if (clean.includes(" - ")) {
+        const parts = clean.split(" - ");
+        const artist = parts[0].trim();
+        const title = parts.slice(1).join(" - ").trim();
+        if (artist && title) {
+          return { artist, title };
+        }
+      } else if (clean.includes(" / ")) {
+        const parts = clean.split(" / ");
+        const title = parts[0].trim();
+        const artist = parts.slice(1).join(" / ").trim();
+        if (artist && title) {
+          return { artist, title };
+        }
+      }
+      return { artist: "wPlay", title: clean || "Track" };
+    }
+
+    function processPendingDevTracks() {
+      if (!window.__wiccaPendingDevTracks || !window.__wiccaPendingDevTracks.length) return;
+      wPlayState.collections = wPlayState.collections || [];
+
+      const pending = [...window.__wiccaPendingDevTracks];
+      window.__wiccaPendingDevTracks = [];
+
+      pending.forEach(item => {
+        const videoId = item.videoId;
+        const colId = item.colId;
+        const rawTitle = item.title;
+        const parsed = parseArtistAndTitle(rawTitle);
+
+        if (window.__wiccaRemovedDevIds && typeof window.__wiccaRemovedDevIds.delete === "function") {
+          window.__wiccaRemovedDevIds.delete(videoId);
+        }
+
+        const allCols = (wPlayState.collections || []).filter(c => c && c.id !== "byo-custom");
+        allCols.forEach(c => {
+          if (Array.isArray(c.tracks)) {
+            c.tracks = c.tracks.filter(t => t.videoId !== videoId);
+          }
+        });
+
+        const normalizeSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const targetSlug = normalizeSlug(colId);
+
+        let targetCol = allCols.find(c =>
+          normalizeSlug(c.id) === targetSlug ||
+          normalizeSlug(c.label) === targetSlug
+        );
+
+        if (!targetCol) {
+          const cleanId = normalizeSlug(colId) || colId;
+          targetCol = {
+            id: cleanId,
+            label: item.colLabel || colId,
+            era: "Dev",
+            tracks: []
+          };
+          allCols.push(targetCol);
+          wPlayState.collections.push(targetCol);
+        }
+
+        targetCol.tracks = Array.isArray(targetCol.tracks) ? targetCol.tracks : [];
+        if (!targetCol.tracks.some(t => t.videoId === videoId)) {
+          targetCol.tracks.push({
+            id: `${targetCol.id}_${videoId}`,
+            title: parsed.title,
+            artist: parsed.artist,
+            videoId: videoId
+          });
+        }
+
+        wPlayState.activeCollectionId = targetCol.id;
+        wPlayState.tracks = targetCol.tracks;
+      });
+
+      wPlayState.mergedCollections = getMergedWPlayCollections();
+      renderWPlayCategories();
+      renderWPlayTracks();
+      if (typeof syncDevCategorySelect === "function") {
+        syncDevCategorySelect();
+      }
+
+      copyWPlayDevJsonSilent();
+    }
+
+    function addTrackToCategoryFromDev(colId, title, videoId) {
+      if (!videoId) return "ERR: no videoId";
+      const cleanColId = String(colId || "").trim();
+      const cleanTitle = String(title || videoId).trim();
+
+      window.__wiccaPendingDevTracks = window.__wiccaPendingDevTracks || [];
+      window.__wiccaPendingDevTracks.push({ colId: cleanColId, title: cleanTitle, videoId: videoId });
+
+      if (wPlayState.collections && wPlayState.collections.length) {
+        processPendingDevTracks();
+      }
+
+      return "OK: " + cleanColId + " (" + videoId + ")";
+    }
+
+    function syncDevCategorySelect() {
+      const sel = document.getElementById("devCatSelect");
+      if (!sel) return;
+      const cols = (wPlayState.collections || []).filter(c => c && c.id !== "byo-custom");
+      const prev = sel.value || wPlayState.activeCollectionId;
+      sel.innerHTML = cols.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label || c.id)}</option>`).join("");
+      if (cols.some(c => c.id === prev)) sel.value = prev;
+    }
+
+    function fillDevFormFromCurrentTrack() {
+      const cur = wPlayState.currentTrack;
+      if (!cur) return;
+      const tEl = document.getElementById("devTitleInput");
+      const idEl = document.getElementById("devIdInput");
+      if (tEl) tEl.value = cur.title || "";
+      if (idEl) idEl.value = cur.videoId || "";
+    }
+
+    window.__wiccaRemovedDevIds = window.__wiccaRemovedDevIds || new Set();
+
+    function removeTrackFromDev(colId, videoId) {
+      if (window.WICCA_DEV !== true || !videoId) return;
+      window.__wiccaRemovedDevIds = window.__wiccaRemovedDevIds || new Set();
+      window.__wiccaRemovedDevIds.add(videoId);
+
+      const targetSlug = normalizeSlug(colId);
+      const allCols = (wPlayState.collections || []).filter(c => c && c.id !== "byo-custom");
+
+      allCols.forEach(col => {
+        if (Array.isArray(col.tracks)) {
+          col.tracks = col.tracks.filter(t => t.videoId !== videoId);
+        }
+      });
+
+      if (wPlayState.currentTrack?.videoId === videoId && typeof closeWPlayPlayer === "function") {
+        closeWPlayPlayer();
+      }
+
+      wPlayState.mergedCollections = getMergedWPlayCollections();
+      const activeCol = allCols.find(c => c.id === wPlayState.activeCollectionId) || allCols[0];
+      if (activeCol) {
+        wPlayState.tracks = activeCol.tracks || [];
+      }
+
+      renderWPlayCategories();
+      renderWPlayTracks();
+      if (typeof syncDevCategorySelect === "function") {
+        syncDevCategorySelect();
+      }
+
+      copyWPlayDevJsonSilent();
+    }
+
+    let devDragSourceIndex = null;
+    let devDragTargetElement = null;
+
+    function handleDevTrackDragStart(ev, idx) {
+      if (window.WICCA_DEV !== true) return;
+      devDragSourceIndex = idx;
+      try {
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", String(idx));
+      } catch (_) {}
+    }
+
+    function handleDevTrackDragOver(ev) {
+      if (window.WICCA_DEV !== true) return;
+      ev.preventDefault();
+      try {
+        ev.dataTransfer.dropEffect = "move";
+      } catch (_) {}
+    }
+
+    function handleDevTrackDragEnter(ev) {
+      if (window.WICCA_DEV !== true) return;
+      const chip = ev.currentTarget;
+      if (chip && chip !== devDragTargetElement) {
+        if (devDragTargetElement) {
+          devDragTargetElement.style.border = "";
+          devDragTargetElement.style.background = "";
+        }
+        devDragTargetElement = chip;
+        chip.style.border = "2px dashed var(--accent)";
+        chip.style.background = "rgba(169, 139, 255, 0.18)";
+      }
+    }
+
+    function handleDevTrackDragLeave(ev) {
+      if (window.WICCA_DEV !== true) return;
+      const chip = ev.currentTarget;
+      if (chip && ev.relatedTarget && !chip.contains(ev.relatedTarget)) {
+        if (chip === devDragTargetElement) {
+          devDragTargetElement = null;
+        }
+        chip.style.border = "";
+        chip.style.background = "";
+      }
+    }
+
+    function moveDevTrack(sourceIdx, direction) {
+      if (window.WICCA_DEV !== true) return;
+      const targetIdx = sourceIdx + direction;
+
+      const allCols = getMergedWPlayCollections();
+      const chosenCol = allCols.find(c => c.id === wPlayState.activeCollectionId);
+      if (!chosenCol || !Array.isArray(chosenCol.tracks)) return;
+
+      if (targetIdx < 0 || targetIdx >= chosenCol.tracks.length) return;
+
+      const movedTrack = chosenCol.tracks.splice(sourceIdx, 1)[0];
+      if (movedTrack) {
+        chosenCol.tracks.splice(targetIdx, 0, movedTrack);
+      }
+
+      wPlayState.tracks = chosenCol.tracks;
+      wPlayState.mergedCollections = getMergedWPlayCollections();
+
+      renderWPlayTracks();
+      copyWPlayDevJsonSilent();
+    }
+
+    function handleDevTrackDrop(ev, targetIdx) {
+      if (window.WICCA_DEV !== true || devDragSourceIndex === null) return;
+      ev.preventDefault();
+
+      if (devDragTargetElement) {
+        devDragTargetElement.style.border = "";
+        devDragTargetElement.style.background = "";
+        devDragTargetElement = null;
+      }
+
+      const sourceIdx = devDragSourceIndex;
+      devDragSourceIndex = null;
+
+      if (sourceIdx === targetIdx) return;
+
+      const allCols = getMergedWPlayCollections();
+      const chosenCol = allCols.find(c => c.id === wPlayState.activeCollectionId);
+      if (!chosenCol || !Array.isArray(chosenCol.tracks)) return;
+
+      const movedTrack = chosenCol.tracks.splice(sourceIdx, 1)[0];
+      if (movedTrack) {
+        chosenCol.tracks.splice(targetIdx, 0, movedTrack);
+      }
+
+      wPlayState.tracks = chosenCol.tracks;
+      wPlayState.mergedCollections = getMergedWPlayCollections();
+
+      renderWPlayTracks();
+      copyWPlayDevJsonSilent();
+    }
+
+    function handleDevRemoveTrack() {
+      if (window.WICCA_DEV !== true) return;
+      const colId = document.getElementById("devCatSelect")?.value || wPlayState.activeCollectionId;
+      const rawIdOrUrl = (document.getElementById("devIdInput")?.value || "").trim();
+      const videoId = extractYouTubeVideoId(rawIdOrUrl) || wPlayState.currentTrack?.videoId;
+      if (!videoId) return;
+
+      window.__wiccaRemovedDevIds.add(videoId);
+
+      const targetSlug = normalizeSlug(colId);
+      const allCols = (wPlayState.collections || []).filter(c => c && c.id !== "byo-custom");
+
+      allCols.forEach(col => {
+        if (normalizeSlug(col.id) === targetSlug || normalizeSlug(col.label) === targetSlug) {
+          if (Array.isArray(col.tracks)) {
+            col.tracks = col.tracks.filter(t => t.videoId !== videoId);
+          }
+        }
+      });
+
+      if (wPlayState.currentTrack?.videoId === videoId && typeof closeWPlayPlayer === "function") {
+        closeWPlayPlayer();
+      }
+
+      wPlayState.mergedCollections = getMergedWPlayCollections();
+
+      const activeCol = allCols.find(c => c.id === wPlayState.activeCollectionId) || allCols[0];
+      if (activeCol) {
+        wPlayState.tracks = activeCol.tracks || [];
+      }
+
+      renderWPlayCategories();
+      renderWPlayTracks();
+      if (typeof syncDevCategorySelect === "function") {
+        syncDevCategorySelect();
+      }
+
+      copyWPlayDevJsonSilent();
+    }
+
+    function buildWPlayDevJson() {
+      let baseCols = (wPlayState.collections || []).filter(c => c && c.id !== "byo-custom");
+      if (!baseCols.length && typeof defaultWPlayData !== "undefined" && defaultWPlayData.collections) {
+        baseCols = defaultWPlayData.collections;
+      }
+      return JSON.stringify({
+        version: "1.1.0",
+        title: "Wicca wPlay",
+        collections: baseCols
+      }, null, 2);
+    }
+
+    function copyWPlayDevJsonSilent() {
+      if (window.WICCA_DEV !== true || !window.WiccaDev) return;
+      const jsonStr = buildWPlayDevJson();
+      try {
+        localStorage.setItem("wicca_wplay_dev_draft_v1", jsonStr);
+      } catch (_) {}
+      if (typeof window.WiccaDev.syncDevTracksJson === "function") {
+        try {
+          window.WiccaDev.syncDevTracksJson(jsonStr);
+        } catch (_) {}
+      }
+    }
+
+    function exportWPlayDevJson() {
+      if (window.WICCA_DEV !== true || !window.WiccaDev) return;
+      const jsonStr = buildWPlayDevJson();
+      if (typeof window.WiccaDev.shareJson === "function") {
+        window.WiccaDev.shareJson(jsonStr);
+      } else if (typeof window.WiccaDev.copyJsonToClipboard === "function") {
+        window.WiccaDev.copyJsonToClipboard(jsonStr);
+      }
+    }
+
+    /* 🎬 WICCA wPLAY BYO (DEVICE-SIDE LOCALSTORAGE MEDIA MODULE) */
+    const WICCA_WPLAY_BYO_KEY = "wicca_wplay_byo_v1";
+
+    function loadWPlayByoTracks() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(WICCA_WPLAY_BYO_KEY) || "[]");
+        return Array.isArray(raw) ? raw.filter(t => t && t.videoId) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveWPlayByoTracks(tracks) {
+      try {
+        localStorage.setItem(WICCA_WPLAY_BYO_KEY, JSON.stringify(tracks.slice(0, 30)));
+      } catch (_) {}
+    }
+
+    function extractYouTubeVideoId(rawInput) {
+      const raw = String(rawInput || "").trim();
+      if (!raw) return null;
+      if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+      const match = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|^)([a-zA-Z0-9_-]{11})(?:[&?]|$)/);
+      return match ? match[1] : null;
+    }
+
+    function addWPlayByoTrack(title, rawInput) {
+      const videoId = extractYouTubeVideoId(rawInput);
+      if (!videoId) return { ok: false, reason: "Geçerli bir YouTube bağlantısı (shorts/embed/watch) veya 11 haneli Video ID girin." };
+
+      const tracks = loadWPlayByoTracks();
+      tracks.unshift({
+        id: `byo_${Date.now()}`,
+        title: String(title || "Özel Klip").trim().slice(0, 42),
+        artist: "BYO • Kullanıcı",
+        videoId
+      });
+      saveWPlayByoTracks(tracks);
+      return { ok: true };
+    }
+
+    function deleteWPlayByoTrack(trackId) {
+      if (wPlayState.currentTrack && wPlayState.currentTrack.id === trackId) {
+        closeWPlayPlayer();
+      }
+      const tracks = loadWPlayByoTracks().filter(t => t.id !== trackId);
+      saveWPlayByoTracks(tracks);
+      selectWPlayCollection("byo-custom");
+    }
+
+    function handleAddByoClick() {
+      const titleEl = document.getElementById("byoTitleInput");
+      const urlEl = document.getElementById("byoUrlInput");
+      const msgEl = document.getElementById("byoStatusMsg");
+      const title = titleEl ? titleEl.value : "";
+      const rawUrl = urlEl ? urlEl.value : "";
+
+      const activeId = wPlayState.activeCollectionId;
+      if (isUserPlaylistId(activeId)) {
+        const res = addTrackToUserCategory(activeId, title, rawUrl);
+        if (res.ok) {
+          if (titleEl) titleEl.value = "";
+          if (urlEl) urlEl.value = "";
+          if (msgEl) { msgEl.style.display = "none"; msgEl.textContent = ""; }
+          selectWPlayCollection(activeId);
+        } else {
+          if (msgEl) {
+            msgEl.style.display = "block";
+            msgEl.textContent = res.reason;
+          }
+        }
+      } else {
+        const res = addWPlayByoTrack(title, rawUrl);
+        if (res.ok) {
+          if (titleEl) titleEl.value = "";
+          if (urlEl) urlEl.value = "";
+          if (msgEl) { msgEl.style.display = "none"; msgEl.textContent = ""; }
+          selectWPlayCollection("byo-custom");
+        } else {
+          if (msgEl) {
+            msgEl.style.display = "block";
+            msgEl.textContent = res.reason;
+          }
+        }
+      }
+    }
+
+    function selectWPlayCollection(colId) {
+      if (!colId) return;
+      const normalizeSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const targetSlug = normalizeSlug(colId);
+
+      const allCols = getMergedWPlayCollections();
+      let col = allCols.find(c => c && (normalizeSlug(c.id) === targetSlug || normalizeSlug(c.label) === targetSlug));
+      if (!col && allCols.length > 0) col = allCols[0];
+      if (!col) return;
+
+      wPlayState.activeCollectionId = col.id;
+      wPlayState.tracks = col.tracks || [];
+      wPlayState.index = 0;
+      renderWPlayCategories();
+      renderWPlayTracks();
+    }
+
+    /* 📁 WICCA USER PLAYLISTS (CUSTOM USER-CREATED CATEGORIES MODULE) */
+    const WICCA_USER_PLAYLISTS_KEY = "wicca_user_playlists_v1";
+
+    function loadUserPlaylists() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(WICCA_USER_PLAYLISTS_KEY) || "[]");
+        return Array.isArray(raw)
+          ? raw.filter(col => col && col.id && Array.isArray(col.tracks))
+          : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveUserPlaylists(list) {
+      try {
+        localStorage.setItem(WICCA_USER_PLAYLISTS_KEY, JSON.stringify(list.slice(0, 25)));
+      } catch (_) {}
+    }
+
+    function isUserPlaylistId(colId) {
+      return String(colId || "").startsWith("user_");
+    }
+
+    function createUserCategory(label) {
+      const clean = String(label || "").trim().slice(0, 28);
+      if (!clean) return null;
+      const slug = clean.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "list";
+      const id = `user_${slug}_${Date.now().toString(36)}`;
+      const list = loadUserPlaylists();
+      if (list.some(c => c.label.toLowerCase() === clean.toLowerCase())) return null;
+      list.push({ id, label: clean, era: "User", tracks: [] });
+      saveUserPlaylists(list);
+      return id;
+    }
+
+    function deleteUserCategory(colId) {
+      if (!isUserPlaylistId(colId)) return;
+      if (!confirm("Bu kategoriyi ve içindeki tüm parçaları silmek istediğinizden emin misiniz?")) return;
+      if (wPlayState.currentTrack && (wPlayState.currentTrack.id.startsWith(colId + "_") || wPlayState.currentTrack.id === colId)) {
+        if (typeof closeWPlayPlayer === "function") {
+          closeWPlayPlayer();
+        }
+      }
+      const list = loadUserPlaylists().filter(c => c.id !== colId);
+      saveUserPlaylists(list);
+      selectWPlayCollection(wPlayState.collections[0]?.id || "classical");
+    }
+
+    function handlePromptCreateCategory() {
+      const name = prompt("Yeni Kategori Adı (ör: Happy Mood, Workout, Jazz):");
+      if (!name) return;
+      const newId = createUserCategory(name);
+      if (newId) {
+        selectWPlayCollection(newId);
+      } else {
+        alert("Bu isimde bir kategori zaten mevcut veya geçersiz.");
+      }
+    }
+
+    function removeTrackFromUserCategory(colId, trackId) {
+      if (!isUserPlaylistId(colId)) return;
+      const list = loadUserPlaylists();
+      const col = list.find(c => c.id === colId);
+      if (!col) return;
+      col.tracks = col.tracks.filter(t => t.id !== trackId);
+      saveUserPlaylists(list);
+      if (wPlayState.activeCollectionId === colId) {
+        wPlayState.tracks = col.tracks;
+        renderWPlayTracks();
+      }
+    }
+
+    function getMergedWPlayCollections() {
+      const baseCols = wPlayState.collections.filter(c => c.id !== "byo-custom" && !isUserPlaylistId(c.id));
+      const userCols = loadUserPlaylists();
+      return [...baseCols, ...userCols];
+    }
+
+    function renderWPlayCategories() {
+      const bar = document.getElementById("wPlayCategoryBar");
+      if (!bar) return;
+
+      const allCols = getMergedWPlayCollections();
+      wPlayState.mergedCollections = allCols;
+
+      bar.innerHTML = allCols.map(col => {
+        const isActive = col.id === wPlayState.activeCollectionId;
+        const isUser = isUserPlaylistId(col.id);
+        const delBtn = isUser
+          ? `<span onclick="event.stopPropagation(); deleteUserCategory('${escapeHtml(col.id)}')" style="margin-left:4px; color:#f87171; font-weight:700; cursor:pointer;" title="Kategoriyi Sil">✕</span>`
+          : ``;
+        return `
+          <button type="button"
+            class="radio-mode-btn ${isActive ? 'active' : ''}"
+            style="white-space:nowrap; flex-shrink:0;"
+            onclick="selectWPlayCollection('${escapeHtml(col.id)}')">
+            ${escapeHtml(col.label)}${delBtn}
+          </button>
+        `;
+      }).join("");
+
+      const form = document.getElementById("wPlayByoForm");
+      if (form) {
+        form.style.display = "none";
+      }
+
+      if (window.WICCA_DEV === true && typeof initWPlayDevTools === "function") {
+        initWPlayDevTools();
+      } else if (typeof syncDevCategorySelect === "function") {
+        syncDevCategorySelect();
+      }
+    }
+
+    function renderWPlayTracks() {
+      const listEl = document.getElementById("tvChannelList");
+      if (!listEl) return;
+
+      const allCols = getMergedWPlayCollections();
+      wPlayState.mergedCollections = allCols;
+      const chosenCol = allCols.find(c => c.id === wPlayState.activeCollectionId) || allCols[0];
+      const isByo = chosenCol?.id === "byo-custom";
+      const isUser = isUserPlaylistId(chosenCol?.id);
+      const tracks = isByo ? loadWPlayByoTracks() : (Array.isArray(chosenCol?.tracks) ? chosenCol.tracks.filter(t => t && t.videoId) : []);
+      wPlayState.tracks = tracks;
+
+      if (!tracks.length) {
+        listEl.innerHTML = (isByo || isUser)
+          ? `<div style="font-size:0.75rem; color:var(--text-muted); padding:10px;">Henüz özel klip eklenmedi. Yukarıdaki formdan ekleyebilirsiniz.</div>`
+          : `<div style="font-size:0.75rem; color:var(--text-muted); padding:10px;">Bu kategoride klip yok.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = tracks.map((tr, idx) => {
+        const isPlaying = wPlayState.currentTrack && wPlayState.currentTrack.id === tr.id;
+        const isDev = window.WICCA_DEV === true;
+        const devGripHtml = isDev
+          ? `<span style="cursor:grab; margin-right:4px; color:var(--text-muted); font-size:0.9rem;" title="Sırayı Değiştir (Sürükle)">⠿</span>`
+          : ``;
+
+        const devRemoveBtnHtml = isDev
+          ? `<button type="button" onclick="event.stopPropagation(); removeTrackFromDev('${escapeHtml(chosenCol.id)}', '${escapeHtml(tr.videoId)}')" style="background:none; border:none; color:#f87171; font-weight:700; font-size:0.85rem; cursor:pointer; padding:0 4px;" title="Katalogdan Çıkar">✕</button>`
+          : ``;
+
+        const deleteBtnHtml = isByo
+          ? `<button type="button" onclick="event.stopPropagation(); deleteWPlayByoTrack('${escapeHtml(tr.id)}')" style="background:none; border:none; color:#f87171; font-weight:700; font-size:0.85rem; cursor:pointer; padding:0 4px;" title="Kaldır">✕</button>`
+          : (isUser
+              ? `<button type="button" onclick="event.stopPropagation(); removeTrackFromUserCategory('${escapeHtml(chosenCol.id)}', '${escapeHtml(tr.id)}')" style="background:none; border:none; color:#f87171; font-weight:700; font-size:0.85rem; cursor:pointer; padding:0 4px;" title="Kaldır">✕</button>`
+              : devRemoveBtnHtml);
+
+        const dragAttrs = isDev
+          ? `draggable="true" ondragstart="handleDevTrackDragStart(event, ${idx})" ondragover="handleDevTrackDragOver(event)" ondragenter="handleDevTrackDragEnter(event)" ondragleave="handleDevTrackDragLeave(event)" ondrop="handleDevTrackDrop(event, ${idx})"`
+          : ``;
+
+        const thumbUrl = tr.videoId
+          ? `https://img.youtube.com/vi/${escapeHtml(tr.videoId)}/mqdefault.jpg`
+          : ``;
+
+        const thumbHtml = thumbUrl
+          ? `<img src="${thumbUrl}" alt="thumb" style="width:46px; height:34px; object-fit:cover; border-radius:6px; border:1px solid rgba(169,139,255,0.25); flex-shrink:0;" />`
+          : ``;
+
+        return `
+          <div class="radio-station-chip ${isPlaying ? 'playing' : ''}"
+               ${dragAttrs}
+               style="width:100%; max-width:100%; display:flex; align-items:center; justify-content:space-between; text-align:left !important; padding:6px 10px; gap:6px; border-radius:12px; box-sizing:border-box; overflow:hidden; transition:border 0.15s ease;"
+               onclick="playWPlayTrack(${idx})">
+            <div style="display:flex; align-items:center; gap:6px; flex:1; min-width:0; max-width:100%; overflow:hidden; text-align:left !important;">
+              ${deleteBtnHtml}
+              ${devGripHtml}
+              ${thumbHtml}
+              <div style="display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; overflow:hidden; text-align:left !important;">
+                <span class="radio-station-name" style="text-align:left !important; display:block !important; width:100% !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; font-size:0.78rem;">▶ ${escapeHtml(tr.title || 'Track')}</span>
+                <span class="radio-station-tag" style="text-align:left !important; display:block !important; width:100% !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; font-size:0.68rem; color:var(--text-muted);">${escapeHtml(tr.artist || 'wPlay')}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function handleWPlayEmbedError(track, errCode) {
+      console.warn("[WICCA_WPLAY_ERROR] Embed hatası kancalandı. Hata Kodu:", errCode);
+      const iframe = document.getElementById("tvIframePlayer");
+      const hostEl = document.getElementById("wplayYtHost");
+      const fallback = document.getElementById("tvWebFallback");
+      const fallbackTitle = document.getElementById("tvFallbackChannelTitle");
+      const fallbackMsg = document.getElementById("tvFallbackMsg");
+
+      if (iframe) iframe.style.display = "none";
+      if (hostEl) hostEl.style.display = "none";
+
+      if (fallbackTitle) {
+        fallbackTitle.textContent = (track && track.title) ? track.title : "wPlay Klip";
+      }
+      if (fallbackMsg) {
+        fallbackMsg.textContent = "Bu klip doğrudan gömülü oynatıma kısıtlanmıştır. Tek tıkla dahili tarayıcıda izleyebilirsiniz.";
+      }
+      if (fallback) {
+        fallback.style.display = "flex";
+      }
+    }
+
+    function getPlayerRectPx(el) {
+      if (!el) return { x: 0, y: 0, width: 0, height: 0 };
+      const rect = el.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const vvTop = (window.visualViewport && typeof window.visualViewport.offsetTop === "number")
+        ? window.visualViewport.offsetTop
+        : 0;
+      const vvLeft = (window.visualViewport && typeof window.visualViewport.offsetLeft === "number")
+        ? window.visualViewport.offsetLeft
+        : 0;
+
+      return {
+        x: Math.round((rect.left + vvLeft) * dpr),
+        y: Math.round((rect.top + vvTop) * dpr),
+        width: Math.round(rect.width * dpr),
+        height: Math.round(rect.height * dpr)
+      };
+    }
+
+    let wplayYtPlayer = null;
+    let wplayPendingId = null;
+
+    function isShortsTrack(track) {
+      if (!track) return false;
+      if (track.isShorts === true) return true;
+
+      const rawText = [
+        track.url,
+        track.watchUrl,
+        track.sourceUrl,
+        track.title,
+        track.videoId,
+        track.id,
+        wPlayState.activeCollectionId
+      ].filter(Boolean).join(" ").toLowerCase();
+
+      return (
+        rawText.includes("youtube.com/shorts/") ||
+        rawText.includes("m.youtube.com/shorts/") ||
+        /(?:^|[\s/?&=_-])shorts(?:$|[\s/?&=_-])/.test(rawText)
+      );
+    }
+
+    function mountWPlayInIndex(videoId, isShorts = false) {
+      if (!videoId) return;
+      wplayPendingId = videoId;
+
+      const container = document.getElementById("tvPlayerContainer");
+      const playerWrap = (container && container.classList.contains("tv-player-wrap"))
+        ? container
+        : (document.querySelector("#tvPlayerContainer .tv-player-wrap") || container);
+      const fallback = document.getElementById("tvWebFallback");
+      const hostEl = document.getElementById("wplayYtHost");
+      const iframeEl = document.getElementById("tvIframePlayer");
+
+      if (fallback) fallback.style.display = "none";
+      if (hostEl) hostEl.style.display = "none";
+      if (container) container.style.display = "block";
+
+      if (playerWrap) {
+        if (isShorts) {
+          playerWrap.style.cssText = "width: min(100%, 310px) !important; aspect-ratio: 9/16 !important; height: 60vh !important; max-height: 62vh !important; margin: 0 auto !important; border-radius: 18px !important; box-shadow: 0 8px 30px rgba(169, 139, 255, 0.45) !important;";
+        } else {
+          playerWrap.style.cssText = "width: 100% !important; aspect-ratio: 16/9 !important; min-height: 215px !important; max-height: none !important; max-width: none !important; margin: 0 !important; border-radius: 14px !important; box-shadow: none !important;";
+        }
+      }
+
+      if (iframeEl) {
+        iframeEl.style.display = "block";
+        iframeEl.style.maxHeight = isShorts ? "none" : "";
+        iframeEl.style.height = "100%";
+        iframeEl.style.width = "100%";
+        iframeEl.src = `https://wiccasoft.xyz/player.html?v=${encodeURIComponent(videoId)}`;
+      }
+    }
+
+    (function initPlayerSwipeGestures() {
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const container = document.getElementById("tvPlayerContainer");
+        if (!container) return;
+
+        container.addEventListener("touchstart", (e) => {
+          if (!e.touches || !e.touches.length) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        container.addEventListener("touchend", (e) => {
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          const deltaX = e.changedTouches[0].clientX - touchStartX;
+          const deltaY = e.changedTouches[0].clientY - touchStartY;
+
+          if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+            if (deltaX < 0) {
+              stepWPlayTrack(1);
+            } else {
+              stepWPlayTrack(-1);
+            }
+          } else if (Math.abs(deltaY) > 50 && Math.abs(deltaY) > Math.abs(deltaX) * 1.2) {
+            if (deltaY < 0) {
+              stepWPlayTrack(1);
+            } else {
+              stepWPlayTrack(-1);
+            }
+          }
+        }, { passive: true });
+      });
+    })();
+
+    let isTvFullscreenLandscape = false;
+
+    function toggleTvLandscapeMode() {
+      isTvFullscreenLandscape = !isTvFullscreenLandscape;
+      if (window.WiccaApp && typeof window.WiccaApp.setLandscapeOrientation === "function") {
+        try {
+          window.WiccaApp.setLandscapeOrientation(isTvFullscreenLandscape);
+        } catch (_) {}
+      } else {
+        const nativeVideo = document.getElementById("tvNativePlayer");
+        if (nativeVideo && typeof nativeVideo.requestFullscreen === "function") {
+          if (!document.fullscreenElement) {
+            nativeVideo.requestFullscreen().catch(_ => {});
+          } else {
+            document.exitFullscreen().catch(_ => {});
+          }
+        }
+      }
+    }
+
+    let isWPlayPausedState = false;
+
+    function toggleWPlayPlayPause() {
+      if (!wPlayState.currentTrack) return;
+      const iframe = document.getElementById("tvIframePlayer");
+      if (iframe && iframe.contentWindow && iframe.src && !iframe.src.includes("about:blank")) {
+        try {
+          iframe.contentWindow.postMessage({ source: "wicca-host", cmd: "toggle" }, "*");
+        } catch (_) {}
+      }
+
+      if (typeof wplayYtPlayer !== "undefined" && wplayYtPlayer && typeof wplayYtPlayer.getPlayerState === "function") {
+        try {
+          const st = wplayYtPlayer.getPlayerState();
+          if (st === 1) {
+            wplayYtPlayer.pauseVideo();
+          } else {
+            wplayYtPlayer.playVideo();
+          }
+        } catch (_) {}
+      }
+    }
+
+    window.addEventListener("message", (ev) => {
+      let data = ev?.data;
+      if (typeof data === "string") {
+        try { data = JSON.parse(data); } catch (_) {}
+      }
+      if (!data) return;
+
+      const playerState = (data.info && typeof data.info.playerState === "number")
+        ? data.info.playerState
+        : (typeof data.info === "number" ? data.info : (typeof data.state === "number" ? data.state : null));
+
+      const isEnded = data.event === "ended" ||
+                      data.ended === true ||
+                      playerState === 0 ||
+                      (data.event === "onStateChange" && (data.info === 0 || data.info?.playerState === 0));
+
+      if (isEnded) {
+        console.log("[WICCA_AUTOPLAY] Video bitti sinyali alındı!");
+        if (currentActiveTab === "music" && document.getElementById("btnMusicModePlayer")?.classList.contains("active")) {
+          stepWMusicTrack(1);
+        } else {
+          stepWPlayTrack(1);
+        }
+        return;
+      }
+
+      if (data.source === "wicca-player" || typeof data.playing === "boolean") {
+        if (typeof data.playing === "boolean") {
+          isWPlayPausedState = !data.playing;
+          const btn = document.getElementById("tvPlayPauseBtn");
+          if (btn) {
+            btn.textContent = data.playing ? "⏸" : "▶";
+          }
+        }
+      }
+    });
+
+    function replayWPlayTrack() {
+      if (!wPlayState.currentTrack) return;
+      if (typeof wplayYtPlayer !== "undefined" && wplayYtPlayer && typeof wplayYtPlayer.seekTo === "function") {
+        try {
+          wplayYtPlayer.seekTo(0);
+          wplayYtPlayer.playVideo();
+          return;
+        } catch (_) {}
+      }
+      const iframe = document.getElementById("tvIframePlayer");
+      if (iframe && iframe.contentWindow) {
+        try {
+          iframe.contentWindow.postMessage({ source: "wicca-host", cmd: "replay" }, "*");
+          iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: "seekTo", args: [0, true] }), "*");
+          iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: [] }), "*");
+        } catch (_) {}
+      }
+      const curTrack = wPlayState.currentTrack;
+      if (iframe && curTrack && curTrack.videoId) {
+        iframe.src = `https://wiccasoft.xyz/player.html?v=${encodeURIComponent(curTrack.videoId)}&ts=${Date.now()}`;
+      }
+    }
+
+    function stepWPlayTrack(delta) {
+      if (!Array.isArray(wPlayState.tracks) || !wPlayState.tracks.length) return;
+      playWPlayTrack(wPlayState.index + delta);
+    }
+
+    function playWPlayTrack(nextIndex = 0) {
+      if (!wPlayState.tracks.length) return;
+      const len = wPlayState.tracks.length;
+      wPlayState.index = ((nextIndex % len) + len) % len;
+      const track = wPlayState.tracks[wPlayState.index];
+      if (!track || !track.videoId) return;
+
+      wPlayState.currentTrack = track;
+      currentTvChannel = { name: track.title, watchUrl: `https://www.youtube.com/watch?v=${track.videoId}` };
+
+      const playerContainer = document.getElementById("tvPlayerContainer");
+      const nativeVideo = document.getElementById("tvNativePlayer");
+      const fallback = document.getElementById("tvWebFallback");
+      const prevBtn = document.getElementById("tvPrevBtn");
+      const playPauseBtn = document.getElementById("tvPlayPauseBtn");
+      const replayBtn = document.getElementById("tvReplayBtn");
+      const nextBtn = document.getElementById("tvNextBtn");
+      const fsBtn = document.getElementById("tvFullscreenBtn");
+      const closeBtn = document.getElementById("tvClosePlayerBtn");
+
+      if (nativeVideo) { try { nativeVideo.pause(); } catch (_) {} nativeVideo.style.display = "none"; }
+      if (fallback) fallback.style.display = "none";
+      if (playerContainer) playerContainer.style.display = "block";
+      if (prevBtn) prevBtn.style.display = "inline-flex";
+      if (playPauseBtn) {
+        playPauseBtn.textContent = "⏸";
+        playPauseBtn.style.display = "inline-flex";
+      }
+      if (replayBtn) replayBtn.style.display = "inline-flex";
+      if (nextBtn) nextBtn.style.display = "inline-flex";
+      if (fsBtn) fsBtn.style.display = "inline-flex";
+      if (closeBtn) closeBtn.style.display = "inline-flex";
+
+      renderWPlayTracks();
+
+      mountWPlayInIndex(track.videoId, isShortsTrack(track));
+    }
+
+    function closeWPlayPlayer() {
+      if (wplayYtPlayer && typeof wplayYtPlayer.stopVideo === "function") {
+        try { wplayYtPlayer.stopVideo(); } catch (_) {}
+      }
+      wPlayState.currentTrack = null;
+      currentTvChannel = null;
+
+      const iframe = document.getElementById("tvIframePlayer");
+      const container = document.getElementById("tvPlayerContainer");
+      const prevBtn = document.getElementById("tvPrevBtn");
+      const playPauseBtn = document.getElementById("tvPlayPauseBtn");
+      const replayBtn = document.getElementById("tvReplayBtn");
+      const nextBtn = document.getElementById("tvNextBtn");
+      const fsBtn = document.getElementById("tvFullscreenBtn");
+      const closeBtn = document.getElementById("tvClosePlayerBtn");
+
+      if (iframe) {
+        try { iframe.removeAttribute("src"); } catch (_) {}
+        iframe.src = "about:blank";
+        iframe.style.display = "none";
+      }
+      if (container) container.style.display = "none";
+      if (prevBtn) prevBtn.style.display = "none";
+      if (playPauseBtn) playPauseBtn.style.display = "none";
+      if (replayBtn) replayBtn.style.display = "none";
+      if (nextBtn) nextBtn.style.display = "none";
+      if (fsBtn) fsBtn.style.display = "none";
+      if (closeBtn) closeBtn.style.display = "none";
+    }
+
+    function closeTvPlayer() {
+      closeWPlayPlayer();
+    }
+
+    function openTvExternalWatch() {
+      if (wplayYtPlayer && typeof wplayYtPlayer.stopVideo === "function") {
+        try { wplayYtPlayer.stopVideo(); } catch (_) {}
+      }
+      if (currentTvChannel && currentTvChannel.watchUrl) {
+        openSite(currentTvChannel.watchUrl);
+      }
+    }
+
+    /* 🎵 WICCA wMUSIC (BAĞIMSIZ ÇALMA LİSTESİ + PLAYER.HTML + YT MUSIC KISAYOLU) */
+    const wMusicState = {
+      collections: [],
+      activeCollectionId: "",
+      tracks: [],
+      index: 0,
+      currentTrack: null,
+      isInitialized: false
+    };
+
+    function cloneCollectionsForMusic(cols) {
+      if (!Array.isArray(cols)) return [];
+      return cols
+        .map((col, cIdx) => ({
+          id: String(col?.id || `music_col_${cIdx}`),
+          label: String(col?.label || col?.id || "Playlist"),
+          tracks: Array.isArray(col?.tracks)
+            ? col.tracks
+                .filter((t) => t && String(t.videoId || "").trim().length > 0)
+                .map((t, tIdx) => ({
+                  id: String(t.id || `wm_${cIdx}_${tIdx}`),
+                  title: String(t.title || "Track"),
+                  artist: String(t.artist || "wMusic"),
+                  videoId: String(t.videoId).trim(),
+                  isShorts: Boolean(t.isShorts)
+                }))
+            : []
+        }))
+        .filter((col) => col.tracks.length > 0);
+    }
+
+    async function refreshWMusicCatalog() {
+      let loadedCols = [];
+      try {
+        const res = await fetch(`http://127.0.0.1:1337/wmusic?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          loadedCols = cloneCollectionsForMusic(data?.collections);
+        }
+      } catch (_) {}
+
+      if (!loadedCols.length) {
+        const fallbackSource = (wPlayState.collections && wPlayState.collections.length)
+          ? wPlayState.collections
+          : defaultWPlayData.collections;
+        loadedCols = cloneCollectionsForMusic(fallbackSource);
+      }
+
+      wMusicState.collections = loadedCols;
+      if (!wMusicState.activeCollectionId && loadedCols.length) {
+        wMusicState.activeCollectionId = loadedCols[0].id;
+      }
+      const activeCol = loadedCols.find((c) => c.id === wMusicState.activeCollectionId) || loadedCols[0];
+      wMusicState.tracks = activeCol ? activeCol.tracks : [];
+      if (!wMusicState.currentTrack && wMusicState.tracks.length) {
+        wMusicState.currentTrack = wMusicState.tracks[0];
+      }
+    }
+
+    async function initMusicSystem() {
+      try {
+        const res = await fetch("http://127.0.0.1:1337/music", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          const streams = data.music_streams || data;
+          if (Array.isArray(streams.lofi) && streams.lofi.length > 0) musicData.lofi = streams.lofi;
+          if (Array.isArray(streams.playlists) && streams.playlists.length > 0) musicData.playlists = streams.playlists;
+        }
+      } catch (_) {}
+
+      await refreshWMusicCatalog();
+      wMusicState.isInitialized = true;
+      setWiccaMusicMode("lofi");
+    }
+
+    function selectWMusicCollection(colId) {
+      const col = wMusicState.collections.find((c) => c.id === colId) || wMusicState.collections[0];
+      if (!col) return;
+      wMusicState.activeCollectionId = col.id;
+      wMusicState.tracks = col.tracks || [];
+      wMusicState.index = 0;
+      renderWMusicPlayerUI();
+    }
+
+    function playWMusicTrack(nextIndex = 0) {
+      if (!wMusicState.tracks.length) return;
+      const len = wMusicState.tracks.length;
+      wMusicState.index = ((nextIndex % len) + len) % len;
+      const track = wMusicState.tracks[wMusicState.index];
+      if (!track || !track.videoId) return;
+
+      wMusicState.currentTrack = track;
+      renderWMusicPlayerUI();
+
+      const frame = document.getElementById("wmusicIframePlayer");
+      if (frame) {
+        frame.src = `https://wiccasoft.xyz/player.html?v=${encodeURIComponent(track.videoId)}`;
+      }
+    }
+
+    function stepWMusicTrack(delta) {
+      if (!wMusicState.tracks.length) return;
+      playWMusicTrack(wMusicState.index + delta);
+    }
+
+    function replayWMusicTrack() {
+      if (!wMusicState.currentTrack) return;
+      const frame = document.getElementById("wmusicIframePlayer");
+      if (frame && frame.contentWindow) {
+        try {
+          frame.contentWindow.postMessage({ source: "wicca-host", cmd: "replay" }, "*");
+          return;
+        } catch (_) {}
+      }
+      playWMusicTrack(wMusicState.index);
+    }
+
+    function toggleWMusicPlayPause() {
+      const frame = document.getElementById("wmusicIframePlayer");
+      if (frame && frame.contentWindow) {
+        try {
+          frame.contentWindow.postMessage({ source: "wicca-host", cmd: "toggle" }, "*");
+        } catch (_) {}
+      }
+    }
+
+    function renderWMusicPlayerUI() {
+      const area = document.getElementById("musicContentArea");
+      if (!area) return;
+
+      const curTrack = wMusicState.currentTrack || wMusicState.tracks[0];
+      const curVideoId = curTrack ? curTrack.videoId : "4TYv2PhG89A";
+      const curTitle = curTrack ? curTrack.title : "Smooth Operator";
+      const curArtist = curTrack ? curTrack.artist : "wMusic";
+      const ytMusicUrl = `https://music.youtube.com/watch?v=${encodeURIComponent(curVideoId)}`;
+      const existingFrame = document.getElementById("wmusicIframePlayer");
+      const currentSrc = existingFrame ? existingFrame.getAttribute("src") : "";
+
+      const catsHtml = wMusicState.collections.map((col) => `
+        <button type="button"
+          class="radio-mode-btn ${col.id === wMusicState.activeCollectionId ? "active" : ""}"
+          onclick="selectWMusicCollection('${escapeHtml(col.id)}')">
+          ${escapeHtml(col.label)}
+        </button>
+      `).join("");
+
+      const tracksHtml = wMusicState.tracks.map((tr, idx) => {
+        const active = curTrack && curTrack.videoId === tr.videoId && curTrack.id === tr.id;
+        return `
+          <div class="radio-station-chip ${active ? "playing" : ""}"
+               style="width:100%; padding:8px 10px; border-radius:12px;"
+               onclick="playWMusicTrack(${idx})">
+            <span class="radio-station-name">▶ ${escapeHtml(tr.title)}</span>
+            <span class="radio-station-tag">${escapeHtml(tr.artist)}</span>
+          </div>
+        `;
+      }).join("");
+
+      area.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="tv-player-wrap" style="display:block; min-height:200px;">
+            <iframe id="wmusicIframePlayer"
+              src="${escapeHtml(currentSrc && currentSrc !== "about:blank" ? currentSrc : `https://wiccasoft.xyz/player.html?v=${encodeURIComponent(curVideoId)}`)}"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowfullscreen
+              style="width:100%; height:100%; border:none; border-radius:12px;"></iframe>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:0.86rem; font-weight:700; color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🎵 ${escapeHtml(curTitle)}</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(curArtist)}</div>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <button type="button" onclick="stepWMusicTrack(-1)" class="radio-mode-btn">⏮</button>
+              <button type="button" onclick="toggleWMusicPlayPause()" class="radio-mode-btn">⏯</button>
+              <button type="button" onclick="replayWMusicTrack()" class="radio-mode-btn">🔄</button>
+              <button type="button" onclick="stepWMusicTrack(1)" class="radio-mode-btn">⏭</button>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">${catsHtml}</div>
+          <div style="display:flex; flex-direction:column; gap:6px;">${tracksHtml}</div>
+          <button type="button" onclick="openSite('${ytMusicUrl}')"
+            style="background:rgba(248,113,113,0.18); border:1px solid #f87171; color:#f87171; font-weight:700; padding:9px 14px; border-radius:10px; font-size:0.8rem; cursor:pointer;">
+            🎵 YouTube Music'te Aç (Premium)
+          </button>
+        </div>
+      `;
+    }
+
+    function setWiccaMusicMode(mode) {
+      const btnLofi = document.getElementById("btnMusicModeLofi");
+      const btnPlayer = document.getElementById("btnMusicModePlayer");
+      const icon = document.getElementById("wTabMusicIcon");
+      const area = document.getElementById("musicContentArea");
+
+      if (btnLofi) btnLofi.classList.toggle("active", mode === "lofi");
+      if (btnPlayer) btnPlayer.classList.toggle("active", mode === "player");
+
+      if (icon) {
+        icon.src = mode === "lofi"
+          ? "http://127.0.0.1:1337/drawable/music.png"
+          : "http://127.0.0.1:1337/drawable/player.png";
+      }
+
+      if (!area) return;
+
+      if (mode === "lofi") {
+        const lofiItem = musicData.lofi[0] || { title: "Chill & Lofi Beats", url: "https://stream.zeno.fm/f3wvbbqmdg8uv" };
+        area.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center; padding:10px 0;">
+            <span style="font-size:0.9rem; font-weight:700; color:var(--accent);">${escapeHtml(lofiItem.title)}</span>
+            <p style="font-size:0.78rem; color:var(--text-muted); margin:0;">Lofi audio stream for continuous background listening.</p>
+            <audio controls style="width:100%; max-width:300px;">
+              <source src="${escapeHtml(lofiItem.url)}" type="audio/mpeg">
+            </audio>
+          </div>
+        `;
+      } else {
+        if (!wMusicState.collections.length) {
+          const fallbackSource = (wPlayState.collections && wPlayState.collections.length)
+            ? wPlayState.collections
+            : defaultWPlayData.collections;
+          wMusicState.collections = cloneCollectionsForMusic(fallbackSource);
+          wMusicState.activeCollectionId = wMusicState.collections[0]?.id || "";
+          wMusicState.tracks = wMusicState.collections[0]?.tracks || [];
+        }
+        renderWMusicPlayerUI();
+      }
+    }
+
+    /* ♟️ SATRANÇ (CHESS) MOTORU - KINGPOS, CASTLING (ROK), LEGAL MOVES, MAT / PAT */
+    let chessBoardState = [];
+    let chessKingPos = { W: { r: 7, c: 4 }, B: { r: 0, c: 4 } };
+    let chessCastlingRights = {
+      W: { k: true, q: true },
+      B: { k: true, q: true }
+    };
+    let chessEnPassantTarget = null;
+    let chessSelectedSquare = null;
+    let chessLegalMovesForSelected = [];
+    let chessTurn = 'W'; // 'W' or 'B'
+    let chessGameMode = 'ai'; // 'ai' or '2p'
+    let chessDifficulty = 'hard'; // 'easy', 'medium', 'hard'
+    let isChessGameOver = false;
+    let isChessThinking = false;
+
+    const pieceSymbols = {
+      'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔', 'P': '♙',
+      'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚', 'p': '♟', '': ''
+    };
+
+    const pieceValues = {
+      'p': 100, 'n': 320, 'b': 330, 'r': 500, 'q': 900, 'k': 20000,
+      'P': 100, 'N': 320, 'B': 330, 'R': 500, 'Q': 900, 'K': 20000
+    };
+
+    const pstKnight = [
+      [-50,-40,-30,-30,-30,-30,-40,-50],
+      [-40,-20,  0,  0,  0,  0,-20,-40],
+      [-30,  0, 10, 15, 15, 10,  0,-30],
+      [-30,  5, 15, 20, 20, 15,  5,-30],
+      [-30,  0, 15, 20, 20, 15,  0,-30],
+      [-30,  5, 10, 15, 15, 10,  5,-30],
+      [-40,-20,  0,  5,  5,  0,-20,-40],
+      [-50,-40,-30,-30,-30,-30,-40,-50]
+    ];
+
+    const pstPawn = [
+      [0,  0,  0,  0,  0,  0,  0,  0],
+      [50, 50, 50, 50, 50, 50, 50, 50],
+      [10, 10, 20, 30, 30, 20, 10, 10],
+      [ 5,  5, 10, 27, 27, 10,  5,  5],
+      [ 0,  0,  0, 22, 22,  0,  0,  0],
+      [ 5, -5,-10,  0,  0,-10, -5,  5],
+      [ 5, 10, 10,-20,-20, 10, 10,  5],
+      [ 0,  0,  0,  0,  0,  0,  0,  0]
+    ];
+
+    const pstBishop = [
+      [-20,-10,-10,-10,-10,-10,-10,-20],
+      [-10,  0,  0,  0,  0,  0,  0,-10],
+      [-10,  0,  5, 10, 10,  5,  0,-10],
+      [-10,  5,  5, 10, 10,  5,  5,-10],
+      [-10,  0, 10, 10, 10, 10,  0,-10],
+      [-10, 10, 10, 10, 10, 10, 10,-10],
+      [-10,  5,  0,  0,  0,  0,  5,-10],
+      [-20,-10,-10,-10,-10,-10,-10,-20]
+    ];
+
+    let capturedByWhite = [];
+    let capturedByBlack = [];
+    const captureOrder = { q: 1, r: 2, b: 3, n: 4, p: 5 };
+
+    function renderCapturedPieces() {
+      const blackEl = document.getElementById("capturedBlackList");
+      const whiteEl = document.getElementById("capturedWhiteList");
+
+      const sortPieces = (arr) =>
+        [...arr].sort((a, b) => (captureOrder[a.toLowerCase()] || 9) - (captureOrder[b.toLowerCase()] || 9));
+
+      if (blackEl) {
+        const sortedB = sortPieces(capturedByWhite);
+        blackEl.textContent = sortedB.length ? sortedB.map((p) => pieceSymbols[p] || p).join(" ") : "-";
+      }
+
+      if (whiteEl) {
+        const sortedW = sortPieces(capturedByBlack);
+        whiteEl.textContent = sortedW.length ? sortedW.map((p) => pieceSymbols[p] || p).join(" ") : "-";
+      }
+    }
+
+    function initChessBoard() {
+      chessBoardState = [
+        ['r','n','b','q','k','b','n','r'],
+        ['p','p','p','p','p','p','p','p'],
+        ['','','','','','','',''],
+        ['','','','','','','',''],
+        ['','','','','','','',''],
+        ['','','','','','','',''],
+        ['P','P','P','P','P','P','P','P'],
+        ['R','N','B','Q','K','B','N','R']
+      ];
+      chessKingPos = { W: { r: 7, c: 4 }, B: { r: 0, c: 4 } };
+      chessCastlingRights = {
+        W: { k: true, q: true },
+        B: { k: true, q: true }
+      };
+      chessEnPassantTarget = null;
+      chessTurn = 'W';
+      chessSelectedSquare = null;
+      chessLegalMovesForSelected = [];
+      capturedByWhite = [];
+      capturedByBlack = [];
+      isChessGameOver = false;
+      isChessThinking = false;
+
+      renderChessBoard();
+      renderCapturedPieces();
+      updateChessGameStatus();
+    }
+
+    function setChessMode(mode) {
+      chessGameMode = mode;
+      const btnAi = document.getElementById("btnChessAi");
+      const btn2p = document.getElementById("btnChess2p");
+      if (btnAi) btnAi.classList.toggle("active", mode === "ai");
+      if (btn2p) btn2p.classList.toggle("active", mode === "2p");
+      initChessBoard();
+    }
+
+    function setChessDifficulty(diff) {
+      chessDifficulty = diff;
+      const btnEasy = document.getElementById("btnChessDiffEasy");
+      const btnMed = document.getElementById("btnChessDiffMed");
+      const btnHard = document.getElementById("btnChessDiffHard");
+      if (btnEasy) btnEasy.classList.toggle("active", diff === "easy");
+      if (btnMed) btnMed.classList.toggle("active", diff === "medium");
+      if (btnHard) btnHard.classList.toggle("active", diff === "hard");
+    }
+
+    function getPieceType(p) {
+      if (!p) return null;
+      return {
+        type: p.toLowerCase(),
+        isWhite: p === p.toUpperCase()
+      };
+    }
+
+    function isSquareAttacked(board, r, c, attackerIsWhite) {
+      const pawnDir = attackerIsWhite ? 1 : -1;
+      for (const dc of [-1, 1]) {
+        const ar = r + pawnDir, ac = c + dc;
+        if (ar >= 0 && ar < 8 && ac >= 0 && ac < 8) {
+          const p = board[ar][ac];
+          if (p && p.toLowerCase() === 'p' && (p === p.toUpperCase()) === attackerIsWhite) {
+            return true;
+          }
+        }
+      }
+
+      const knightOffsets = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+      for (const [dr, dc] of knightOffsets) {
+        const ar = r + dr, ac = c + dc;
+        if (ar >= 0 && ar < 8 && ac >= 0 && ac < 8) {
+          const p = board[ar][ac];
+          if (p && p.toLowerCase() === 'n' && (p === p.toUpperCase()) === attackerIsWhite) {
+            return true;
+          }
+        }
+      }
+
+      const diagDirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
+      for (const [dr, dc] of diagDirs) {
+        let nr = r + dr, nc = c + dc;
+        while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+          const p = board[nr][nc];
+          if (p) {
+            if ((p === p.toUpperCase()) === attackerIsWhite) {
+              const t = p.toLowerCase();
+              if (t === 'b' || t === 'q') return true;
+            }
+            break;
+          }
+          nr += dr; nc += dc;
+        }
+      }
+
+      const straightDirs = [[-1,0],[1,0],[0,-1],[0,1]];
+      for (const [dr, dc] of straightDirs) {
+        let nr = r + dr, nc = c + dc;
+        while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+          const p = board[nr][nc];
+          if (p) {
+            if ((p === p.toUpperCase()) === attackerIsWhite) {
+              const t = p.toLowerCase();
+              if (t === 'r' || t === 'q') return true;
+            }
+            break;
+          }
+          nr += dr; nc += dc;
+        }
+      }
+
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr !== 0 || dc !== 0) {
+            const ar = r + dr, ac = c + dc;
+            if (ar >= 0 && ar < 8 && ac >= 0 && ac < 8) {
+              const p = board[ar][ac];
+              if (p && p.toLowerCase() === 'k' && (p === p.toUpperCase()) === attackerIsWhite) {
+                return true;
+              }
+            }
+          }
+        }
+      }
+
+      return false;
+    }
+
+    function isKingInCheck(board, isWhite) {
+      let kr = -1, kc = -1;
+      const targetKing = isWhite ? 'K' : 'k';
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (board[r][c] === targetKing) {
+            kr = r; kc = c; break;
+          }
+        }
+        if (kr !== -1) break;
+      }
+      if (kr === -1) return false;
+      return isSquareAttacked(board, kr, kc, !isWhite);
+    }
+
+    function generatePseudoMovesForPiece(board, r, c, castlingRights, enPassantTarget) {
+      const p = board[r][c];
+      if (!p) return [];
+      const info = getPieceType(p);
+      const moves = [];
+
+      function addMove(tr, tc, extra = {}) {
+        if (tr < 0 || tr >= 8 || tc < 0 || tc >= 8) return false;
+        const targetPiece = board[tr][tc];
+        if (!targetPiece) {
+          moves.push({ from: {r, c}, to: {r: tr, c: tc}, captured: '', ...extra });
+          return true;
+        }
+        const targetInfo = getPieceType(targetPiece);
+        if (targetInfo.isWhite !== info.isWhite) {
+          moves.push({ from: {r, c}, to: {r: tr, c: tc}, captured: targetPiece, ...extra });
+        }
+        return false;
+      }
+
+      function ray(dr, dc) {
+        let nr = r + dr, nc = c + dc;
+        while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+          const empty = addMove(nr, nc);
+          if (!empty) break;
+          nr += dr; nc += dc;
+        }
+      }
+
+      if (info.type === 'p') {
+        const dir = info.isWhite ? -1 : 1;
+        const startRow = info.isWhite ? 6 : 1;
+        const promoRow = info.isWhite ? 0 : 7;
+
+        if (r + dir >= 0 && r + dir < 8 && !board[r + dir][c]) {
+          const isPromo = (r + dir === promoRow);
+          moves.push({ from: {r, c}, to: {r: r + dir, c}, captured: '', isPromo });
+          if (r === startRow && !board[r + 2 * dir][c]) {
+            moves.push({ from: {r, c}, to: {r: r + 2 * dir, c}, captured: '', isDoublePawn: true });
+          }
+        }
+        for (const dc of [-1, 1]) {
+          const tr = r + dir, tc = c + dc;
+          if (tr >= 0 && tr < 8 && tc >= 0 && tc < 8) {
+            const tp = board[tr][tc];
+            if (tp && getPieceType(tp).isWhite !== info.isWhite) {
+              const isPromo = (tr === promoRow);
+              moves.push({ from: {r, c}, to: {r: tr, c: tc}, captured: tp, isPromo });
+            } else if (enPassantTarget && enPassantTarget.r === tr && enPassantTarget.c === tc) {
+              moves.push({ from: {r, c}, to: {r: tr, c: tc}, captured: info.isWhite ? 'p' : 'P', isEnPassant: true });
+            }
+          }
+        }
+      } else if (info.type === 'n') {
+        const offsets = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        offsets.forEach(([dr, dc]) => addMove(r + dr, c + dc));
+      } else if (info.type === 'b') {
+        ray(-1, -1); ray(-1, 1); ray(1, -1); ray(1, 1);
+      } else if (info.type === 'r') {
+        ray(-1, 0); ray(1, 0); ray(0, -1); ray(0, 1);
+      } else if (info.type === 'q') {
+        ray(-1, -1); ray(-1, 1); ray(1, -1); ray(1, 1);
+        ray(-1, 0); ray(1, 0); ray(0, -1); ray(0, 1);
+      } else if (info.type === 'k') {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr !== 0 || dc !== 0) addMove(r + dr, c + dc);
+          }
+        }
+
+        const colorKey = info.isWhite ? 'W' : 'B';
+        const rights = castlingRights ? castlingRights[colorKey] : null;
+        if (rights && !isSquareAttacked(board, r, c, !info.isWhite)) {
+          if (rights.k && !board[r][5] && !board[r][6]) {
+            if (!isSquareAttacked(board, r, 5, !info.isWhite) && !isSquareAttacked(board, r, 6, !info.isWhite)) {
+              moves.push({ from: {r, c: 4}, to: {r, c: 6}, captured: '', isCastleK: true });
+            }
+          }
+          if (rights.q && !board[r][1] && !board[r][2] && !board[r][3]) {
+            if (!isSquareAttacked(board, r, 2, !info.isWhite) && !isSquareAttacked(board, r, 3, !info.isWhite)) {
+              moves.push({ from: {r, c: 4}, to: {r, c: 2}, captured: '', isCastleQ: true });
+            }
+          }
+        }
+      }
+
+      return moves;
+    }
+
+    function filterLegalMoves(board, rawMoves, isWhite) {
+      const legal = [];
+      for (const m of rawMoves) {
+        const piece = board[m.from.r][m.from.c];
+        const destPiece = board[m.to.r][m.to.c];
+
+        board[m.to.r][m.to.c] = piece;
+        board[m.from.r][m.from.c] = '';
+
+        let epPiece = '';
+        if (m.isEnPassant) {
+          const capR = isWhite ? m.to.r + 1 : m.to.r - 1;
+          epPiece = board[capR][m.to.c];
+          board[capR][m.to.c] = '';
+        }
+
+        const check = isKingInCheck(board, isWhite);
+
+        board[m.from.r][m.from.c] = piece;
+        board[m.to.r][m.to.c] = destPiece;
+        if (m.isEnPassant) {
+          const capR = isWhite ? m.to.r + 1 : m.to.r - 1;
+          board[capR][m.to.c] = epPiece;
+        }
+
+        if (!check) {
+          legal.push(m);
+        }
+      }
+      return legal;
+    }
+
+    function getPieceLegalMoves(board, r, c) {
+      const p = board[r][c];
+      if (!p) return [];
+      const isWhite = p === p.toUpperCase();
+      const pseudo = generatePseudoMovesForPiece(board, r, c, chessCastlingRights, chessEnPassantTarget);
+      return filterLegalMoves(board, pseudo, isWhite);
+    }
+
+    function getAllLegalMoves(board, isWhite) {
+      const allLegal = [];
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = board[r][c];
+          if (p && (p === p.toUpperCase()) === isWhite) {
+            const pseudo = generatePseudoMovesForPiece(board, r, c, chessCastlingRights, chessEnPassantTarget);
+            allLegal.push(...filterLegalMoves(board, pseudo, isWhite));
+          }
+        }
+      }
+      return allLegal;
+    }
+
+    function executeMoveOnBoard(m) {
+      const piece = chessBoardState[m.from.r][m.from.c];
+      const info = getPieceType(piece);
+      const colorKey = info.isWhite ? 'W' : 'B';
+
+      if (info.type === 'k') {
+        chessCastlingRights[colorKey].k = false;
+        chessCastlingRights[colorKey].q = false;
+        chessKingPos[colorKey] = { r: m.to.r, c: m.to.c };
+      }
+      if (info.type === 'r') {
+        if (m.from.c === 0) chessCastlingRights[colorKey].q = false;
+        if (m.from.c === 7) chessCastlingRights[colorKey].k = false;
+      }
+
+      chessBoardState[m.to.r][m.to.c] = piece;
+      chessBoardState[m.from.r][m.from.c] = '';
+
+      if (m.isCastleK) {
+        chessBoardState[m.to.r][5] = chessBoardState[m.to.r][7];
+        chessBoardState[m.to.r][7] = '';
+      }
+      if (m.isCastleQ) {
+        chessBoardState[m.to.r][3] = chessBoardState[m.to.r][0];
+        chessBoardState[m.to.r][0] = '';
+      }
+
+      if (m.isEnPassant) {
+        const capR = info.isWhite ? m.to.r + 1 : m.to.r - 1;
+        chessBoardState[capR][m.to.c] = '';
+      }
+
+      const capPiece = m.isEnPassant ? (info.isWhite ? 'p' : 'P') : m.captured;
+      if (capPiece) {
+        if (info.isWhite) {
+          capturedByWhite.push(capPiece);
+        } else {
+          capturedByBlack.push(capPiece);
+        }
+      }
+
+      if (m.isDoublePawn) {
+        chessEnPassantTarget = { r: (m.from.r + m.to.r) / 2, c: m.from.c };
+      } else {
+        chessEnPassantTarget = null;
+      }
+
+      if (m.isPromo || (info.type === 'p' && (m.to.r === 0 || m.to.r === 7))) {
+        chessBoardState[m.to.r][m.to.c] = info.isWhite ? 'Q' : 'q';
+      }
+    }
+
+    function evaluateBoard(board) {
+      let score = 0;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = board[r][c];
+          if (!p) continue;
+          const info = getPieceType(p);
+          let val = pieceValues[info.type] || 0;
+
+          let pstVal = 0;
+          const pr = info.isWhite ? r : (7 - r);
+          if (info.type === 'p') pstVal = pstPawn[pr][c];
+          else if (info.type === 'n') pstVal = pstKnight[pr][c];
+          else if (info.type === 'b') pstVal = pstBishop[pr][c];
+
+          val += pstVal;
+
+          if (info.isWhite) {
+            score -= val;
+          } else {
+            score += val;
+          }
+        }
+      }
+      return score;
+    }
+
+    function alphaBeta(board, depth, alpha, beta, isMaximizing) {
+      if (depth === 0) return evaluateBoard(board);
+
+      const moves = getAllLegalMoves(board, !isMaximizing);
+      if (moves.length === 0) {
+        const inCheck = isKingInCheck(board, !isMaximizing);
+        if (inCheck) return isMaximizing ? -99999 : 99999;
+        return 0;
+      }
+
+      moves.sort((a, b) => (b.captured ? 10 : 0) - (a.captured ? 10 : 0));
+
+      if (isMaximizing) {
+        let maxEval = -Infinity;
+        for (const m of moves) {
+          const savedTo = board[m.to.r][m.to.c];
+          const savedFrom = board[m.from.r][m.from.c];
+          board[m.to.r][m.to.c] = savedFrom;
+          board[m.from.r][m.from.c] = '';
+
+          const evalVal = alphaBeta(board, depth - 1, alpha, beta, false);
+
+          board[m.from.r][m.from.c] = savedFrom;
+          board[m.to.r][m.to.c] = savedTo;
+
+          maxEval = Math.max(maxEval, evalVal);
+          alpha = Math.max(alpha, evalVal);
+          if (beta <= alpha) break;
+        }
+        return maxEval;
+      } else {
+        let minEval = Infinity;
+        for (const m of moves) {
+          const savedTo = board[m.to.r][m.to.c];
+          const savedFrom = board[m.from.r][m.from.c];
+          board[m.to.r][m.to.c] = savedFrom;
+          board[m.from.r][m.from.c] = '';
+
+          const evalVal = alphaBeta(board, depth - 1, alpha, beta, true);
+
+          board[m.from.r][m.from.c] = savedFrom;
+          board[m.to.r][m.to.c] = savedTo;
+
+          minEval = Math.min(minEval, evalVal);
+          beta = Math.min(beta, evalVal);
+          if (beta <= alpha) break;
+        }
+        return minEval;
+      }
+    }
+
+    function updateChessGameStatus() {
+      const isWhiteTurn = chessTurn === 'W';
+      const moves = getAllLegalMoves(chessBoardState, isWhiteTurn);
+      const inCheck = isKingInCheck(chessBoardState, isWhiteTurn);
+
+      if (moves.length === 0) {
+        isChessGameOver = true;
+        if (inCheck) {
+          updateChessStatus(`Checkmate! ${isWhiteTurn ? 'Black (Bot)' : 'White (You)'} Wins!`);
+        } else {
+          updateChessStatus("Stalemate! Game is a Draw.");
+        }
+      } else {
+        if (inCheck) {
+          updateChessStatus(`Check! Turn: ${isWhiteTurn ? 'White (You)' : 'Black'}`);
+        } else {
+          updateChessStatus(`Turn: ${isWhiteTurn ? 'White (You)' : 'Black'}`);
+        }
+      }
+    }
+
+    function makeChessAiMove() {
+      if (isChessGameOver) return;
+      const moves = getAllLegalMoves(chessBoardState, false);
+      if (moves.length === 0) {
+        updateChessGameStatus();
+        return;
+      }
+
+      let bestMove = null;
+      let maxScore = -Infinity;
+      const searchDepth = chessDifficulty === 'easy' ? 1 : (chessDifficulty === 'medium' ? 2 : 3);
+
+      moves.sort((a, b) => (b.captured ? 10 : 0) - (a.captured ? 10 : 0));
+
+      for (const m of moves) {
+        const savedTo = chessBoardState[m.to.r][m.to.c];
+        const savedFrom = chessBoardState[m.from.r][m.from.c];
+        chessBoardState[m.to.r][m.to.c] = savedFrom;
+        chessBoardState[m.from.r][m.from.c] = '';
+
+        let score = alphaBeta(chessBoardState, searchDepth - 1, -Infinity, Infinity, false);
+        if (chessDifficulty === 'easy') {
+          score += (Math.random() * 80 - 40);
+        }
+
+        chessBoardState[m.from.r][m.from.c] = savedFrom;
+        chessBoardState[m.to.r][m.to.c] = savedTo;
+
+        if (score > maxScore) {
+          maxScore = score;
+          bestMove = m;
+        }
+      }
+
+      if (bestMove) {
+        executeMoveOnBoard(bestMove);
+      }
+
+      chessTurn = 'W';
+      renderChessBoard();
+      updateChessGameStatus();
+    }
+
+    function renderChessBoard() {
+      const boardEl = document.getElementById("chessBoard");
+      if (!boardEl) return;
+
+      renderCapturedPieces();
+      boardEl.innerHTML = "";
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const sq = document.createElement("div");
+          const isLight = (r + c) % 2 === 0;
+          sq.className = `chess-sq ${isLight ? 'light' : 'dark'}`;
+          sq.dataset.row = r;
+          sq.dataset.col = c;
+
+          const piece = chessBoardState[r][c];
+          sq.textContent = pieceSymbols[piece] || '';
+
+          if (chessSelectedSquare && chessSelectedSquare.r === r && chessSelectedSquare.c === c) {
+            sq.classList.add("selected");
+          }
+
+          if (chessLegalMovesForSelected.some(m => m.to.r === r && m.to.c === c)) {
+            sq.classList.add("target");
+          }
+
+          sq.addEventListener("click", () => handleChessSquareClick(r, c));
+          boardEl.appendChild(sq);
+        }
+      }
+    }
+
+    function handleChessSquareClick(r, c) {
+      if (isChessThinking || isChessGameOver) return;
+      const piece = chessBoardState[r][c];
+      const isWhiteTurn = chessTurn === 'W';
+      const isWhitePiece = piece && piece === piece.toUpperCase();
+      const isBlackPiece = piece && piece === piece.toLowerCase();
+
+      if (chessSelectedSquare) {
+        const sr = chessSelectedSquare.r;
+        const sc = chessSelectedSquare.c;
+
+        if (sr === r && sc === c) {
+          chessSelectedSquare = null;
+          chessLegalMovesForSelected = [];
+          renderChessBoard();
+          return;
+        }
+
+        const move = chessLegalMovesForSelected.find(m => m.to.r === r && m.to.c === c);
+        if (move) {
+          executeMoveOnBoard(move);
+
+          chessSelectedSquare = null;
+          chessLegalMovesForSelected = [];
+          chessTurn = chessTurn === 'W' ? 'B' : 'W';
+          renderChessBoard();
+          updateChessGameStatus();
+
+          if (!isChessGameOver && chessGameMode === 'ai' && chessTurn === 'B') {
+            isChessThinking = true;
+            updateChessStatus("🤖 Bot is thinking...");
+            setTimeout(() => {
+              makeChessAiMove();
+              isChessThinking = false;
+            }, 60);
+          }
+          return;
+        }
+      }
+
+      if ((isWhiteTurn && isWhitePiece) || (!isWhiteTurn && isBlackPiece && chessGameMode === '2p')) {
+        chessSelectedSquare = { r, c };
+        chessLegalMovesForSelected = getPieceLegalMoves(chessBoardState, r, c);
+        renderChessBoard();
+      } else {
+        chessSelectedSquare = null;
+        chessLegalMovesForSelected = [];
+        renderChessBoard();
+      }
+    }
+
+    function updateChessStatus(msg) {
+      const st = document.getElementById("chessStatus");
+      if (st) st.textContent = msg;
+    }
+
+    /* BAŞLANGIÇ YÜKLEMESİ */
+    document.addEventListener("DOMContentLoaded", () => {
+      initRadioSystem();
+      initWPlaySystem();
+      initMusicSystem();
+    });
+
     let headerDisplayMode = "flag";
     try { localStorage.removeItem("wicca_header_mode"); } catch (_) {}
-    let lastHeaderState = null;
+    let lastHeaderState = {
+      lat: "41.00",
+      lon: "28.97",
+      city: "ISTANBUL",
+      countryCode: "TR",
+      weather: "2.5°C ☀️"
+    };
 
     function getCountryFlagEmoji(countryCode) {
       const code = String(countryCode || "TR").trim().toUpperCase();
@@ -719,11 +4018,33 @@
       const clean = String(weatherStr).replace(/[^0-9.-]/g, '');
       const val = clean ? Number(clean) : NaN;
       if (Number.isNaN(val)) return "#17D4FE";
-      if (val >= 30) return "#ff5e00"; // 30 üstü Turuncu
-      if (val >= 20) return "#ffae00"; // 30 altı (20-29.9) Sarı
-      if (val >= 10) return "#00ffaa"; // 20 altı (10-19.9) Yeşil
-      return "#17D4FE";               // 10 altı Mavi
+
+      const isFahrenheit = String(weatherStr).includes("°F") || String(weatherStr).includes("F");
+      if (isFahrenheit) {
+        if (val >= 86) return "#ff5e00";
+        if (val >= 68) return "#ffae00";
+        if (val >= 50) return "#00ffaa";
+        return "#17D4FE";
+      } else {
+        if (val >= 30) return "#ff5e00";
+        if (val >= 20) return "#ffae00";
+        if (val >= 10) return "#00ffaa";
+        return "#17D4FE";
+      }
     }
+
+    let showCoordsMode = false;
+    try { showCoordsMode = localStorage.getItem("wicca_show_coords") === "1"; } catch (_) {}
+
+    document.addEventListener("click", function(e) {
+      const toggleBtn = e.target.closest('[data-action="toggle-coords"]');
+      if (toggleBtn) {
+        e.stopPropagation();
+        showCoordsMode = !showCoordsMode;
+        try { localStorage.setItem("wicca_show_coords", showCoordsMode ? "1" : "0"); } catch (_) {}
+        paintConsoleHeader();
+      }
+    });
 
     function paintConsoleHeader() {
       const headerEl = document.getElementById("consoleHeader");
@@ -750,14 +4071,19 @@
 
       const flagHtml = buildFlagHtml(cleanCode, 26);
       const rawPlace = city || cleanCode || `${lat}:${lon}`;
-      const placeName = String(rawPlace).toUpperCase().replace(/İ/g, "I").replace(/İ/g, "I");
+      const cityName = String(rawPlace).toUpperCase().replace(/İ/g, "I").replace(/İ/g, "I");
+      const cLat = Number(lat || 41.0).toFixed(2);
+      const cLon = Number(lon || 29.0).toFixed(2);
+      const coordsName = `${cLat}:${cLon}`;
+      const displayName = showCoordsMode ? coordsName : cityName;
+
       const verBadge = activeVersionStr ? `<span style="font-size:0.75rem; font-family:monospace; color:var(--text-muted); opacity:0.85; font-weight:normal; margin-left:auto; display:inline-flex; align-items:center; line-height:1;">${escapeHtml(activeVersionStr)}</span>` : "";
 
       headerEl.style.display = "flex";
       headerEl.style.alignItems = "center";
       headerEl.style.justifyContent = "space-between";
       headerEl.style.lineHeight = "1";
-      headerEl.innerHTML = `<div style="display:flex; align-items:center; line-height:1;">${flagHtml} <span style="font-family:'digit7', monospace; font-size:1.15rem; color:#17D4FE; letter-spacing:2px;">${escapeHtml(placeName)}</span>${weatherPart}</div>${verBadge}`;
+      headerEl.innerHTML = `<div style="display:flex; align-items:center; line-height:1;">${flagHtml} <span data-action="toggle-coords" style="font-family:'digit7', monospace; font-size:1.15rem; color:#17D4FE; letter-spacing:2px; cursor:pointer; pointer-events:auto; padding:2px 4px; border-radius:4px; user-select:none; -webkit-user-select:none;" title="Tıkla: Şehir / Koordinat Değiştir">${escapeHtml(displayName)}</span>${weatherPart}</div>${verBadge}`;
     }
 
     (function initWiccaConsole() {
@@ -770,16 +4096,14 @@
       const inputEl = document.getElementById("wiccaSearchInput");
       const tickerEl = document.getElementById("searchTicker");
 
-      const DEFAULT_TRENDS = [
-        "CORE ONLINE"
-      ];
+      const DEFAULT_TRENDS = ["CORE ONLINE"];
 
       let trendEntries = DEFAULT_TRENDS.map((title) => ({ title, traffic: "", newsUrl: "" }));
       let trendItems = DEFAULT_TRENDS.slice();
       let trendIndex = 0;
       let trendTimer = null;
       let transitionTimer = null;
-      let currentOnlineState = false;
+      let currentOnlineState = (typeof navigator.onLine === "boolean") ? navigator.onLine : true;
       let lastFetchedGeo = null;
       let lastDispatchedMarketGeo = null;
       let hasLoadedRemoteTrends = false;
@@ -808,9 +4132,7 @@
 
       function formatCoord(val, fallback) {
         const num = Number(val);
-        if (Number.isFinite(num)) {
-          return num.toFixed(1);
-        }
+        if (Number.isFinite(num)) return num.toFixed(1);
         return fallback;
       }
 
@@ -915,7 +4237,7 @@
       }
 
       function renderStatus(data) {
-        const isOnline = Boolean(data && (data.online !== undefined ? data.online : true));
+        const isOnline = Boolean(data && (data.online !== undefined ? data.online : (typeof navigator.onLine === "boolean" ? navigator.onLine : true)));
         const rawLat = (data && data.lat != null && String(data.lat).trim() !== "") ? data.lat : (params.get("lat") || "41.0082");
         const rawLon = (data && data.lon != null && String(data.lon).trim() !== "") ? data.lon : (params.get("lon") || params.get("lng") || "28.9784");
 
@@ -1051,7 +4373,7 @@
           renderStatus(data);
         } catch (err) {
           renderStatus({
-            online: false,
+            online: typeof navigator.onLine === "boolean" ? navigator.onLine : true,
             lat: params.get("lat") || "41.0082",
             lon: params.get("lon") || params.get("lng") || "28.9784",
             city: params.get("city") || "ISTANBUL",
@@ -1100,12 +4422,22 @@
       });
 
       window.addEventListener("online", () => {
-        setTimeout(() => {
-          fetchStatus();
-          if (typeof triggerMarketsRefresh === "function") {
-            triggerMarketsRefresh(activeMarketGeo);
-          }
-        }, 1500);
+        fetchStatus();
+        if (typeof triggerMarketsRefresh === "function") {
+          triggerMarketsRefresh(activeMarketGeo);
+        }
+      });
+
+      window.addEventListener("offline", () => {
+        renderStatus({
+          online: false,
+          lat: params.get("lat") || "41.0082",
+          lon: params.get("lon") || params.get("lng") || "28.9784",
+          city: params.get("city") || "ISTANBUL",
+          country: params.get("country") || activeMarketGeo || "TR",
+          locationTag: params.get("location") || "ISTANBUL/TR",
+          weather: params.get("weather") || ""
+        });
       });
 
       startTrendTicker();
@@ -1113,10 +4445,9 @@
       startStatusPoll();
     })();
 
-(function initFavoritesDock() {
+    (function initFavoritesDock() {
       const STORAGE_KEY = "wicca_favorites_v1";
       const dockEl = document.getElementById("favDock");
-      const rightActionsEl = document.getElementById("favRightActions");
       const modalEl = document.getElementById("favModal");
       const formEl = document.getElementById("favAddForm");
       const titleInput = document.getElementById("favTitleInput");
@@ -1261,7 +4592,7 @@
         }
       };
 
-function releaseFavTouchLock() {
+      function releaseFavTouchLock() {
         try {
           if (typeof setPagerDisallowIntercept === "function") {
             setPagerDisallowIntercept(false);
@@ -1313,27 +4644,9 @@ function releaseFavTouchLock() {
         }
       }
 
-      function removeLastFavorites(count = 3) {
-        const current = loadFavs();
-        if (!current.length) return;
-        const removed = current.slice(Math.max(0, current.length - count));
-        const updated = current.slice(0, Math.max(0, current.length - count));
-        removed.forEach((item) => item?.url && removeNativeFav(item.url));
-        saveFavs(updated);
-        if (!updated.length) {
-          selectedIndices.clear();
-          releaseFavTouchLock();
-        }
-        renderDock();
-      }
-
-      window.removeLastFavorites = removeLastFavorites;
-
-
       function renderDock() {
         const list = loadFavs();
         dockEl.innerHTML = "";
-        dockEl.classList.remove("is-expanded");
 
         list.forEach((item, index) => {
           const btn = document.createElement("button");
@@ -1459,11 +4772,6 @@ function releaseFavTouchLock() {
 
           dockEl.appendChild(btn);
         });
-
-        if (rightActionsEl) {
-          rightActionsEl.innerHTML = "";
-          rightActionsEl.style.display = "none";
-        }
       }
 
       if (cancelBtn && modalEl) {
@@ -1507,18 +4815,6 @@ function releaseFavTouchLock() {
       renderDock();
     })();
 
-
-    window.addEventListener("wicca:geo-changed", (ev) => {
-      const rawGeo = String(ev?.detail?.geo || "").trim().toUpperCase();
-      const nextGeo = /^[A-Z]{2}$/.test(rawGeo) ? rawGeo : activeMarketGeo;
-      if (nextGeo && nextGeo !== activeMarketGeo) {
-        activeMarketGeo = nextGeo;
-        if (typeof triggerMarketsRefresh === "function") {
-          triggerMarketsRefresh(activeMarketGeo);
-        }
-      }
-    });
-
     (function initFeedModules() {
       const feedEl = document.getElementById("feedContainer");
       const topTickerSlot = document.getElementById("topTickerSlot");
@@ -1528,17 +4824,17 @@ function releaseFavTouchLock() {
       const newsSlot = document.createElement("div");
       newsSlot.className = "feed-grid";
       newsSlot.id = "newsSlot";
+      newsSlot.innerHTML = `
+        <div class="news-single-box" data-url="https://www.trthaber.com">
+          <div class="news-slide-slot" id="newsSlideSlot">
+            <span class="news-meta">SON DAKİKA • GÜNCEL</span>
+            <div class="news-title">TRT HABER • Türkiye ve dünya gündeminden son dakika gelişmeleri</div>
+          </div>
+        </div>
+      `;
 
       feedEl.innerHTML = "";
       feedEl.appendChild(newsSlot);
-
-      function escapeHtml(str) {
-        return String(str ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
 
       function formatChangeBadge(rawChg) {
         const str = String(rawChg ?? "").trim();
@@ -1614,10 +4910,22 @@ function releaseFavTouchLock() {
 
         const trioHtml = `
           <div class="market-trio" id="marketTrioBar">
-            <div class="fin-chip" id="trioCard1"></div>
-            <div class="fin-chip" id="trioCard2"></div>
+            <div class="fin-chip" id="trioCard1">
+              <span class="fin-code">BIST 100 / İMKB</span>
+              <span class="fin-val">10707.79</span>
+              <span class="fin-chg fin-down">-1.66%</span>
+            </div>
+            <div class="fin-chip" id="trioCard2">
+              <span class="fin-code">USD/TRY</span>
+              <span class="fin-val">51.3102</span>
+              <span class="fin-chg fin-up">FX</span>
+            </div>
             <div class="fin-chip" id="trioCard3">
-              <div class="sp500-text-slot" id="sp500TextSlot"></div>
+              <div class="sp500-text-slot" id="sp500TextSlot">
+                <span class="fin-code">S&P 500</span>
+                <span class="fin-val">266.00</span>
+                <span class="fin-chg fin-up">+0.00%</span>
+              </div>
             </div>
           </div>
         `;
@@ -1639,7 +4947,6 @@ function releaseFavTouchLock() {
 
       function renderMarkets(data) {
         if (!data || typeof data !== "object") return;
-        console.log("[Markets]", data?.geo, data?.localMarket?.code, data?.localFx?.pair);
 
         const tickerList = Array.isArray(data.globalTicker) ? data.globalTicker : [];
         const localMarket = data.localMarket || {};
@@ -1711,7 +5018,7 @@ function releaseFavTouchLock() {
         syncSp500Rotator(sp500Pool);
       }
 
-     let lastFeedSyncAt = 0;
+      let lastFeedSyncAt = 0;
       let feedPollTimer = null;
       let newsBootTimer = null;
       let newsBootAttempts = 0;
@@ -1777,14 +5084,6 @@ function releaseFavTouchLock() {
       const inFlightTranslations = new Map();
       const translatedMemoryMap = new Map();
 
-      function getDayStamp() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, "0");
-        const d = String(now.getDate()).padStart(2, "0");
-        return `${y}-${m}-${d}`;
-      }
-
       function hashTitle(str) {
         let h = 2166136261;
         for (let i = 0; i < str.length; i++) {
@@ -1797,16 +5096,9 @@ function releaseFavTouchLock() {
       function getNewsTargetLang() {
         const geoToLang = {
           "MX": "es", "ES": "es", "CO": "es", "AR": "es", "CL": "es", "PE": "es",
-          "TR": "tr",
-          "DE": "de", "AT": "de",
-          "FR": "fr", "BE": "fr",
-          "IT": "it",
-          "JP": "ja",
-          "KR": "ko",
-          "CN": "zh-CN", "TW": "zh-TW",
-          "RU": "ru",
-          "BR": "pt-BR", "PT": "pt-PT",
-          "US": "en", "GB": "en", "CA": "en", "AU": "en"
+          "TR": "tr", "DE": "de", "AT": "de", "FR": "fr", "BE": "fr", "IT": "it",
+          "JP": "ja", "KR": "ko", "CN": "zh-CN", "TW": "zh-TW", "RU": "ru",
+          "BR": "pt-BR", "PT": "pt-PT", "US": "en", "GB": "en", "CA": "en", "AU": "en"
         };
         const geoLang = activeMarketGeo ? geoToLang[activeMarketGeo.toUpperCase()] : null;
         if (geoLang) return geoLang;
@@ -1818,16 +5110,6 @@ function releaseFavTouchLock() {
 
       function getNewsCacheKey(rawTitle, lang = getNewsTargetLang()) {
         return `wicca_news_tr_${lang}_${hashTitle(String(rawTitle || "").trim())}`;
-      }
-
-      function readCachedNewsTitle(rawTitle) {
-        const clean = String(rawTitle || "").trim();
-        if (!clean) return clean;
-        try {
-          const cached = localStorage.getItem(getNewsCacheKey(clean));
-          if (cached && cached.trim()) return cached.trim();
-        } catch (_) {}
-        return clean;
       }
 
       function getCachedTranslation(rawTitle, lang) {
@@ -1852,85 +5134,85 @@ function releaseFavTouchLock() {
         return "";
       }
 
-  async function translateDisplayedNewsItem(item, currentIndex) {
-  const rawTitle = String(item?.rawTitle || item?.title || "").trim();
-  if (!rawTitle || document.hidden) return "";
+      async function translateDisplayedNewsItem(item, currentIndex) {
+        const rawTitle = String(item?.rawTitle || item?.title || "").trim();
+        if (!rawTitle || document.hidden) return "";
 
-  const lang = getNewsTargetLang();
-  if (lang.toLowerCase() === "en") return rawTitle;
+        const lang = getNewsTargetLang();
+        if (lang.toLowerCase() === "en") return rawTitle;
 
-  const cached = getCachedTranslation(rawTitle, lang);
-  if (cached) {
-    item.title = cached;
-    item.isTranslated = true;
-    return cached;
-  }
-
-  const cacheKey = getNewsCacheKey(rawTitle, lang);
-  if (inFlightTranslations.has(cacheKey)) {
-    return inFlightTranslations.get(cacheKey);
-  }
-
-  const reqPromise = (async () => {
-    try {
-      const bridge = window.WiccaApp;
-      if (bridge && typeof bridge.translate === "function") {
-        const mlTranslated = String(bridge.translate(rawTitle, lang) || "").trim();
-        if (mlTranslated && mlTranslated !== rawTitle && !mlTranslated.includes("Error")) {
-          item.title = mlTranslated;
+        const cached = getCachedTranslation(rawTitle, lang);
+        if (cached) {
+          item.title = cached;
           item.isTranslated = true;
-          translatedMemoryMap.set(`${lang}:${rawTitle}`, mlTranslated);
+          return cached;
+        }
+
+        const cacheKey = getNewsCacheKey(rawTitle, lang);
+        if (inFlightTranslations.has(cacheKey)) {
+          return inFlightTranslations.get(cacheKey);
+        }
+
+        const reqPromise = (async () => {
           try {
-            localStorage.setItem(cacheKey, mlTranslated);
+            const bridge = window.WiccaApp;
+            if (bridge && typeof bridge.translate === "function") {
+              const mlTranslated = String(bridge.translate(rawTitle, lang) || "").trim();
+              if (mlTranslated && mlTranslated !== rawTitle && !mlTranslated.includes("Error")) {
+                item.title = mlTranslated;
+                item.isTranslated = true;
+                translatedMemoryMap.set(`${lang}:${rawTitle}`, mlTranslated);
+                try {
+                  localStorage.setItem(cacheKey, mlTranslated);
+                } catch (_) {}
+
+                if (newsPool[currentIndex] === item) {
+                  const titleEl = newsSlot.querySelector(".news-title");
+                  if (titleEl && titleEl.textContent !== mlTranslated) {
+                    titleEl.textContent = mlTranslated;
+                  }
+                }
+                return mlTranslated;
+              }
+            }
           } catch (_) {}
 
-          if (newsPool[currentIndex] === item) {
-            const titleEl = newsSlot.querySelector(".news-title");
-            if (titleEl && titleEl.textContent !== mlTranslated) {
-              titleEl.textContent = mlTranslated;
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 8500);
+          try {
+            const url = `${TR_API_BASE}/translate?q=${encodeURIComponent(rawTitle)}&lang=${encodeURIComponent(lang)}`;
+            const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+            if (!res.ok) return rawTitle;
+
+            const data = await res.json();
+            const translated = String(data?.translated || "").trim();
+            if (!translated || translated === rawTitle) return rawTitle;
+
+            item.title = translated;
+            item.isTranslated = true;
+            translatedMemoryMap.set(`${lang}:${rawTitle}`, translated);
+            try {
+              localStorage.setItem(cacheKey, translated);
+            } catch (_) {}
+
+            if (newsPool[currentIndex] === item) {
+              const titleEl = newsSlot.querySelector(".news-title");
+              if (titleEl && titleEl.textContent !== translated) {
+                titleEl.textContent = translated;
+              }
             }
+            return translated;
+          } catch (_) {
+            return rawTitle;
+          } finally {
+            clearTimeout(timer);
+            inFlightTranslations.delete(cacheKey);
           }
-          return mlTranslated;
-        }
+        })();
+
+        inFlightTranslations.set(cacheKey, reqPromise);
+        return reqPromise;
       }
-    } catch (_) {}
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8500);
-    try {
-      const url = `${TR_API_BASE}/translate?q=${encodeURIComponent(rawTitle)}&lang=${encodeURIComponent(lang)}`;
-      const res = await fetch(url, { cache: "no-store", signal: controller.signal });
-      if (!res.ok) return rawTitle;
-
-      const data = await res.json();
-      const translated = String(data?.translated || "").trim();
-      if (!translated || translated === rawTitle) return rawTitle;
-
-      item.title = translated;
-      item.isTranslated = true;
-      translatedMemoryMap.set(`${lang}:${rawTitle}`, translated);
-      try {
-        localStorage.setItem(cacheKey, translated);
-      } catch (_) {}
-
-      if (newsPool[currentIndex] === item) {
-        const titleEl = newsSlot.querySelector(".news-title");
-        if (titleEl && titleEl.textContent !== translated) {
-          titleEl.textContent = translated;
-        }
-      }
-      return translated;
-    } catch (_) {
-      return rawTitle;
-    } finally {
-      clearTimeout(timer);
-      inFlightTranslations.delete(cacheKey);
-    }
-  })();
-
-  inFlightTranslations.set(cacheKey, reqPromise);
-  return reqPromise;
-}
 
       function applyNewsSlide(item, withTransition = false) {
         if (!item) return;
@@ -1979,10 +5261,9 @@ function releaseFavTouchLock() {
         }
       }
 
-
-      const NEWS_POLL_INTERVAL_MS = 15 * 60 * 1000; // 15 dakika (900000 ms)
-      const MARKET_POLL_INTERVAL_MS = 60 * 1000; // Piyasalar için 60 saniye
-      const NEWS_ROTATE_INTERVAL_MS = 7000; // 7 saniye
+      const NEWS_POLL_INTERVAL_MS = 15 * 60 * 1000;
+      const MARKET_POLL_INTERVAL_MS = 60 * 1000;
+      const NEWS_ROTATE_INTERVAL_MS = 7000;
 
       let marketPollTimer = null;
       let newsPollTimer = null;
@@ -2013,52 +5294,52 @@ function releaseFavTouchLock() {
         }, 1500);
       }
 
-async function renderNews(list) {
-  const items = Array.isArray(list) ? list : (Array.isArray(list?.items) ? list.items : []);
-  const targetLang = typeof getNewsTargetLang === "function" ? getNewsTargetLang() : "tr";
-  const mapped = items
-    .map((x) => {
-      const rawTitle = String(x?.title || "").trim();
-      if (!rawTitle) return null;
-      const cached = (ENABLE_NEWS_TRANSLATION && targetLang.toLowerCase() !== "en")
-        ? (getCachedTranslation(rawTitle, targetLang) || "")
-        : rawTitle;
-      return {
-        ...x,
-        rawTitle,
-        title: cached || rawTitle,
-        isTranslated: Boolean(cached) || !ENABLE_NEWS_TRANSLATION || targetLang.toLowerCase() === "en"
-      };
-    })
-    .filter(Boolean);
+      async function renderNews(list) {
+        const items = Array.isArray(list) ? list : (Array.isArray(list?.items) ? list.items : []);
+        const targetLang = typeof getNewsTargetLang === "function" ? getNewsTargetLang() : "tr";
+        const mapped = items
+          .map((x) => {
+            const rawTitle = String(x?.title || "").trim();
+            if (!rawTitle) return null;
+            const cached = (ENABLE_NEWS_TRANSLATION && targetLang.toLowerCase() !== "en")
+              ? (getCachedTranslation(rawTitle, targetLang) || "")
+              : rawTitle;
+            return {
+              ...x,
+              rawTitle,
+              title: cached || rawTitle,
+              isTranslated: Boolean(cached) || !ENABLE_NEWS_TRANSLATION || targetLang.toLowerCase() === "en"
+            };
+          })
+          .filter(Boolean);
 
-  if (!mapped.length) return scheduleNewsRetry();
+        if (!mapped.length) return scheduleNewsRetry();
 
-  const isSameList = newsPool.length > 0 && newsPool.map((n) => n.rawTitle).join("|") === mapped.map((n) => n.rawTitle).join("|");
-  newsPool = mapped;
-  newsBootAttempts = 0;
-  clearTimeout(newsBootTimer);
+        const isSameList = newsPool.length > 0 && newsPool.map((n) => n.rawTitle).join("|") === mapped.map((n) => n.rawTitle).join("|");
+        newsPool = mapped;
+        newsBootAttempts = 0;
+        clearTimeout(newsBootTimer);
 
-  if (!isSameList) {
-    newsIndex = 0;
-    const first = newsPool[0];
+        if (!isSameList) {
+          newsIndex = 0;
+          const first = newsPool[0];
 
-    if (first.isTranslated) {
-      newsSlot.innerHTML = renderSingleNewsItem(first);
-      bindNewsBoxClick();
-      startNewsRotator();
-    } else if (ENABLE_NEWS_TRANSLATION) {
-      await translateDisplayedNewsItem(first, 0);
-      if (newsPool[0] === first) {
-        newsSlot.innerHTML = renderSingleNewsItem(first);
-        bindNewsBoxClick();
-        startNewsRotator();
+          if (first.isTranslated) {
+            newsSlot.innerHTML = renderSingleNewsItem(first);
+            bindNewsBoxClick();
+            startNewsRotator();
+          } else if (ENABLE_NEWS_TRANSLATION) {
+            await translateDisplayedNewsItem(first, 0);
+            if (newsPool[0] === first) {
+              newsSlot.innerHTML = renderSingleNewsItem(first);
+              bindNewsBoxClick();
+              startNewsRotator();
+            }
+          }
+        } else if (newsRotatorTimer === null && !document.hidden && newsPool.length > 1) {
+          startNewsRotator();
+        }
       }
-    }
-  } else if (newsRotatorTimer === null && !document.hidden && newsPool.length > 1) {
-    startNewsRotator();
-  }
-}
 
       window.addEventListener("wicca:news-ready", (ev) => {
         const payload = ev?.detail?.data;
@@ -2119,7 +5400,7 @@ async function renderNews(list) {
         }
       }
 
-  function startFeedPoll() {
+      function startFeedPoll() {
         stopFeedPoll();
         if (document.hidden) return;
 
@@ -2151,8 +5432,6 @@ async function renderNews(list) {
       });
 
       document.addEventListener("visibilitychange", () => {
-
-        
         if (document.hidden) {
           stopSp500Rotator();
           stopNewsRotator();
@@ -2184,14 +5463,21 @@ async function renderNews(list) {
 
       triggerMarketsRefresh = refreshMarkets;
 
+      paintConsoleHeader();
+      ensureTrioSkeleton();
+      initWPlaySystem();
+
+      const initialNewsItem = wiccaNewsMode === "local"
+        ? { title: "TRT HABER • Türkiye ve dünya gündeminden son dakika gelişmeleri", link: "https://www.trthaber.com", source: "SON DAKİKA", pubDate: "GÜNCEL" }
+        : { title: "THE GUARDIAN • World news and international breaking developments", link: "https://www.theguardian.com", source: "BREAKING NEWS", pubDate: "LATEST" };
+
+      applyNewsSlide(initialNewsItem, false);
+
       syncNewsModeBadge();
       refreshMarkets(activeMarketGeo);
       refreshNews(wiccaNewsMode);
       startFeedPoll();
     })();
-
-
-
   </script>
 </body>
 </html>
