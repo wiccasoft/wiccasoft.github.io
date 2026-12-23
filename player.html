@@ -10,13 +10,15 @@
 <body>
   <div id="yt"></div>
   <script>
-    const id = new URLSearchParams(location.search).get('v');
+    const params = new URLSearchParams(location.search);
+    const id = params.get('v');
+    const channel = params.get('ch') || 'tv';
     let player = null;
     let isPlaying = Boolean(id);
 
     function postToParent(payload) {
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ source: 'wicca-player', ...payload }, '*');
+        window.parent.postMessage({ source: 'wicca-player', channel, ...payload }, '*');
       }
     }
 
@@ -37,8 +39,12 @@
       postToParent({ event: 'error', code: event.data, playing: false });
     }
 
-    function onYouTubeIframeAPIReady() {
-      if (!id) return;
+    function initPlayer() {
+      if (!id || player || !window.YT || !window.YT.Player) return;
+      const safeOrigin = (location.origin && location.origin !== 'null')
+        ? location.origin
+        : 'https://wiccasoft.xyz';
+
       player = new YT.Player('yt', {
         videoId: id,
         playerVars: {
@@ -47,7 +53,7 @@
           rel: 0,
           modestbranding: 1,
           enablejsapi: 1,
-          origin: location.origin || 'https://wiccasoft.xyz'
+          origin: safeOrigin
         },
         events: {
           onReady: (e) => {
@@ -58,6 +64,8 @@
         }
       });
     }
+
+    window.onYouTubeIframeAPIReady = initPlayer;
 
     window.addEventListener('message', (event) => {
       let data = event.data;
@@ -94,6 +102,7 @@
     const apiTag = document.createElement('script');
     apiTag.src = 'https://www.youtube.com/iframe_api';
     document.head.appendChild(apiTag);
+    if (window.YT && window.YT.Player) initPlayer();
   </script>
 </body>
 </html>
