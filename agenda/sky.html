@@ -32,9 +32,9 @@
 <iframe id="kronos" style="width: 100%;height: 50px;border: 0;margin-left: 0px;margin-top: 40px"></iframe>
 
 <!--<textarea disabled  id="status" style="display: none;margin-left: 3px;"></textarea>-->
-<div id="wrapper" style="position: relative; z-index: 9; padding: 0 4px; width: 100%; box-sizing: border-box;">
-<div id="status" contenteditable="false" style="display: block; z-index: 9; width: 100%; color: #17D4FE;"></div>
-<div id="wet" contenteditable="true" style="display: block; z-index: 99; position: absolute; top: 0; right: 8px; color: #17D4FE; font-family: digit7; font-size: 20px; letter-spacing: 2px; text-align: right; white-space: nowrap;">5.3°C<br><span style="font-size:21px;">🌤️</span></div>
+<div id="wrapper" style="display: flex;z-index: 9">
+<div id="status"  contenteditable="false" style="display: none;z-index: 9;position:relative;margin-left: 3px; float: left;width: 100%"></div>
+<div id="wet"  contenteditable="true" style="display: none;position:relative;margin-left: 3px; float: right;width: 10%"></div>
 </div>
 
 <div id="sky" class="clock" style="background-size: cover;position:relative;">
@@ -285,11 +285,10 @@ animation: spin1 60s infinite linear;
   cursor: default;
 
     color: #17D4FE;
-    font-size: 19px;
-    font-weight: bold;
+    font-size: 20px;
     text-align: right; 
     font-family: digit7;
-    letter-spacing: 1px;
+    letter-spacing: 5px;
     line-height: 1.2;
 }
 
@@ -1618,7 +1617,7 @@ In folklores, dusk and dawn are the most important hours of the day because it's
 
     //rio sun sag alt 81 - tokyo: moon gemini alt 73
     //Salert(loc)
-    //document.getElementById("wet").innerHTML = "18"+"<br>"+"CLEAR" 
+    document.getElementById("wet").innerHTML = "18"+"<br>"+"CLEAR" 
     var dayst = phase
     var daystatus =  "\n"+"<font color="+"#668cff"+">"+dayst+"</font><br>"
 
@@ -2284,7 +2283,7 @@ elt.setAttribute("style", "-webkit-filter: drop-shadow(5px 5px 5px #222);");
 
     if(mdayL<17)start  = w-((mdayL)*(13.5))*(w/310)
     
-    if(mdayL<17)road   = w*(mdayL)/(12.5+MIDPOINT*1+(0.5-mlapse)*2)
+    if(mdayL<17)road   = w*(mdayL)/(12.5-MIDPOINT*0.5-(0.5-mlapse)*2)
 
 
     if(mdayL<12)start  = w-((mdayL)*(11.0))*(w/310)
@@ -2387,7 +2386,7 @@ if(ML>0 && ML<12) //PYRAMID MOON
 
    //mformula += ((moonalt/MPA))*(w/410)
     
-   //mformula = 0
+   mformula = 0
 
 }
 
@@ -2507,125 +2506,22 @@ var sunv = true
 
 
 // Sayfa açıldığı an otomatik olarak Ktor sunucusundan son hava durumunu çeker
-function getTempColor(cleanTemp, isFahrenheit) {
-    if (!cleanTemp || Number.isNaN(Number(cleanTemp))) return "#17D4FE";
-    var val = Number(cleanTemp);
-    if (isFahrenheit) {
-        if (val >= 86) return "#ff5e00";
-        if (val >= 68) return "#ffae00";
-        if (val >= 50) return "#00ffaa";
-        return "#17D4FE";
-    } else {
-        if (val >= 30) return "#ff5e00";
-        if (val >= 20) return "#ffae00";
-        if (val >= 10) return "#00ffaa";
-        return "#17D4FE";
-    }
-}
-
-function applyLiveWeatherToWet() {
-    var wetEl = document.getElementById("wet");
-    if (!wetEl) return false;
-
-    var parentWeather = "";
-    var parentQuery = "";
-    try {
-        if (window.parent && window.parent !== window) {
-            parentWeather = window.parent.wiccaWeather || "";
-            parentQuery = window.parent.location ? window.parent.location.search : "";
-        }
-    } catch (_) {}
-
-    var params = new URLSearchParams(window.location.search);
-    var parentParams = new URLSearchParams(parentQuery);
-
-    var raw = window.wiccaWeatherVal
-        || window.wiccaWeather
-        || parentWeather
-        || params.get("weather")
-        || params.get("temp")
-        || parentParams.get("weather")
-        || parentParams.get("temp")
-        || "";
-
-    var cleanTemp = String(raw).replace(/[^0-9.-]/g, '');
-    if (!cleanTemp) return false;
-
-    var cNum = Number(cleanTemp);
-    var country = String(window.wiccaCountry || window.code || "").trim().toUpperCase();
-    var isUS = country === "US" || raw.includes("°F") || raw.includes("F");
-    var displayTemp = isUS ? Math.round((cNum * 9 / 5) + 32) + "°F" : cleanTemp + "°C";
-
-    var icon = "☀️";
-    if (raw.includes("🌧️") || raw.toLowerCase().includes("rain")) icon = "🌧️";
-    else if (raw.includes("❄️") || raw.toLowerCase().includes("snow")) icon = "❄️";
-    else if (raw.includes("🌫️") || raw.toLowerCase().includes("fog")) icon = "🌫️";
-    else if (raw.includes("⛈️") || raw.toLowerCase().includes("storm")) icon = "⛈️";
-    else if (raw.includes("⛅") || raw.includes("🌤️") || raw.toLowerCase().includes("cloud")) icon = "🌤️";
-
-    wetEl.style.display = "block";
-    wetEl.style.color = getTempColor(cleanTemp, isUS);
-    wetEl.innerHTML = displayTemp + "<br><span style='font-size:21px;'>" + icon + "</span>";
-    return true;
-}
-
 async function initWeather() {
-    if (applyLiveWeatherToWet()) {
-        return;
+    try {
+        // MainActivity'den gönderdiğimiz startLat ve startLon ile başlar
+        let response = await fetch(`http://localhost:1337/weather`);
+        let data = await response.json();
+        
+        console.log("RAM'den gelen hava durumu:", data.current_weather);
+        
+        // Örnek: Sıcaklığı ekrandaki uygun alana yazdırabilirsin
+        let temp = data.current_weather.temperature;
+         document.getElementById("weather-display").innerText = temp + "°C";
+        
+    } catch (err) {
+        console.error("Hava durumu yüklenemedi:", err);
     }
-
-    try {
-        let response = await fetch("http://127.0.0.1:1337/weather");
-        if (response.ok) {
-            let data = await response.json();
-            if (data && data.current_weather && data.current_weather.temperature != null) {
-                var temp = data.current_weather.temperature;
-                var code = data.current_weather.weathercode || 0;
-                var icon = "☀️";
-                if (code >= 1 && code <= 3) icon = "🌤️";
-                else if (code >= 45 && code <= 48) icon = "🌫️";
-                else if (code >= 51 && code <= 67) icon = "🌧️";
-                else if (code >= 71 && code <= 86) icon = "❄️";
-                else if (code >= 95) icon = "⛈️";
-
-                var wetEl = document.getElementById("wet");
-                if (wetEl) {
-                    wetEl.style.display = "block";
-                    wetEl.innerHTML = temp + "°C<br><span style='font-size:15px;'>" + icon + "</span>";
-                }
-                return;
-            }
-        }
-    } catch (_) {}
-
-    try {
-        let response = await fetch("http://127.0.0.1:1337/status");
-        if (response.ok) {
-            let data = await response.json();
-            if (data && data.weather) {
-                var clean = String(data.weather).replace(/[^0-9.-]/g, '');
-                if (clean) {
-                    var wetEl = document.getElementById("wet");
-                    if (wetEl) {
-                        wetEl.style.display = "block";
-                        wetEl.innerHTML = clean + "°C<br><span style='font-size:15px;'>☀️</span>";
-                    }
-                    return;
-                }
-            }
-        }
-    } catch (_) {}
-
-    setTimeout(initWeather, 2500);
 }
-
-window.addEventListener("DOMContentLoaded", applyLiveWeatherToWet);
-window.addEventListener("wicca:location", function(e) {
-    if (e && e.detail && e.detail.weather) {
-        window.wiccaWeather = e.detail.weather;
-        applyLiveWeatherToWet();
-    }
-});
 
 
 async function fetchWeatherFromServer(lat, lng) {
@@ -2779,7 +2675,7 @@ function starTrek() {
     } 
     // Gece vakti: Gündüzün kapladığı yerden başlar, gece süresi kadar ilerler
     else if (typeof nlapse !== 'undefined' && nlapse >= 0) {
-    let dayArcSpan =  180 -  ((dayL / 24) * 90); // Gündüzün kapladığı açı
+    let dayArcSpan =  180//(dayL / 24) * 360;
         let nightArcSpan = 180//(nightL / 24) * 180;
         currentProgressAngle = dayArcSpan + (nlapse * nightArcSpan);
     }
@@ -2832,7 +2728,7 @@ function starTrek() {
         let angleRad = angleDeg * (Math.PI / 180);
 
         let signLM = baseLM + (Math.sin(angleRad) * radiusX) - (zScale / 2);
-        let signBottom = baseBottom + (Math.cos(angleRad) * radiusY) - (zScale / 1.5);
+        let signBottom = baseBottom + (Math.cos(angleRad) * radiusY) - (zScale / 2);
 
         elem.style.left = signLM + "px";
         elem.style.bottom = signBottom + "px";
