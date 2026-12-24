@@ -11,16 +11,63 @@
   <div id="yt"></div>
   <script>
     const params = new URLSearchParams(location.search);
-    const id = params.get('v');
+    let currentVideoId = params.get('v') || '';
     const channel = params.get('ch') || 'tv';
     const audioUrl = params.get('audio');
+    const isStandbyMode = params.get('standby') === '1' || params.get('preload') === '1';
+
     let player = null;
     let audioEl = null;
-    let isPlaying = Boolean(audioUrl || id);
+    let isPlaying = false;
+    let isPlayerReady = false;
+    let pendingLoadId = null;
+    let readySentForId = '';
+    let telemetryTimer = null;
 
     function postToParent(payload) {
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ source: 'wicca-player', channel, ...payload }, '*');
+        window.parent.postMessage({
+          source: 'wicca-player',
+          channel,
+          videoId: currentVideoId,
+          ...payload
+        }, '*');
+      }
+    }
+
+    function emitNextReadyIfNeeded() {
+      if (!currentVideoId || readySentForId === currentVideoId) return;
+      readySentForId = currentVideoId;
+      postToParent({
+        event: 'wicca-next-ready',
+        ready: true,
+        videoId: currentVideoId
+      });
+    }
+
+    function startTelemetry() {
+      stopTelemetry();
+      telemetryTimer = setInterval(() => {
+        if (!player || typeof player.getCurrentTime !== 'function' || typeof player.getDuration !== 'function') return;
+        try {
+          const curTime = Number(player.getCurrentTime());
+          const duration = Number(player.getDuration());
+          if (Number.isFinite(duration) && duration > 0) {
+            postToParent({
+              event: isPlaying ? 'playing' : 'tick',
+              playing: isPlaying,
+              currentTime: curTime,
+              duration
+            });
+          }
+        } catch (_) {}
+      }, 500);
+    }
+
+    function stopTelemetry() {
+      if (telemetryTimer) {
+        clearInterval(telemetryTimer);
+        telemetryTimer = null;
       }
     }
 
@@ -29,12 +76,16 @@
       if (host) host.remove();
       audioEl = document.createElement('audio');
       audioEl.src = src;
-      audioEl.autoplay = true;
+      audioEl.autoplay = !isStandbyMode;
+      audioEl.muted = isStandbyMode;
       audioEl.playsInline = true;
       audioEl.preload = 'auto';
       audioEl.style.cssText = 'position:fixed;inset:0;opacity:0;pointer-events:none;';
       document.body.appendChild(audioEl);
 
+      audioEl.addEventListener('canplay', () => {
+        if (isStandbyMode) emitNextReadyIfNeeded();
+      });
       audioEl.addEventListener('play', () => {
         isPlaying = true;
         postToParent({ event: 'playing', state: 1, playing: true });
@@ -51,36 +102,49 @@
         isPlaying = false;
         postToParent({ event: 'error', code: -1, playing: false });
       });
-      audioEl.play().catch(() => {});
+      if (!isStandbyMode) {
+        audioEl.play().catch(() => {});
+      }
     }
 
     function onPlayerStateChange(event) {
       if (event.data === 0) {
         isPlaying = false;
+        stopTelemetry();
         postToParent({ event: 'ended', state: 0, playing: false });
       } else if (event.data === 1) {
         isPlaying = true;
+        startTelemetry();
+        if (isStandbyMode) {
+          emitNextReadyIfNeeded();
+        }
         postToParent({ event: 'playing', state: 1, playing: true });
       } else if (event.data === 2) {
         isPlaying = false;
         postToParent({ event: 'paused', state: 2, playing: false });
+      } else if (event.data === 3 || event.data === 5) {
+        if (isStandbyMode) {
+          emitNextReadyIfNeeded();
+        }
       }
     }
 
     function onPlayerError(event) {
+      stopTelemetry();
       postToParent({ event: 'error', code: event.data, playing: false });
     }
 
     function initPlayer() {
-      if (!id || player || !window.YT || !window.YT.Player) return;
+      if (!currentVideoId || player || !window.YT || !window.YT.Player) return;
       const safeOrigin = (location.origin && location.origin !== 'null')
         ? location.origin
         : 'https://wiccasoft.xyz';
 
       player = new YT.Player('yt', {
-        videoId: id,
+        videoId: currentVideoId,
         playerVars: {
           autoplay: 1,
+          mute: isStandbyMode ? 1 : 0,
           playsinline: 1,
           rel: 0,
           modestbranding: 1,
@@ -89,12 +153,57 @@
         },
         events: {
           onReady: (e) => {
-            try { e.target.playVideo(); } catch (_) {}
+            isPlayerReady = true;
+            try {
+              if (isStandbyMode) {
+                e.target.mute();
+                e.target.playVideo();
+                setTimeout(() => emitNextReadyIfNeeded(), 350);
+              } else {
+                e.target.unMute();
+                e.target.setVolume(100);
+                e.target.playVideo();
+              }
+            } catch (_) {}
+
+            if (pendingLoadId) {
+              const nextId = pendingLoadId;
+              pendingLoadId = null;
+              loadVideoInPlace(nextId, eventSourceRef);
+            }
           },
           onStateChange: onPlayerStateChange,
           onError: onPlayerError
         }
       });
+    }
+
+    let eventSourceRef = null;
+
+    function loadVideoInPlace(nextId, srcWindow) {
+      if (!nextId) return;
+      currentVideoId = String(nextId);
+      readySentForId = '';
+      if (!player || !isPlayerReady || typeof player.loadVideoById !== 'function') {
+        pendingLoadId = currentVideoId;
+        return;
+      }
+      try {
+        player.unMute();
+        player.setVolume(100);
+        player.loadVideoById(currentVideoId);
+        isPlaying = true;
+        startTelemetry();
+        const target = srcWindow || window.parent;
+        if (target && target !== window) {
+          target.postMessage({
+            source: 'wicca-player',
+            channel,
+            event: 'loaded',
+            videoId: currentVideoId
+          }, '*');
+        }
+      } catch (_) {}
     }
 
     window.onYouTubeIframeAPIReady = initPlayer;
@@ -105,11 +214,14 @@
         try { data = JSON.parse(data); } catch (_) { return; }
       }
       if (!data || data.source !== 'wicca-host') return;
+      eventSourceRef = event.source || window.parent;
 
       try {
         if (audioEl) {
           if (data.cmd === 'pause') { audioEl.pause(); isPlaying = false; }
           else if (data.cmd === 'play') { audioEl.play().catch(() => {}); isPlaying = true; }
+          else if (data.cmd === 'mute') { audioEl.muted = true; }
+          else if (data.cmd === 'unmute') { audioEl.muted = false; }
           else if (data.cmd === 'toggle') {
             if (audioEl.paused) { audioEl.play().catch(() => {}); isPlaying = true; }
             else { audioEl.pause(); isPlaying = false; }
@@ -118,10 +230,22 @@
             audioEl.play().catch(() => {});
             isPlaying = true;
           }
+        } else if (data.cmd === 'load' && data.videoId) {
+          loadVideoInPlace(data.videoId, eventSourceRef);
         } else if (player) {
-          if (data.cmd === 'pause') { player.pauseVideo(); isPlaying = false; }
-          else if (data.cmd === 'play') { player.playVideo(); isPlaying = true; }
-          else if (data.cmd === 'toggle') {
+          if (data.cmd === 'pause') {
+            player.pauseVideo();
+            isPlaying = false;
+          } else if (data.cmd === 'play') {
+            player.playVideo();
+            isPlaying = true;
+            startTelemetry();
+          } else if (data.cmd === 'mute') {
+            player.mute();
+          } else if (data.cmd === 'unmute') {
+            player.unMute();
+            player.setVolume(100);
+          } else if (data.cmd === 'toggle') {
             if (isPlaying) { player.pauseVideo(); isPlaying = false; }
             else { player.playVideo(); isPlaying = true; }
           } else if (data.cmd === 'replay') {
