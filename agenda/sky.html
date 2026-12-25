@@ -32,9 +32,9 @@
 <iframe id="kronos" style="width: 100%;height: 50px;border: 0;margin-left: 0px;margin-top: 40px"></iframe>
 
 <!--<textarea disabled  id="status" style="display: none;margin-left: 3px;"></textarea>-->
-<div id="wrapper" style="display: flex;z-index: 9">
-<div id="status"  contenteditable="false" style="display: none;z-index: 9;position:relative;margin-left: 3px; float: left;width: 100%"></div>
-<div id="wet"  contenteditable="true" style="display: none;position:relative;margin-left: 3px; float: right;width: 10%"></div>
+<div id="wrapper" style="display: flex; justify-content: space-between; align-items: flex-start; z-index: 9; width: 100%; padding: 0 4px;">
+<div id="status" contenteditable="false" style="display: none; z-index: 9; position:relative; margin-left: 3px; flex: 1; min-width: 0;"></div>
+<div id="wet" contenteditable="true" style="display: none; position:relative; margin-right: 6px; white-space: nowrap; text-align: right; flex-shrink: 0;"></div>
 </div>
 
 <div id="sky" class="clock" style="background-size: cover;position:relative;">
@@ -288,8 +288,9 @@ animation: spin1 60s infinite linear;
     font-size: 20px;
     text-align: right; 
     font-family: digit7;
-    letter-spacing: 5px;
+    letter-spacing: 2px;
     line-height: 1.2;
+    white-space: nowrap;
 }
 
  </style>   
@@ -2980,7 +2981,25 @@ switch(event.data[0])
 window.addEventListener("message", receiveMessage, false); 
 
 
+function updateWetWeather(weatherStr) {
+    try {
+        const wetEl = document.getElementById("wet");
+        if (!wetEl) return;
+        const txt = String(weatherStr || "").trim();
+        if (txt && !/^(N\/A|NA|null|undefined)$/i.test(txt)) {
+            wetEl.style.display = "block";
+            wetEl.innerHTML = txt.replace(/\s+/, "<br>");
+        }
+    } catch (_) {}
+}
+
 async function syncLocationFromKtor() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const urlWeather = params.get("weather") || params.get("temp") || (window.wiccaWeather || "");
+        if (urlWeather) updateWetWeather(urlWeather);
+    } catch (_) {}
+
     // 1. Önce içeriden enjekte edilmiş koordinatları kontrol et
     const injectedLat = Number(window.wiccaLat);
     const injectedLng = Number(window.wiccaLon ?? window.wiccaLng);
@@ -3009,6 +3028,10 @@ async function syncLocationFromKtor() {
 
         if (!res.ok) throw new Error("Status HTTP " + res.status);
         const data = await res.json();
+
+        if (data.weather) {
+            updateWetWeather(data.weather);
+        }
 
         const lat = Number(data.lat);
         const lng = Number(data.lon);
@@ -3040,6 +3063,7 @@ async function syncLocationFromKtor() {
 
 window.addEventListener("wicca:location", function (e) {
     const d = e && e.detail ? e.detail : {};
+    if (d.weather) updateWetWeather(d.weather);
     const lat = Number(d.lat ?? window.wiccaLat);
     const lng = Number(d.lng ?? d.lon ?? window.wiccaLon);
     if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
