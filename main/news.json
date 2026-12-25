@@ -1,0 +1,40 @@
+{
+  "version": "1.1.0",
+  "rss_sources": {
+    "global": [
+      { "label": "THE GUARDIAN", "url": "https://www.theguardian.com/world/rss" },
+      { "label": "INDEPENDENT", "url": "https://www.independent.co.uk/news/world/rss" },
+      { "label": "AL JAZEERA", "url": "https://www.aljazeera.com/xml/rss/all.xml" },
+      { "label": "LE MONDE", "url": "https://www.lemonde.fr/rss/une.xml" },
+      { "label": "BBC", "url": "https://feeds.bbci.co.uk/news/world/rss.xml" },
+      { "label": "NYT", "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml" }
+    ],
+    "local": {
+      "MX": [
+        { "label": "Mexico Daily", "url": "https://mexiconewsdaily.com/feed/" }
+      ],
+      "AR": [
+        { "label": "La Nacion", "url": "https://www.lanacion.com.ar/arc/outboundfeeds/rss/?outputType=xml" }
+      ],
+      "BR": [
+        { "label": "G1 Globo", "url": "https://g1.globo.com/rss/g1/" }
+      ],
+      "TR": [
+        { "label": "Dünya Gzt", "url": "https://www.dunya.com/rss" }
+      ]
+    },
+    "topics": {
+      "tech": [
+        { "label": "The Verge", "url": "https://www.theverge.com/rss/index.xml" },
+        { "label": "Webrazzi", "url": "https://webrazzi.com/feed/" }
+      ],
+      "sports": [
+        { "label": "BBC Sport", "url": "https://feeds.bbci.co.uk/sport/rss.xml" },
+        { "label": "TRT Spor", "url": "https://www.trtspor.com.tr/xml/rss.xml" }
+      ],
+      "culture": [
+        { "label": "Variety", "url": "https://variety.com/feed/" }
+      ]
+    }
+  }
+}
