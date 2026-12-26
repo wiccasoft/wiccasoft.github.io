@@ -157,14 +157,19 @@
         ? location.origin
         : 'https://wiccasoft.xyz';
 
-      player = new YT.Player('yt', {
+  player = new YT.Player('yt', {
         videoId: currentVideoId,
         playerVars: {
           autoplay: 1,
+          controls: 0,            // 🚫 YouTube yerel oynat/duraklat simgelerini ve çubuğu kapatır
+          disablekb: 1,           // Klavye kısayollarını kapatır
+          fs: 0,                  // YouTube yerel tam ekran butonunu kapatır
+          iv_load_policy: 3,      // Video içi kart/not reklamlarını kapatır
+          autohide: 1,            // Kalıntı kontrolleri otomatik gizler
           mute: isStandbyMode ? 1 : 0,
           playsinline: 1,
           rel: 0,
-          loop: 0, // YouTube otomatik döngüsünü kapat
+          loop: 0,
           modestbranding: 1,
           enablejsapi: 1,
           origin: safeOrigin
