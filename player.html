@@ -3,12 +3,22 @@
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
-    html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; }
-    #yt, iframe, audio { width:100%; height:100%; border:none; }
+    html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; position:relative; }
+    #yt, iframe, audio { width:100%; height:100%; border:none; display:block; }
+    #ytShield {
+      position:fixed;
+      inset:0;
+      z-index:2147483647;
+      background:transparent;
+      pointer-events:auto;
+      touch-action:none;
+      -webkit-tap-highlight-color:transparent;
+    }
   </style>
 </head>
 <body>
   <div id="yt"></div>
+  <div id="ytShield" aria-hidden="true"></div>
   <script>
     const params = new URLSearchParams(location.search);
     let currentVideoId = params.get('v') || '';
@@ -110,7 +120,7 @@
       });
       audioEl.addEventListener('pause', () => {
         isPlaying = false;
-        postToParent({ event: 'paused', state: 2, playing: false });
+        postToParent({ event: 'paused', state: 2, padding: false });
       });
       audioEl.addEventListener('ended', () => {
         isPlaying = false;
@@ -237,6 +247,21 @@
     }
 
     window.onYouTubeIframeAPIReady = initPlayer;
+
+    // 🛡️ Saydam Dokunma Kalkanı Katmanı
+    const shieldEl = document.getElementById('ytShield');
+    if (shieldEl) {
+      let lastTap = 0;
+      shieldEl.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (isStandbyMode) return;
+        const now = Date.now();
+        if (now - lastTap < 260) return;
+        lastTap = now;
+        postToParent({ event: 'shield-tap', cmd: 'toggle' });
+      }, { passive: false });
+    }
 
     window.addEventListener('message', (event) => {
       let data = event.data;
