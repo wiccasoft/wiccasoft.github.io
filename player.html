@@ -248,17 +248,32 @@
 
     window.onYouTubeIframeAPIReady = initPlayer;
 
-    // 🛡️ Saydam Dokunma Kalkanı Katmanı
+
+// 🛡️ Saydam Dokunma Kalkanı Katmanı (Swipe ve Tap Ayrımı)
     const shieldEl = document.getElementById('ytShield');
     if (shieldEl) {
-      let lastTap = 0;
+      let startX = 0, startY = 0, isDragging = false, lastTap = 0;
+
       shieldEl.addEventListener('pointerdown', (e) => {
+        if (isStandbyMode || !isPlayerReady) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        isDragging = false;
+      }, { passive: true });
+
+      shieldEl.addEventListener('pointermove', (e) => {
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+          isDragging = true; // Parmağını kaydırdıysa sürükleme moduna geç
+        }
+      }, { passive: true });
+
+      shieldEl.addEventListener('pointerup', (e) => {
+        if (isStandbyMode || !isPlayerReady || isDragging) return; // Kaydırma yapıldıysa DURAKLATMA!
+        const now = Date.now();
+        if (now - lastTap < 300) return;
+        lastTap = now;
         e.preventDefault();
         e.stopPropagation();
-        if (isStandbyMode) return;
-        const now = Date.now();
-        if (now - lastTap < 260) return;
-        lastTap = now;
         postToParent({ event: 'shield-tap', cmd: 'toggle' });
       }, { passive: false });
     }
