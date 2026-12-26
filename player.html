@@ -14,7 +14,7 @@
     let currentVideoId = params.get('v') || '';
     const channel = params.get('ch') || 'tv';
     const audioUrl = params.get('audio');
-    const isStandbyMode = params.get('standby') === '1' || params.get('preload') === '1';
+    let isStandbyMode = params.get('standby') === '1' || params.get('preload') === '1';
 
     let player = null;
     let audioEl = null;
@@ -26,6 +26,9 @@
     let prevCurTime = 0;
 
     function postToParent(payload) {
+      if (isStandbyMode && payload.event !== 'wicca-next-ready') {
+        return;
+      }
       if (window.parent && window.parent !== window) {
         window.parent.postMessage({
           source: 'wicca-player',
@@ -39,23 +42,26 @@
     function emitNextReadyIfNeeded() {
       if (!currentVideoId || readySentForId === currentVideoId) return;
       readySentForId = currentVideoId;
-      postToParent({
-        event: 'wicca-next-ready',
-        ready: true,
-        videoId: currentVideoId
-      });
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: 'wicca-player',
+          channel,
+          videoId: currentVideoId,
+          event: 'wicca-next-ready',
+          ready: true
+        }, '*');
+      }
     }
 
     function startTelemetry() {
       stopTelemetry();
       prevCurTime = 0;
       telemetryTimer = setInterval(() => {
-        if (!player || typeof player.getCurrentTime !== 'function' || typeof player.getDuration !== 'function') return;
+        if (isStandbyMode || !player || typeof player.getCurrentTime !== 'function' || typeof player.getDuration !== 'function') return;
         try {
           const curTime = Number(player.getCurrentTime());
           const duration = Number(player.getDuration());
           if (Number.isFinite(duration) && duration > 0 && Number.isFinite(curTime)) {
-            // Shorts loop tespiti: Video sonuna ulaşıp kendiliğinden başa sararsa 'ended' üret
             if (duration >= 4 && prevCurTime >= (duration - 1.8) && curTime < 1.2 && isPlaying) {
               isPlaying = false;
               stopTelemetry();
@@ -72,7 +78,7 @@
             });
           }
         } catch (_) {}
-      }, 250); // 250ms milisaniyelik hassasiyet
+      }, 250);
     }
 
     function stopTelemetry() {
@@ -126,14 +132,14 @@
         postToParent({ event: 'ended', state: 0, playing: false });
       } else if (event.data === 1) {
         isPlaying = true;
-        startTelemetry();
         if (isStandbyMode) {
           emitNextReadyIfNeeded();
-          // Standby modunda Shorts süresinin arka planda tüketilmemesi için dondur
           try {
             player.pauseVideo();
             player.seekTo(0, true);
           } catch (_) {}
+        } else {
+          startTelemetry();
         }
         postToParent({ event: 'playing', state: 1, playing: true });
       } else if (event.data === 2) {
@@ -157,15 +163,15 @@
         ? location.origin
         : 'https://wiccasoft.xyz';
 
-  player = new YT.Player('yt', {
+      player = new YT.Player('yt', {
         videoId: currentVideoId,
         playerVars: {
           autoplay: 1,
-          controls: 0,            // 🚫 YouTube yerel oynat/duraklat simgelerini ve çubuğu kapatır
-          disablekb: 1,           // Klavye kısayollarını kapatır
-          fs: 0,                  // YouTube yerel tam ekran butonunu kapatır
-          iv_load_policy: 3,      // Video içi kart/not reklamlarını kapatır
-          autohide: 1,            // Kalıntı kontrolleri otomatik gizler
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          iv_load_policy: 3,
+          autohide: 1,
           mute: isStandbyMode ? 1 : 0,
           playsinline: 1,
           rel: 0,
@@ -212,6 +218,7 @@
         return;
       }
       try {
+        isStandbyMode = false;
         player.unMute();
         player.setVolume(100);
         player.loadVideoById(currentVideoId);
@@ -254,24 +261,26 @@
             isPlaying = true;
           }
         } else if (data.cmd === 'load' && data.videoId) {
+          isStandbyMode = false;
           loadVideoInPlace(data.videoId, eventSourceRef);
         } else if (player) {
           if (data.cmd === 'pause') {
             player.pauseVideo();
             isPlaying = false;
-          } else if (data.cmd === 'play') {
+          } else if (data.cmd === 'play' || data.cmd === 'unmute') {
+            isStandbyMode = false;
+            try { player.unMute(); player.setVolume(100); } catch (_) {}
             player.playVideo();
             isPlaying = true;
             startTelemetry();
           } else if (data.cmd === 'mute') {
             player.mute();
-          } else if (data.cmd === 'unmute') {
-            player.unMute();
-            player.setVolume(100);
           } else if (data.cmd === 'toggle') {
+            isStandbyMode = false;
             if (isPlaying) { player.pauseVideo(); isPlaying = false; }
             else { player.playVideo(); isPlaying = true; }
           } else if (data.cmd === 'replay') {
+            isStandbyMode = false;
             player.seekTo(0, true);
             player.playVideo();
             isPlaying = true;
@@ -279,7 +288,9 @@
         }
       } catch (_) {}
 
-      postToParent({ playing: isPlaying });
+      if (!isStandbyMode) {
+        postToParent({ playing: isPlaying });
+      }
     });
 
     if (channel === 'music' && audioUrl) {
