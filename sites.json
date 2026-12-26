@@ -1,0 +1,215 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-26",
+  "categories": [
+    "Estate",
+    "Jobs",
+    "Books",
+    "AI & Tools",
+    "Market",
+    "Finance & News",
+    "Tech & Dev"
+  ],
+  "sites": {
+    "GLOBAL": {
+      "Estate": [
+        { "name": "Zillow", "domain": "zillow.com" },
+        { "name": "Realtor.com", "domain": "realtor.com" },
+        { "name": "Redfin", "domain": "redfin.com" },
+        { "name": "Rightmove", "domain": "rightmove.co.uk" },
+        { "name": "Zoopla", "domain": "zoopla.co.uk" },
+        { "name": "ImmobilienScout24", "domain": "immobilienscout24.de" },
+        { "name": "SeLoger", "domain": "seloger.com" },
+        { "name": "Idealista", "domain": "idealista.com" },
+        { "name": "Zap Imóveis", "domain": "zapimoveis.com.br" },
+        { "name": "VivaReal", "domain": "vivareal.com.br" },
+        { "name": "Realestate.com.au", "domain": "realestate.com.au" },
+        { "name": "Bayut", "domain": "bayut.com" },
+        { "name": "Property Finder", "domain": "propertyfinder.ae" },
+        { "name": "MagicBricks", "domain": "magicbricks.com" }
+      ],
+      "Jobs": [
+        { "name": "LinkedIn Jobs", "domain": "linkedin.com/jobs" },
+        { "name": "Indeed", "domain": "indeed.com" },
+        { "name": "Glassdoor", "domain": "glassdoor.com" },
+        { "name": "Monster", "domain": "monster.com" },
+        { "name": "ZipRecruiter", "domain": "ziprecruiter.com" },
+        { "name": "Wellfound", "domain": "wellfound.com" },
+        { "name": "Upwork", "domain": "upwork.com" },
+        { "name": "Fiverr", "domain": "fiverr.com" },
+        { "name": "Reed", "domain": "reed.co.uk" },
+        { "name": "StepStone", "domain": "stepstone.de" },
+        { "name": "InfoJobs BR", "domain": "infojobs.com.br" },
+        { "name": "Naukri", "domain": "naukri.com" }
+      ],
+      "Books": [
+        { "name": "Internet Archive", "domain": "archive.org" },
+        { "name": "Project Gutenberg", "domain": "gutenberg.org" },
+        { "name": "Open Library", "domain": "openlibrary.org" },
+        { "name": "Google Books", "domain": "books.google.com" },
+        { "name": "ManyBooks", "domain": "manybooks.net" },
+        { "name": "Standard Ebooks", "domain": "standardebooks.org" },
+        { "name": "LibriVox", "domain": "librivox.org" },
+        { "name": "Goodreads", "domain": "goodreads.com" },
+        { "name": "Wattpad", "domain": "wattpad.com" },
+        { "name": "Sacred Texts", "domain": "sacred-texts.com" },
+        { "name": "Academia.edu", "domain": "academia.edu" }
+      ],
+      "AI & Tools": [
+        { "name": "ChatGPT", "domain": "chatgpt.com" },
+        { "name": "Claude", "domain": "claude.ai" },
+        { "name": "Gemini", "domain": "gemini.google.com" },
+        { "name": "Perplexity", "domain": "perplexity.ai" },
+        { "name": "DeepL", "domain": "deepl.com" },
+        { "name": "WolframAlpha", "domain": "wolframalpha.com" },
+        { "name": "Grok", "domain": "grok.com" },
+        { "name": "NotebookLM", "domain": "notebooklm.google.com" },
+        { "name": "Hugging Face", "domain": "huggingface.co" },
+        { "name": "Poe", "domain": "poe.com" },
+        { "name": "Google Translate", "domain": "translate.google.com" },
+        { "name": "Notion", "domain": "notion.so" },
+        { "name": "Canva", "domain": "canva.com" },
+        { "name": "remove.bg", "domain": "remove.bg" },
+        { "name": "iLovePDF", "domain": "ilovepdf.com" }
+      ],
+      "Market": [
+        { "name": "Amazon", "domain": "amazon.com" },
+        { "name": "eBay", "domain": "ebay.com" },
+        { "name": "AliExpress", "domain": "aliexpress.com" },
+        { "name": "Etsy", "domain": "etsy.com" },
+        { "name": "Temu", "domain": "temu.com" },
+        { "name": "Walmart", "domain": "walmart.com" },
+        { "name": "Best Buy", "domain": "bestbuy.com" },
+        { "name": "Mercado Livre", "domain": "mercadolivre.com.br" },
+        { "name": "Rakuten", "domain": "rakuten.co.jp" },
+        { "name": "Zalando", "domain": "zalando.de" },
+        { "name": "Flipkart", "domain": "flipkart.com" },
+        { "name": "Noon", "domain": "noon.com" }
+      ],
+      "Finance & News": [
+        { "name": "TradingView", "domain": "tradingview.com" },
+        { "name": "Investing.com", "domain": "investing.com" },
+        { "name": "Bloomberg", "domain": "bloomberg.com" },
+        { "name": "Reuters", "domain": "reuters.com" },
+        { "name": "Yahoo Finance", "domain": "finance.yahoo.com" },
+        { "name": "CoinGecko", "domain": "coingecko.com" },
+        { "name": "CoinMarketCap", "domain": "coinmarketcap.com" },
+        { "name": "Binance", "domain": "binance.com" },
+        { "name": "WSJ", "domain": "wsj.com" },
+        { "name": "Financial Times", "domain": "ft.com" },
+        { "name": "CNBC", "domain": "cnbc.com" },
+        { "name": "Reddit", "domain": "reddit.com" },
+        { "name": "X", "domain": "x.com" },
+        { "name": "Seeking Alpha", "domain": "seekingalpha.com" }
+      ],
+      "Tech & Dev": [
+        { "name": "GitHub", "domain": "github.com" },
+        { "name": "Stack Overflow", "domain": "stackoverflow.com" },
+        { "name": "Hacker News", "domain": "news.ycombinator.com" },
+        { "name": "Medium", "domain": "medium.com" },
+        { "name": "Substack", "domain": "substack.com" },
+        { "name": "DEV Community", "domain": "dev.to" },
+        { "name": "GitLab", "domain": "gitlab.com" },
+        { "name": "npm", "domain": "npmjs.com" },
+        { "name": "PyPI", "domain": "pypi.org" },
+        { "name": "Android Developers", "domain": "developer.android.com" },
+        { "name": "MDN Web Docs", "domain": "developer.mozilla.org" },
+        { "name": "The Verge", "domain": "theverge.com" },
+        { "name": "TechCrunch", "domain": "techcrunch.com" },
+        { "name": "Ars Technica", "domain": "arstechnica.com" },
+        { "name": "WIRED", "domain": "wired.com" },
+        { "name": "Product Hunt", "domain": "producthunt.com" },
+        { "name": "CodePen", "domain": "codepen.io" }
+      ]
+    },
+    "TR": {
+      "Estate": [
+        { "name": "Sahibinden", "domain": "sahibinden.com" },
+        { "name": "Emlakjet", "domain": "emlakjet.com" },
+        { "name": "Hepsiemlak", "domain": "hepsiemlak.com" },
+        { "name": "Zingat", "domain": "zingat.com" }
+      ],
+      "Jobs": [
+        { "name": "Kariyer.net", "domain": "kariyer.net" },
+        { "name": "Secretcv", "domain": "secretcv.com" },
+        { "name": "Yenibiris", "domain": "yenibiris.com" },
+        { "name": "Eleman.net", "domain": "eleman.net" },
+        { "name": "İŞKUR", "domain": "iskur.gov.tr" },
+        { "name": "Bionluk", "domain": "bionluk.com" }
+      ],
+      "Books": [
+        { "name": "1000Kitap", "domain": "1000kitap.com" },
+        { "name": "Kitapyurdu", "domain": "kitapyurdu.com" },
+        { "name": "D&R", "domain": "dr.com.tr" },
+        { "name": "BKM Kitap", "domain": "bkmkitap.com" },
+        { "name": "e-Kitap YEK", "domain": "ekitap.yek.gov.tr" }
+      ],
+      "AI & Tools": [
+        { "name": "Tureng", "domain": "tureng.com" },
+        { "name": "TDK Sözlük", "domain": "sozluk.gov.tr" }
+      ],
+      "Market": [
+        { "name": "Trendyol", "domain": "trendyol.com" },
+        { "name": "Hepsiburada", "domain": "hepsiburada.com" },
+        { "name": "n11", "domain": "n11.com" },
+        { "name": "Pazarama", "domain": "pazarama.com" },
+        { "name": "Çiçeksepeti", "domain": "ciceksepeti.com" },
+        { "name": "Amazon Türkiye", "domain": "amazon.com.tr" },
+        { "name": "Cimri", "domain": "cimri.com" },
+        { "name": "Akakçe", "domain": "akakce.com" },
+        { "name": "Letgo", "domain": "letgo.com" },
+        { "name": "Dolap", "domain": "dolap.com" }
+      ],
+      "Finance & News": [
+        { "name": "Ekşi Sözlük", "domain": "eksisozluk.com" },
+        { "name": "Döviz.com", "domain": "doviz.com" },
+        { "name": "Bigpara", "domain": "bigpara.hurriyet.com.tr" },
+        { "name": "Bloomberg HT", "domain": "bloomberght.com" },
+        { "name": "KAP", "domain": "kap.org.tr" },
+        { "name": "Mynet Finans", "domain": "mynet.com/finans" },
+        { "name": "Bundle", "domain": "bundle.app" },
+        { "name": "DonanımHaber", "domain": "donanimhaber.com" },
+        { "name": "R10.net", "domain": "r10.net" }
+      ],
+      "Tech & Dev": [
+        { "name": "Webrazzi", "domain": "webrazzi.com" },
+        { "name": "ShiftDelete", "domain": "shiftdelete.net" },
+        { "name": "Donanım Arşivi", "domain": "donanimarsivi.com" },
+        { "name": "Technopat", "domain": "technopat.net" },
+        { "name": "Webtekno", "domain": "webtekno.com" },
+        { "name": "Yazilim.net", "domain": "yazilim.net" },
+        { "name": "BTK", "domain": "btk.gov.tr" }
+      ]
+    },
+    "NL": {
+      "Estate": [
+        { "name": "Funda", "domain": "funda.nl" },
+        { "name": "Pararius", "domain": "pararius.nl" },
+        { "name": "Huislijn", "domain": "huislijn.nl" }
+      ],
+      "Jobs": [
+        { "name": "Indeed NL", "domain": "nl.indeed.com" },
+        { "name": "Werk.nl", "domain": "werk.nl" },
+        { "name": "Nationale Vacaturebank", "domain": "nationalevacaturebank.nl" }
+      ],
+      "Books": [
+        { "name": "DBNL", "domain": "dbnl.org" },
+        { "name": "Bol Boeken", "domain": "bol.com/nl/nl/m/boeken" }
+      ],
+      "AI & Tools": [],
+      "Market": [
+        { "name": "Bol.com", "domain": "bol.com" },
+        { "name": "Marktplaats", "domain": "marktplaats.nl" },
+        { "name": "Coolblue", "domain": "coolblue.nl" }
+      ],
+      "Finance & News": [
+        { "name": "NOS Nieuws", "domain": "nos.nl" },
+        { "name": "NU.nl", "domain": "nu.nl" },
+        { "name": "FD", "domain": "fd.nl" }
+      ],
+      "Tech & Dev": [
+        { "name": "Tweakers", "domain": "tweakers.net" }
+      ]
+    }
+  }
+}
