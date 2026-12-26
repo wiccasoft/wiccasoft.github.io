@@ -23,6 +23,7 @@
     let pendingLoadId = null;
     let readySentForId = '';
     let telemetryTimer = null;
+    let prevCurTime = 0;
 
     function postToParent(payload) {
       if (window.parent && window.parent !== window) {
@@ -47,12 +48,22 @@
 
     function startTelemetry() {
       stopTelemetry();
+      prevCurTime = 0;
       telemetryTimer = setInterval(() => {
         if (!player || typeof player.getCurrentTime !== 'function' || typeof player.getDuration !== 'function') return;
         try {
           const curTime = Number(player.getCurrentTime());
           const duration = Number(player.getDuration());
-          if (Number.isFinite(duration) && duration > 0) {
+          if (Number.isFinite(duration) && duration > 0 && Number.isFinite(curTime)) {
+            // Shorts loop tespiti: Video sonuna ulaşıp kendiliğinden başa sararsa 'ended' üret
+            if (duration >= 4 && prevCurTime >= (duration - 1.8) && curTime < 1.2 && isPlaying) {
+              isPlaying = false;
+              stopTelemetry();
+              postToParent({ event: 'ended', state: 0, playing: false });
+              return;
+            }
+            prevCurTime = curTime;
+
             postToParent({
               event: isPlaying ? 'playing' : 'tick',
               playing: isPlaying,
@@ -61,7 +72,7 @@
             });
           }
         } catch (_) {}
-      }, 500);
+      }, 250); // 250ms milisaniyelik hassasiyet
     }
 
     function stopTelemetry() {
@@ -69,6 +80,7 @@
         clearInterval(telemetryTimer);
         telemetryTimer = null;
       }
+      prevCurTime = 0;
     }
 
     function initAudioMode(src) {
@@ -117,6 +129,11 @@
         startTelemetry();
         if (isStandbyMode) {
           emitNextReadyIfNeeded();
+          // Standby modunda Shorts süresinin arka planda tüketilmemesi için dondur
+          try {
+            player.pauseVideo();
+            player.seekTo(0, true);
+          } catch (_) {}
         }
         postToParent({ event: 'playing', state: 1, playing: true });
       } else if (event.data === 2) {
@@ -147,6 +164,7 @@
           mute: isStandbyMode ? 1 : 0,
           playsinline: 1,
           rel: 0,
+          loop: 0, // YouTube otomatik döngüsünü kapat
           modestbranding: 1,
           enablejsapi: 1,
           origin: safeOrigin
