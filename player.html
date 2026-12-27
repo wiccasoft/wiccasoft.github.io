@@ -204,51 +204,42 @@
     function initPlayer() {
       if (!currentVideoId || player || !window.YT || !window.YT.Player) return;
 
-      player = new YT.Player('yt', {
-        videoId: currentVideoId,
-        playerVars: {
-          autoplay: 1,
-          controls: 1,
-          fs: 1,
-          disablekb: 1,
-          iv_load_policy: 3,
-          mute: 1, // 👈 KESİN ÇÖZÜM: Android WebView Otostop Engelini Aşar, Gri Butonu Yok Eder!
-          playsinline: 1,
-          rel: 0,
-          loop: 0,
-          modestbranding: 1,
-          enablejsapi: 1
-        },
-        events: {
-          onReady: (e) => {
-            isPlayerReady = true;
+player = new YT.Player('yt', {
+  videoId: currentVideoId,
+  playerVars: {
+    autoplay: 1,
+    controls: 0, // 👈 KESİN ÇÖZÜM: Gri Play Butonunu ve YouTube Barını Tamamen Yok Eder!
+    fs: 0,
+    disablekb: 1,
+    iv_load_policy: 3,
+    mute: 1, // Muted autoplay ile anında başlar
+    playsinline: 1,
+    rel: 0,
+    loop: 0,
+    modestbranding: 1,
+    enablejsapi: 1
+  },
+  events: {
+    onReady: (e) => {
+      isPlayerReady = true;
+      try {
+        applySmartQuality(e.target);
+        e.target.seekTo(0, true);
+        e.target.playVideo(); // Anında sıfır gecikmeyle başlar
+
+        if (!isStandbyMode) {
+          setTimeout(() => {
             try {
-              applySmartQuality(e.target);
-              e.target.seekTo(0, true); // 🎯 Videoyu her zaman en baştan (0:00) başlat
-              e.target.playVideo();
-
-              // 200ms sonra sesi aç!
-              if (!isStandbyMode) {
-                setTimeout(() => {
-                  try {
-                    e.target.unMute();
-                    e.target.setVolume(100);
-                  } catch (_) {}
-                }, 200);
-              }
+              e.target.unMute();
+              e.target.setVolume(100);
             } catch (_) {}
-
-            if (pendingLoadId) {
-              const nextId = pendingLoadId;
-              pendingLoadId = null;
-              loadVideoInPlace(nextId, eventSourceRef);
-            }
-          },
-          onStateChange: onPlayerStateChange,
-          onError: onPlayerError
+          }, 200);
         }
-      });
+      } catch (_) {}
+      // ...
     }
+  }
+});
 
     let eventSourceRef = null;
 
