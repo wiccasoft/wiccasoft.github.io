@@ -1,3 +1,11 @@
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: transparent;
+  pointer-events: none; /* YouTube kalite ve ayar menüsünün tıklanabilmesi için */
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
 <!DOCTYPE html>
 <html>
 <head>
@@ -19,15 +27,15 @@
       display: block; 
     }
     
-    /* 🛡️ Gri Play PNG Butonunu Kapatan Wicca Kapağı */
+    /* 🔮 Wicca Lacivert/Mor Gradient Geçiş Kapağı */
     #loadingCover {
       position: fixed;
       inset: 0;
       z-index: 99999;
-      background: #0b0a10;
+      background: linear-gradient(135deg, #120e21 0%, #231b3d 50%, #17122a 100%) !important;
       opacity: 1;
       pointer-events: none;
-      transition: opacity 250ms ease;
+      transition: opacity 280ms ease;
     }
 
     #ytShield {
@@ -35,14 +43,14 @@
       inset: 0;
       z-index: 2147483647;
       background: transparent;
-      pointer-events: none; /* YouTube kalite ve ayar menüsünün tıklanabilmesi için */
+      pointer-events: auto; /* Dokunma ve Swipe için aktif */
       touch-action: none;
       -webkit-tap-highlight-color: transparent;
     }
   </style>
 </head>
 <body>
-  <!-- 🔮 Video Oynayana Kadar Gri Düğmeyi Gizleyen Kapak -->
+  <!-- 🔮 Video Başlayana Kadar Koyu Lacivert Wicca Kapağı -->
   <div id="loadingCover"></div>
 
   <div id="yt"></div>
@@ -64,11 +72,28 @@
     let telemetryTimer = null;
     let prevCurTime = 0;
 
+    // 📱 Ekran Yönüne Göre Akıllı Kalite Seçimi (Dikey: 480p, Yatay: 720p/1080p)
+    function applySmartQuality(targetPlayer) {
+      if (!targetPlayer || typeof targetPlayer.setPlaybackQuality !== 'function') return;
+      try {
+        const isLandscape = window.innerWidth > window.innerHeight;
+        const desiredQuality = isLandscape ? 'hd720' : 'large'; // Yatayda 720p, Dikeyde 480p
+        targetPlayer.setPlaybackQuality(desiredQuality);
+      } catch (_) {}
+    }
+
+    // 🔄 Ekran Yönü Değiştiğinde Otomatik Kalite Değiştir
+    window.addEventListener('resize', () => {
+      if (player && isPlayerReady) {
+        applySmartQuality(player);
+      }
+    });
+
     function hideLoadingCover() {
       const cover = document.getElementById('loadingCover');
       if (cover) {
         cover.style.opacity = '0';
-        setTimeout(() => { cover.style.display = 'none'; }, 260);
+        setTimeout(() => { cover.style.display = 'none'; }, 300);
       }
     }
 
@@ -149,7 +174,8 @@
         postToParent({ event: 'ended', state: 0, playing: false });
       } else if (event.data === 1) { // 🎬 VIDEO OYNAMAYA BAŞLADI
         isPlaying = true;
-        hideLoadingCover(); // Gri düğmeyi örten kapağı eriterek kaldır!
+        applySmartQuality(event.target); // Akıllı Kalite Ayarını Uygula
+        hideLoadingCover(); // Lacivert Kapağı Yavaşça Kaldır!
 
         if (isStandbyMode) {
           emitNextReadyIfNeeded();
@@ -199,9 +225,7 @@
           onReady: (e) => {
             isPlayerReady = true;
             try {
-              if (typeof e.target.setPlaybackQuality === 'function') {
-                e.target.setPlaybackQuality('hd720'); // HD kalite tercihi gönder
-              }
+              applySmartQuality(e.target); // Akıllı Çözünürlük Tercihi
               if (isStandbyMode) {
                 e.target.mute();
                 e.target.playVideo();
@@ -229,7 +253,7 @@
 
     function loadVideoInPlace(nextId, srcWindow) {
       if (!nextId) return;
-      showLoadingCover(); // Yeni video yüklenirken kapak yeniden açılır
+      showLoadingCover(); // Klip Değişirken Lacivert Kapak Açılır
       currentVideoId = String(nextId);
       readySentForId = '';
       if (!player || !isPlayerReady || typeof player.loadVideoById !== 'function') {
@@ -256,6 +280,47 @@
     }
 
     window.onYouTubeIframeAPIReady = initPlayer;
+
+    // 👈 👉 Video Üzerinde Sola/Sağa Kaydırma (Swipe) ve Dokunma
+    const shieldEl = document.getElementById('ytShield');
+    if (shieldEl) {
+      let startX = 0, startY = 0, isDragging = false, lastTap = 0;
+
+      shieldEl.addEventListener('pointerdown', (e) => {
+        if (isStandbyMode || !isPlayerReady) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        isDragging = false;
+      }, { passive: true });
+
+      shieldEl.addEventListener('pointermove', (e) => {
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+          isDragging = true;
+        }
+      }, { passive: true });
+
+      shieldEl.addEventListener('pointerup', (e) => {
+        if (isStandbyMode || !isPlayerReady) return;
+        const deltaX = e.clientX - startX;
+        const deltaY = e.clientY - startY;
+
+        // 👈 👉 Sola / Sağa Kaydırma (Swipe)
+        if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+          if (deltaX < 0) {
+            postToParent({ event: 'swipe-next' }); // Sola kaydır -> Sonraki Klip
+          } else {
+            postToParent({ event: 'swipe-prev' }); // Sağa kaydır -> Önceki Klip
+          }
+        } else if (!isDragging) {
+          const now = Date.now();
+          if (now - lastTap < 300) return;
+          lastTap = now;
+          e.preventDefault();
+          e.stopPropagation();
+          postToParent({ event: 'shield-tap', cmd: 'toggle' });
+        }
+      }, { passive: false });
+    }
 
     window.addEventListener('message', (event) => {
       let data = event.data;
