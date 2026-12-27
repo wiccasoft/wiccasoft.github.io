@@ -175,21 +175,20 @@
 
       player = new YT.Player('yt', {
         videoId: currentVideoId,
-        playerVars: {
-          autoplay: 1,
-          controls: 0,
-          disablekb: 1,
-          fs: 0,
-          iv_load_policy: 3,
-          autohide: 1,
-          mute: isStandbyMode ? 1 : 0,
-          playsinline: 1,
-          rel: 0,
-          loop: 0,
-          modestbranding: 1,
-          enablejsapi: 1,
-          origin: safeOrigin
-        },
+playerVars: {
+  autoplay: 1,
+  controls: 1,
+  fs: 1,
+  disablekb: 1,
+  iv_load_policy: 3,
+  mute: isStandbyMode ? 1 : 0,
+  playsinline: 1,
+  rel: 0,
+  loop: 0,
+  modestbranding: 1,
+  enablejsapi: 1,
+  origin: safeOrigin
+}
         events: {
           onReady: (e) => {
             isPlayerReady = true;
