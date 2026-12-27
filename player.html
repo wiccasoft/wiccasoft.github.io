@@ -33,46 +33,54 @@
       if (typeof data === 'string') {
         try { data = JSON.parse(data); } catch (_) { return; }
       }
-      if (!data || data.source !== 'wicca-host') return;
+      if (!data) return;
 
-      if (data.cmd === 'pause') {
-        sendYtCommand('pauseVideo');
-        isPlaying = false;
-      } else if (data.cmd === 'play') {
-        sendYtCommand('playVideo');
-        isPlaying = true;
-      } else if (data.cmd === 'toggle') {
-        if (isPlaying) {
-          sendYtCommand('pauseVideo');
-          isPlaying = false;
-        } else {
-          sendYtCommand('playVideo');
+      // 🔄 YouTube İç Oynatıcısından Gelen Bitiş (Ended) Sinyalini Ana Uygulamaya İlet
+      const eventName = data.event;
+      const rawState = data.info !== undefined ? data.info : (data.info?.playerState);
+
+      if (eventName === 'onStateChange' || rawState !== undefined) {
+        const pState = typeof rawState === 'object' ? rawState.playerState : rawState;
+        if (pState === 0) { // 0 = YT.PlayerState.ENDED (Video Bitti! Otomatik Sonraki Klibe Geç)
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
+          }
+        } else if (pState === 1) { // 1 = PLAYING
           isPlaying = true;
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'playing', state: 1, playing: true }, '*');
+          }
+        } else if (pState === 2) { // 2 = PAUSED
+          isPlaying = false;
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'paused', state: 2, playing: false }, '*');
+          }
         }
       }
 
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ source: 'wicca-player', playing: isPlaying }, '*');
+      // Ana Uygulamadan (index.html) Gelen Oynat/Duraklat Komutları
+      if (data.source === 'wicca-host') {
+        if (data.cmd === 'pause') {
+          sendYtCommand('pauseVideo');
+          isPlaying = false;
+        } else if (data.cmd === 'play') {
+          sendYtCommand('playVideo');
+          isPlaying = true;
+        } else if (data.cmd === 'toggle') {
+          if (isPlaying) {
+            sendYtCommand('pauseVideo');
+            isPlaying = false;
+          } else {
+            sendYtCommand('playVideo');
+            isPlaying = true;
+          }
+        }
+
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ source: 'wicca-player', playing: isPlaying }, '*');
+        }
       }
     });
-
-
-
-    function onPlayerStateChange(event) {
-  if (event.data === 0) { // 0 = YT.PlayerState.ENDED (Video Bitti!)
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ source: 'wicca-player', event: 'ended', state: 0, playing: false }, '*');
-    }
-  } else if (event.data === 1) { // 1 = PLAYING (Oynatılıyor)
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ source: 'wicca-player', event: 'playing', state: 1, playing: true }, '*');
-    }
-  } else if (event.data === 2) { // 2 = PAUSED (Duraklatıldı)
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ source: 'wicca-player', event: 'paused', state: 2, playing: false }, '*');
-    }
-  }
-}
   </script>
 </body>
 </html>
