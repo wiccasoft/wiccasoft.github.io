@@ -167,28 +167,24 @@
       postToParent({ event: 'error', code: event.data, playing: false });
     }
 
-    function initPlayer() {
+   function initPlayer() {
       if (!currentVideoId || player || !window.YT || !window.YT.Player) return;
-      const safeOrigin = (location.origin && location.origin !== 'null')
-        ? location.origin
-        : 'https://wiccasoft.xyz';
 
       player = new YT.Player('yt', {
         videoId: currentVideoId,
-playerVars: {
-  autoplay: 1,
-  controls: 1,
-  fs: 1,
-  disablekb: 1,
-  iv_load_policy: 3,
-  mute: isStandbyMode ? 1 : 0,
-  playsinline: 1,
-  rel: 0,
-  loop: 0,
-  modestbranding: 1,
-  enablejsapi: 1,
-  origin: safeOrigin
-}
+        playerVars: {
+          autoplay: 1,
+          controls: 1,
+          fs: 1,
+          disablekb: 1,
+          iv_load_policy: 3,
+          mute: isStandbyMode ? 1 : 0,
+          playsinline: 1,
+          rel: 0,
+          loop: 0,
+          modestbranding: 1,
+          enablejsapi: 1
+        }, // <--- DÜZELTME: BU VİRGÜL ŞART!
         events: {
           onReady: (e) => {
             isPlayerReady = true;
