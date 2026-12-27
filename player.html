@@ -46,7 +46,16 @@
       touch-action: none;
       -webkit-tap-highlight-color: transparent;
     }
-  </style> <!-- 👈 İŞTE BU KAPANMA ETİKETİ EKSİK OLDUĞU İÇİN YAZILAR EKRANA BASILIYORDU -->
+
+
+    /* 🚫 YouTube'un Ortadaki Gri Play Butonunu Gizle */
+.ytp-large-play-button,
+.ytp-large-play-button-red-bg {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+  </style> 
 </head>
 <body>
   <!-- 🔮 Video Başlayana Kadar Koyu Lacivert Wicca Kapağı -->
