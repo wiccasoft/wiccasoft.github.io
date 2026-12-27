@@ -3,22 +3,51 @@
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
-    html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; position:relative; }
-    #yt, iframe, audio { width:100%; height:100%; border:none; display:block; }
+    html, body { 
+      margin: 0; 
+      padding: 0; 
+      width: 100%; 
+      height: 100%; 
+      background: #0b0a10 !important; 
+      overflow: hidden; 
+      position: relative; 
+    }
+    #yt, iframe, audio { 
+      width: 100%; 
+      height: 100%; 
+      border: none; 
+      display: block; 
+    }
+    
+    /* 🛡️ Gri Play PNG Butonunu Kapatan Wicca Kapağı */
+    #loadingCover {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #0b0a10;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity 250ms ease;
+    }
+
     #ytShield {
-      position:fixed;
-      inset:0;
-      z-index:2147483647;
-      background:transparent;
-      pointer-events:auto;
-      touch-action:none;
-      -webkit-tap-highlight-color:transparent;
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      background: transparent;
+      pointer-events: none; /* YouTube kalite ve ayar menüsünün tıklanabilmesi için */
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
     }
   </style>
 </head>
 <body>
+  <!-- 🔮 Video Oynayana Kadar Gri Düğmeyi Gizleyen Kapak -->
+  <div id="loadingCover"></div>
+
   <div id="yt"></div>
   <div id="ytShield" aria-hidden="true"></div>
+
   <script>
     const params = new URLSearchParams(location.search);
     let currentVideoId = params.get('v') || '';
@@ -35,10 +64,24 @@
     let telemetryTimer = null;
     let prevCurTime = 0;
 
-    function postToParent(payload) {
-      if (isStandbyMode && payload.event !== 'wicca-next-ready') {
-        return;
+    function hideLoadingCover() {
+      const cover = document.getElementById('loadingCover');
+      if (cover) {
+        cover.style.opacity = '0';
+        setTimeout(() => { cover.style.display = 'none'; }, 260);
       }
+    }
+
+    function showLoadingCover() {
+      const cover = document.getElementById('loadingCover');
+      if (cover) {
+        cover.style.display = 'block';
+        cover.style.opacity = '1';
+      }
+    }
+
+    function postToParent(payload) {
+      if (isStandbyMode && payload.event !== 'wicca-next-ready') return;
       if (window.parent && window.parent !== window) {
         window.parent.postMessage({
           source: 'wicca-player',
@@ -99,49 +142,15 @@
       prevCurTime = 0;
     }
 
-    function initAudioMode(src) {
-      const host = document.getElementById('yt');
-      if (host) host.remove();
-      audioEl = document.createElement('audio');
-      audioEl.src = src;
-      audioEl.autoplay = !isStandbyMode;
-      audioEl.muted = isStandbyMode;
-      audioEl.playsInline = true;
-      audioEl.preload = 'auto';
-      audioEl.style.cssText = 'position:fixed;inset:0;opacity:0;pointer-events:none;';
-      document.body.appendChild(audioEl);
-
-      audioEl.addEventListener('canplay', () => {
-        if (isStandbyMode) emitNextReadyIfNeeded();
-      });
-      audioEl.addEventListener('play', () => {
-        isPlaying = true;
-        postToParent({ event: 'playing', state: 1, playing: true });
-      });
-      audioEl.addEventListener('pause', () => {
-        isPlaying = false;
-        postToParent({ event: 'paused', state: 2, padding: false });
-      });
-      audioEl.addEventListener('ended', () => {
-        isPlaying = false;
-        postToParent({ event: 'ended', state: 0, playing: false });
-      });
-      audioEl.addEventListener('error', () => {
-        isPlaying = false;
-        postToParent({ event: 'error', code: -1, playing: false });
-      });
-      if (!isStandbyMode) {
-        audioEl.play().catch(() => {});
-      }
-    }
-
     function onPlayerStateChange(event) {
       if (event.data === 0) {
         isPlaying = false;
         stopTelemetry();
         postToParent({ event: 'ended', state: 0, playing: false });
-      } else if (event.data === 1) {
+      } else if (event.data === 1) { // 🎬 VIDEO OYNAMAYA BAŞLADI
         isPlaying = true;
+        hideLoadingCover(); // Gri düğmeyi örten kapağı eriterek kaldır!
+
         if (isStandbyMode) {
           emitNextReadyIfNeeded();
           try {
@@ -163,11 +172,12 @@
     }
 
     function onPlayerError(event) {
+      hideLoadingCover();
       stopTelemetry();
       postToParent({ event: 'error', code: event.data, playing: false });
     }
 
-   function initPlayer() {
+    function initPlayer() {
       if (!currentVideoId || player || !window.YT || !window.YT.Player) return;
 
       player = new YT.Player('yt', {
@@ -184,11 +194,14 @@
           loop: 0,
           modestbranding: 1,
           enablejsapi: 1
-        }, // <--- DÜZELTME: BU VİRGÜL ŞART!
+        },
         events: {
           onReady: (e) => {
             isPlayerReady = true;
             try {
+              if (typeof e.target.setPlaybackQuality === 'function') {
+                e.target.setPlaybackQuality('hd720'); // HD kalite tercihi gönder
+              }
               if (isStandbyMode) {
                 e.target.mute();
                 e.target.playVideo();
@@ -216,6 +229,7 @@
 
     function loadVideoInPlace(nextId, srcWindow) {
       if (!nextId) return;
+      showLoadingCover(); // Yeni video yüklenirken kapak yeniden açılır
       currentVideoId = String(nextId);
       readySentForId = '';
       if (!player || !isPlayerReady || typeof player.loadVideoById !== 'function') {
@@ -243,59 +257,16 @@
 
     window.onYouTubeIframeAPIReady = initPlayer;
 
-
-// 🛡️ Saydam Dokunma Kalkanı Katmanı (Swipe ve Tap Ayrımı)
-    const shieldEl = document.getElementById('ytShield');
-    if (shieldEl) {
-      let startX = 0, startY = 0, isDragging = false, lastTap = 0;
-
-      shieldEl.addEventListener('pointerdown', (e) => {
-        if (isStandbyMode || !isPlayerReady) return;
-        startX = e.clientX;
-        startY = e.clientY;
-        isDragging = false;
-      }, { passive: true });
-
-      shieldEl.addEventListener('pointermove', (e) => {
-        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
-          isDragging = true; // Parmağını kaydırdıysa sürükleme moduna geç
-        }
-      }, { passive: true });
-
-      shieldEl.addEventListener('pointerup', (e) => {
-        if (isStandbyMode || !isPlayerReady || isDragging) return; // Kaydırma yapıldıysa DURAKLATMA!
-        const now = Date.now();
-        if (now - lastTap < 300) return;
-        lastTap = now;
-        e.preventDefault();
-        e.stopPropagation();
-        postToParent({ event: 'shield-tap', cmd: 'toggle' });
-      }, { passive: false });
-    }
-
     window.addEventListener('message', (event) => {
       let data = event.data;
-      if (typeof data === 'string') {
+      if (typeof data === "string") {
         try { data = JSON.parse(data); } catch (_) { return; }
       }
       if (!data || data.source !== 'wicca-host') return;
       eventSourceRef = event.source || window.parent;
 
       try {
-        if (audioEl) {
-          if (data.cmd === 'pause') { audioEl.pause(); isPlaying = false; }
-          else if (data.cmd === 'play') { audioEl.play().catch(() => {}); isPlaying = true; }
-          else if (data.cmd === 'mute') { audioEl.muted = true; }
-          else if (data.cmd === 'unmute') { audioEl.muted = false; }
-          else if (data.cmd === 'toggle') {
-            if (audioEl.paused) { audioEl.play().catch(() => {}); isPlaying = true; }
-            else { audioEl.pause(); isPlaying = false; }
-          } else if (data.cmd === 'replay') {
-            audioEl.currentTime = 0;
-            audioEl.play().catch(() => {});
-            isPlaying = true;
-          }
-        } else if (data.cmd === 'load' && data.videoId) {
+        if (data.cmd === 'load' && data.videoId) {
           isStandbyMode = false;
           loadVideoInPlace(data.videoId, eventSourceRef);
         } else if (player) {
@@ -308,8 +279,6 @@
             player.playVideo();
             isPlaying = true;
             startTelemetry();
-          } else if (data.cmd === 'mute') {
-            player.mute();
           } else if (data.cmd === 'toggle') {
             isStandbyMode = false;
             if (isPlaying) { player.pauseVideo(); isPlaying = false; }
@@ -322,20 +291,12 @@
           }
         }
       } catch (_) {}
-
-      if (!isStandbyMode) {
-        postToParent({ playing: isPlaying });
-      }
     });
 
-    if (channel === 'music' && audioUrl) {
-      initAudioMode(audioUrl);
-    } else {
-      const apiTag = document.createElement('script');
-      apiTag.src = 'https://www.youtube.com/iframe_api';
-      document.head.appendChild(apiTag);
-      if (window.YT && window.YT.Player) initPlayer();
-    }
+    const apiTag = document.createElement('script');
+    apiTag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(apiTag);
+    if (window.YT && window.YT.Player) initPlayer();
   </script>
 </body>
 </html>
