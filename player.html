@@ -13,7 +13,8 @@
       overflow: hidden; 
       position: relative; 
     }
-
+    
+    /* 🎯 TÜM VİDEOLARI KUTUYA %100 DOLDURAN VE BANTLARI KALDIRAN KURAL */
     #yt, #yt iframe, iframe, video { 
       position: absolute !important;
       top: 0 !important;
@@ -23,7 +24,7 @@
       border: none !important; 
       display: block !important; 
     }
-
+    
     /* 🔮 Wicca Lacivert/Mor Gradient Geçiş Kapağı */
     #loadingCover {
       position: fixed;
@@ -32,7 +33,7 @@
       background: linear-gradient(135deg, #120e21 0%, #231b3d 50%, #17122a 100%) !important;
       opacity: 1;
       pointer-events: none;
-      transition: opacity 280ms ease;
+      transition: opacity 250ms ease;
     }
 
     #ytShield {
@@ -40,17 +41,169 @@
       inset: 0;
       z-index: 2147483647;
       background: transparent;
-      pointer-events: auto;
+      pointer-events: auto; /* Dokunma ve Swipe için aktif */
       touch-action: none;
       -webkit-tap-highlight-color: transparent;
     }
-
-    /* 🚫 YouTube'un Ortadaki Gri Play Butonunu Gizle */
-    .ytp-large-play-button,
-    .ytp-large-play-button-red-bg {
-      display: none !important;
-      opacity: 0 !important;
-      visibility: hidden !important;
-    }
-  </style> 
+  </style>
 </head>
+<body>
+  <!-- 🔮 Video Başlayana Kadar Koyu Lacivert Wicca Kapağı -->
+  <div id="loadingCover"></div>
+
+  <div id="yt"></div>
+  <div id="ytShield" aria-hidden="true"></div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    let currentVideoId = params.get('v') || '';
+    const channel = params.get('ch') || 'tv';
+    const audioUrl = params.get('audio');
+    let isStandbyMode = params.get('standby') === '1' || params.get('preload') === '1';
+
+    let player = null;
+    let audioEl = null;
+    let isPlaying = false;
+    let isPlayerReady = false;
+    let pendingLoadId = null;
+    let readySentForId = '';
+    let telemetryTimer = null;
+    let prevCurTime = 0;
+
+    // 📱 Ekran Yönüne Göre Akıllı Kalite Seçimi (Dikey: 480p, Yatay: 720p/1080p)
+    function applySmartQuality(targetPlayer) {
+      if (!targetPlayer || typeof targetPlayer.setPlaybackQuality !== 'function') return;
+      try {
+        const isLandscape = window.innerWidth > window.innerHeight;
+        const desiredQuality = isLandscape ? 'hd720' : 'large';
+        targetPlayer.setPlaybackQuality(desiredQuality);
+      } catch (_) {}
+    }
+
+    // 🔄 Ekran Döndüğünde Kaliteyi Otomatik Değiştir
+    window.addEventListener('resize', () => {
+      if (player && isPlayerReady) {
+        applySmartQuality(player);
+      }
+    });
+
+    function hideLoadingCover() {
+      const cover = document.getElementById('loadingCover');
+      if (cover) {
+        cover.style.opacity = '0';
+        setTimeout(() => { cover.style.display = 'none'; }, 260);
+      }
+    }
+
+    function showLoadingCover() {
+      const cover = document.getElementById('loadingCover');
+      if (cover) {
+        cover.style.display = 'block';
+        cover.style.opacity = '1';
+      }
+    }
+
+    function postToParent(payload) {
+      if (isStandbyMode && payload.event !== 'wicca-next-ready') return;
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: 'wicca-player',
+          channel,
+          videoId: currentVideoId,
+          ...payload
+        }, '*');
+      }
+    }
+
+    function emitNextReadyIfNeeded() {
+      if (!currentVideoId || readySentForId === currentVideoId) return;
+      readySentForId = currentVideoId;
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: 'wicca-player',
+          channel,
+          videoId: currentVideoId,
+          event: 'wicca-next-ready',
+          ready: true
+        }, '*');
+      }
+    }
+
+    function startTelemetry() {
+      stopTelemetry();
+      prevCurTime = 0;
+      telemetryTimer = setInterval(() => {
+        if (isStandbyMode || !player || typeof player.getCurrentTime !== 'function' || typeof player.getDuration !== 'function') return;
+        try {
+          const curTime = Number(player.getCurrentTime());
+          const duration = Number(player.getDuration());
+          if (Number.isFinite(duration) && duration > 0 && Number.isFinite(curTime)) {
+            if (duration >= 4 && prevCurTime >= (duration - 1.8) && curTime < 1.2 && isPlaying) {
+              isPlaying = false;
+              stopTelemetry();
+              postToParent({ event: 'ended', state: 0, playing: false });
+              return;
+            }
+            prevCurTime = curTime;
+
+            postToParent({
+              event: isPlaying ? 'playing' : 'tick',
+              playing: isPlaying,
+              currentTime: curTime,
+              duration
+            });
+          }
+        } catch (_) {}
+      }, 250);
+    }
+
+    function stopTelemetry() {
+      if (telemetryTimer) {
+        clearInterval(telemetryTimer);
+        telemetryTimer = null;
+      }
+      prevCurTime = 0;
+    }
+
+    function onPlayerStateChange(event) {
+      if (event.data === 0) {
+        isPlaying = false;
+        stopTelemetry();
+        postToParent({ event: 'ended', state: 0, playing: false });
+      } else if (event.data === 1) { // 🎬 VIDEO OYNAMAYA BAŞLADI
+        isPlaying = true;
+        applySmartQuality(event.target);
+        hideLoadingCover(); // Lacivert Kapağı Yavaşça Kaldır!
+
+        if (isStandbyMode) {
+          emitNextReadyIfNeeded();
+          try {
+            player.pauseVideo();
+            player.seekTo(0, true);
+          } catch (_) {}
+        } else {
+          startTelemetry();
+        }
+        postToParent({ event: 'playing', state: 1, playing: true });
+      } else if (event.data === 2) {
+        isPlaying = false;
+        postToParent({ event: 'paused', state: 2, playing: false });
+      } else if (event.data === 3 || event.data === 5) {
+        if (isStandbyMode) {
+          emitNextReadyIfNeeded();
+        }
+      }
+    }
+
+    function onPlayerError(event) {
+      hideLoadingCover();
+      stopTelemetry();
+      postToParent({ event: 'error', code: event.data, playing: false });
+    }
+
+    function initPlayer() {
+      if (!currentVideoId || player || !window.YT || !window.YT.Player) return;
+
+      player = new YT.Player('yt', {
+        videoId: currentVideoId,
+        playerVars: {
