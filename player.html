@@ -17,8 +17,8 @@
     let maxSeenTime = 0;
 
     if (id) {
-      // 🔊 Cızırtıyı %100 Yok Eden Saf HIFI Adres
-      yt.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&controls=1`;
+      const origin = encodeURIComponent(location.origin || 'https://wiccasoft.xyz');
+      yt.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&controls=1&enablejsapi=1&origin=${origin}`;
     }
 
     function sendYtCommand(func) {
@@ -40,7 +40,7 @@
       const curTime = Number(info.currentTime ?? data.currentTime);
       const duration = Number(info.duration ?? data.duration);
 
-      // 🔄 SHORTS DÖNGÜ ALGILAYICI: Shorts bitip başa sardığı salisede sonraki klibe geç!
+      // 🔄 SHORTS OTOMATİK GEÇİŞ: Shorts bittiği an BUTONA BASMADAN OTOMATİK SONRAKİNE GEÇER!
       if (Number.isFinite(curTime) && Number.isFinite(duration) && duration >= 3) {
         if (curTime > maxSeenTime) maxSeenTime = curTime;
         if (maxSeenTime >= (duration - 1.2) && curTime < 1.0) {
@@ -67,7 +67,7 @@
         }
       }
 
-      // 🎮 Ana Uygulamadan (index.html) Gelen Komutlar
+      // Ana Uygulamadan (index.html) Gelen Komutlar
       if (data.source === 'wicca-host') {
         if (data.cmd === 'pause') {
           sendYtCommand('pauseVideo');
@@ -83,8 +83,8 @@
             sendYtCommand('playVideo');
             isPlaying = true;
           }
-        } else if (data.cmd === 'replay') { // 🔄 REPLAY / BAŞTAN ÇAL KANALI
-          yt.src = yt.src; // Videoyu sıfır gecikmeyle en baştan yeniden başlatır
+        } else if (data.cmd === 'replay') {
+          yt.src = yt.src;
           isPlaying = true;
         }
       }
