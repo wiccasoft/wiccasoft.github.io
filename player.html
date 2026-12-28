@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
-    html, body { margin:0; padding:0; width:100%; height:100%; background:#0b0a10; overflow:hidden; }
-    iframe { width:100%; height:100%; border:none; display:block; background:#0b0a10; }
+    html, body { margin:0; padding:0; width:100%; height:100%; background:#0b0a10 !important; overflow:hidden; }
+    iframe { width:100% !important; height:100% !important; border:none !important; display:block !important; background:#0b0a10 !important; }
   </style>
 </head>
 <body>
@@ -18,13 +18,17 @@
       yt.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&controls=1`;
     }
 
+    // 🛡️ AKILLI FİLTRELİ DİNLEYİCİ (Cızırtıyı önler, Mor butonları çalıştırır)
     window.addEventListener('message', (event) => {
       let data = event.data;
       if (typeof data === 'string') {
         try { data = JSON.parse(data); } catch (_) { return; }
       }
+
+      // 🛑 YouTube'un saniyede 10 kere gönderdiği fuzuli mesajları kapıda reddeder (Cızırtıyı yok eder!)
       if (!data || data.source !== 'wicca-host') return;
 
+      // 🎮 Sadece Sizin Mor Butonlarınız Tıklandığında Çalışır
       if (data.cmd === 'pause') {
         try { yt.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo' }), '*'); } catch (_) {}
       } else if (data.cmd === 'play') {
