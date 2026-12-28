@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
-    html, body { margin:0; padding:0; width:100%; height:100%; background:#0b0a10 !important; overflow:hidden; }
-    iframe { width:100% !important; height:100% !important; border:none !important; display:block !important; background:#0b0a10 !important; }
+    html, body { margin:0; padding:0; width:100%; height:100%; background:#0b0a10; overflow:hidden; }
+    iframe { width:100%; height:100%; border:none; display:block; background:#0b0a10; }
   </style>
 </head>
 <body>
@@ -13,21 +13,9 @@
   <script>
     const yt = document.getElementById('yt');
     const id = new URLSearchParams(location.search).get('v');
-    let isPlaying = Boolean(id);
-    let maxSeenTime = 0;
 
     if (id) {
-      // 🎯 controls=0 : YouTube HTML5 arayüzünü ve animasyon döngüsünü kapatır.
-      // Video saf, donanımsal (GPU) kod çözücü ile %100 cızırtısız ve kasmasız akar!
-      yt.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&controls=0`;
-    }
-
-    function sendYtCommand(func) {
-      if (!yt || !yt.contentWindow) return;
-      yt.contentWindow.postMessage(
-        JSON.stringify({ event: 'command', func, args: [] }),
-        '*'
-      );
+      yt.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&controls=1`;
     }
 
     window.addEventListener('message', (event) => {
@@ -35,65 +23,14 @@
       if (typeof data === 'string') {
         try { data = JSON.parse(data); } catch (_) { return; }
       }
-      if (!data) return;
+      if (!data || data.source !== 'wicca-host') return;
 
-      const info = data.info || data;
-      const curTime = Number(info.currentTime ?? data.currentTime);
-      const duration = Number(info.duration ?? data.duration);
-
-      // 🔄 SHORTS VE NORMAL VİDEO BİTİŞ YAKALAYICI
-      if (Number.isFinite(curTime) && Number.isFinite(duration) && duration >= 3) {
-        if (curTime > maxSeenTime) maxSeenTime = curTime;
-        if (maxSeenTime >= (duration - 1.2) && curTime < 1.0) {
-          maxSeenTime = 0;
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
-          }
-          return;
-        }
-
-        if ((duration - curTime) <= 0.8) {
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
-          }
-          return;
-        }
-      }
-
-      let pState = null;
-      if (typeof data.data === 'number') {
-        pState = data.data;
-      } else if (typeof data.info === 'number') {
-        pState = data.info;
-      } else if (data.info && typeof data.info.playerState === 'number') {
-        pState = data.info.playerState;
-      }
-
-      if (pState === 0) {
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
-        }
-      }
-
-      if (data.source === 'wicca-host') {
-        if (data.cmd === 'pause') {
-          sendYtCommand('pauseVideo');
-          isPlaying = false;
-        } else if (data.cmd === 'play') {
-          sendYtCommand('playVideo');
-          isPlaying = true;
-        } else if (data.cmd === 'toggle') {
-          if (isPlaying) {
-            sendYtCommand('pauseVideo');
-            isPlaying = false;
-          } else {
-            sendYtCommand('playVideo');
-            isPlaying = true;
-          }
-        } else if (data.cmd === 'replay') {
-          yt.src = yt.src;
-          isPlaying = true;
-        }
+      if (data.cmd === 'pause') {
+        try { yt.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo' }), '*'); } catch (_) {}
+      } else if (data.cmd === 'play') {
+        try { yt.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo' }), '*'); } catch (_) {}
+      } else if (data.cmd === 'replay') {
+        yt.src = yt.src;
       }
     });
   </script>
