@@ -86,7 +86,7 @@
   "countries": {
     "TR": {
       "indexCode": "BIST100",
-      "indexName": "BIST 100 / İMKB",
+      "indexName": "BIST 100",
       "symbol": "xu100.is",
       "fxPair": "USD/TRY",
       "fxBase": "USD",
