@@ -4,21 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
-    html, body { 
-      margin: 0; 
-      padding: 0; 
-      width: 100%; 
-      height: 100%; 
-      background: #0b0a10 !important; 
-      overflow: hidden; 
-    }
-    iframe { 
-      width: 100% !important; 
-      height: 100% !important; 
-      border: none !important; 
-      display: block !important; 
-      background: #0b0a10 !important; 
-    }
+    html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; }
+    iframe { width:100%; height:100%; border:none; }
   </style>
 </head>
 <body>
@@ -49,26 +36,31 @@
       }
       if (!data) return;
 
-      // 🔄 YouTube İç Oynatıcısından Gelen Bitiş (Ended) Sinyalini Ana Uygulamaya İlet
-      const eventName = data.event;
-      const rawState = data.info !== undefined ? data.info : (data.info?.playerState);
+      // 🔄 YouTube İç Oynatıcısından Gelen Bitiş (Ended) Sinyalini Yaka ve Ana Uygulamaya İlet
+      let pState = null;
+      if (typeof data.data === 'number') {
+        pState = data.data;
+      } else if (typeof data.info === 'number') {
+        pState = data.info;
+      } else if (data.info && typeof data.info.playerState === 'number') {
+        pState = data.info.playerState;
+      } else if (data.info && typeof data.info.state === 'number') {
+        pState = data.info.state;
+      }
 
-      if (eventName === 'onStateChange' || rawState !== undefined) {
-        const pState = typeof rawState === 'object' ? rawState.playerState : rawState;
-        if (pState === 0) { // 0 = YT.PlayerState.ENDED (Video Bitti! Otomatik Sonraki Klibe Geç)
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
-          }
-        } else if (pState === 1) { // 1 = PLAYING
-          isPlaying = true;
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'playing', state: 1, playing: true }, '*');
-          }
-        } else if (pState === 2) { // 2 = PAUSED
-          isPlaying = false;
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'paused', state: 2, playing: false }, '*');
-          }
+      if (pState === 0) { // 0 = YT.PlayerState.ENDED (Video Bitti! Otomatik Sonraki Klibe Geç)
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
+        }
+      } else if (pState === 1) { // 1 = PLAYING
+        isPlaying = true;
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'playing', state: 1, playing: true }, '*');
+        }
+      } else if (pState === 2) { // 2 = PAUSED
+        isPlaying = false;
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'paused', state: 2, playing: false }, '*');
         }
       }
 
