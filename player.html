@@ -14,6 +14,7 @@
     const yt = document.getElementById('yt');
     const id = new URLSearchParams(location.search).get('v');
     let isPlaying = Boolean(id);
+    let maxSeenTime = 0;
 
     if (id) {
       yt.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&controls=1`;
@@ -34,6 +35,22 @@
       }
       if (!data) return;
 
+      const info = data.info || data;
+      const curTime = Number(info.currentTime ?? data.currentTime);
+      const duration = Number(info.duration ?? data.duration);
+
+      // 🔄 SHORTS DÖNGÜ ALGILAYICI: Shorts bitip başa sardığı salisede sonraki klibe geç!
+      if (Number.isFinite(curTime) && Number.isFinite(duration) && duration >= 3) {
+        if (curTime > maxSeenTime) maxSeenTime = curTime;
+        if (maxSeenTime >= (duration - 1.2) && curTime < 1.0) {
+          maxSeenTime = 0;
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
+          }
+          return;
+        }
+      }
+
       let pState = null;
       if (typeof data.data === 'number') {
         pState = data.data;
@@ -43,7 +60,7 @@
         pState = data.info.playerState;
       }
 
-      if (pState === 0) { // ENDED!
+      if (pState === 0) { // ENDED
         if (window.parent && window.parent !== window) {
           window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
         }
