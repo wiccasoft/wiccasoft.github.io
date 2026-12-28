@@ -14,12 +14,9 @@
     const yt = document.getElementById('yt');
     const id = new URLSearchParams(location.search).get('v');
     let isPlaying = Boolean(id);
-    let lastReportedState = null;
 
     if (id) {
-      const origin = encodeURIComponent(location.origin || 'https://wiccasoft.xyz');
-      yt.src =
-        `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${origin}`;
+      yt.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&controls=1`;
     }
 
     function sendYtCommand(func) {
@@ -37,7 +34,6 @@
       }
       if (!data) return;
 
-      // 🔄 YouTube İç Oynatıcısından Gelen Durum Değişikliğini Yaka
       let pState = null;
       if (typeof data.data === 'number') {
         pState = data.data;
@@ -45,31 +41,14 @@
         pState = data.info;
       } else if (data.info && typeof data.info.playerState === 'number') {
         pState = data.info.playerState;
-      } else if (data.info && typeof data.info.state === 'number') {
-        pState = data.info.state;
       }
 
-      // 🛑 Sadece durum GERÇEKTEN değiştiğinde mesai yap (Ses kesikliğini ve cızırtısını önler!)
-      if (pState !== null && pState !== lastReportedState) {
-        lastReportedState = pState;
-        if (pState === 0) { // 0 = YT.PlayerState.ENDED (Video Bitti! Otomatik Sonraki Klibe Geç)
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
-          }
-        } else if (pState === 1) { // 1 = PLAYING
-          isPlaying = true;
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'playing', state: 1, playing: true }, '*');
-          }
-        } else if (pState === 2) { // 2 = PAUSED
-          isPlaying = false;
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'paused', state: 2, playing: false }, '*');
-          }
+      if (pState === 0) { // ENDED!
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
         }
       }
 
-      // Ana Uygulamadan (index.html) Gelen Oynat/Duraklat Komutları
       if (data.source === 'wicca-host') {
         if (data.cmd === 'pause') {
           sendYtCommand('pauseVideo');
@@ -85,10 +64,6 @@
             sendYtCommand('playVideo');
             isPlaying = true;
           }
-        }
-
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ source: 'wicca-player', playing: isPlaying }, '*');
         }
       }
     });
