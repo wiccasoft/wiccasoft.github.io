@@ -5,80 +5,97 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
     html, body { margin:0; padding:0; width:100%; height:100%; background:#0b0a10 !important; overflow:hidden; }
-    #yt, .html5-video-player { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; border:none !important; display:block !important; background:#0b0a10 !important; }
+    iframe { width:100% !important; height:100% !important; border:none !important; display:block !important; background:#0b0a10 !important; }
   </style>
 </head>
 <body>
-  <div id="yt"></div>
+  <iframe id="yt" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
   <script>
-    const params = new URLSearchParams(location.search);
-    const videoId = params.get('v') || '';
-    let player = null;
+    const yt = document.getElementById('yt');
+    const id = new URLSearchParams(location.search).get('v');
+    let isPlaying = Boolean(id);
+    let maxSeenTime = 0;
 
-    function onPlayerStateChange(event) {
-      if (event.data === 0) { // 0 = YT.PlayerState.ENDED (Video Bitti -> Otomatik Sonraki Klibe Geç!)
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
-        }
-      } else if (event.data === 1) { // 1 = PLAYING
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'playing', state: 1, playing: true }, '*');
-        }
-      } else if (event.data === 2) { // 2 = PAUSED
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'paused', state: 2, playing: false }, '*');
-        }
-      }
+    if (id) {
+      // 🎯 controls=0 : YouTube HTML5 arayüzünü ve animasyon döngüsünü kapatır.
+      // Video saf, donanımsal (GPU) kod çözücü ile %100 cızırtısız ve kasmasız akar!
+      yt.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&controls=0`;
     }
 
-    function initPlayer() {
-      if (!videoId || player || !window.YT || !window.YT.Player) return;
-      player = new YT.Player('yt', {
-        videoId: videoId,
-        playerVars: {
-          autoplay: 1,
-          controls: 1,
-          playsinline: 1,
-          rel: 0,
-          modestbranding: 1,
-          enablejsapi: 1
-        },
-        events: {
-          onReady: (e) => {
-            try { e.target.playVideo(); } catch (_) {}
-          },
-          onStateChange: onPlayerStateChange
-        }
-      });
+    function sendYtCommand(func) {
+      if (!yt || !yt.contentWindow) return;
+      yt.contentWindow.postMessage(
+        JSON.stringify({ event: 'command', func, args: [] }),
+        '*'
+      );
     }
-
-    window.onYouTubeIframeAPIReady = initPlayer;
 
     window.addEventListener('message', (event) => {
       let data = event.data;
       if (typeof data === 'string') {
         try { data = JSON.parse(data); } catch (_) { return; }
       }
-      if (!data || data.source !== 'wicca-host') return;
+      if (!data) return;
 
-      if (player && typeof player.playVideo === 'function') {
-        if (data.cmd === 'pause') { player.pauseVideo(); }
-        else if (data.cmd === 'play') { player.playVideo(); }
-        else if (data.cmd === 'toggle') {
-          const state = player.getPlayerState();
-          if (state === 1) player.pauseVideo();
-          else player.playVideo();
+      const info = data.info || data;
+      const curTime = Number(info.currentTime ?? data.currentTime);
+      const duration = Number(info.duration ?? data.duration);
+
+      // 🔄 SHORTS VE NORMAL VİDEO BİTİŞ YAKALAYICI
+      if (Number.isFinite(curTime) && Number.isFinite(duration) && duration >= 3) {
+        if (curTime > maxSeenTime) maxSeenTime = curTime;
+        if (maxSeenTime >= (duration - 1.2) && curTime < 1.0) {
+          maxSeenTime = 0;
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
+          }
+          return;
+        }
+
+        if ((duration - curTime) <= 0.8) {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
+          }
+          return;
+        }
+      }
+
+      let pState = null;
+      if (typeof data.data === 'number') {
+        pState = data.data;
+      } else if (typeof data.info === 'number') {
+        pState = data.info;
+      } else if (data.info && typeof data.info.playerState === 'number') {
+        pState = data.info.playerState;
+      }
+
+      if (pState === 0) {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
+        }
+      }
+
+      if (data.source === 'wicca-host') {
+        if (data.cmd === 'pause') {
+          sendYtCommand('pauseVideo');
+          isPlaying = false;
+        } else if (data.cmd === 'play') {
+          sendYtCommand('playVideo');
+          isPlaying = true;
+        } else if (data.cmd === 'toggle') {
+          if (isPlaying) {
+            sendYtCommand('pauseVideo');
+            isPlaying = false;
+          } else {
+            sendYtCommand('playVideo');
+            isPlaying = true;
+          }
         } else if (data.cmd === 'replay') {
-          player.seekTo(0, true);
-          player.playVideo();
+          yt.src = yt.src;
+          isPlaying = true;
         }
       }
     });
-
-    const apiTag = document.createElement('script');
-    apiTag.src = 'https://www.youtube.com/iframe_api';
-    document.head.appendChild(apiTag);
-    if (window.YT && window.YT.Player) initPlayer();
   </script>
 </body>
 </html>
