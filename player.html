@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
-    html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; }
-    iframe { width:100%; height:100%; border:none; }
+    html, body { margin:0; padding:0; width:100%; height:100%; background:#0b0a10 !important; overflow:hidden; }
+    iframe { width:100% !important; height:100% !important; border:none !important; display:block !important; background:#0b0a10 !important; }
   </style>
 </head>
 <body>
@@ -14,6 +14,7 @@
     const yt = document.getElementById('yt');
     const id = new URLSearchParams(location.search).get('v');
     let isPlaying = Boolean(id);
+    let lastReportedState = null;
 
     if (id) {
       const origin = encodeURIComponent(location.origin || 'https://wiccasoft.xyz');
@@ -36,7 +37,7 @@
       }
       if (!data) return;
 
-      // 🔄 YouTube İç Oynatıcısından Gelen Bitiş (Ended) Sinyalini Yaka ve Ana Uygulamaya İlet
+      // 🔄 YouTube İç Oynatıcısından Gelen Durum Değişikliğini Yaka
       let pState = null;
       if (typeof data.data === 'number') {
         pState = data.data;
@@ -48,19 +49,23 @@
         pState = data.info.state;
       }
 
-      if (pState === 0) { // 0 = YT.PlayerState.ENDED (Video Bitti! Otomatik Sonraki Klibe Geç)
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
-        }
-      } else if (pState === 1) { // 1 = PLAYING
-        isPlaying = true;
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'playing', state: 1, playing: true }, '*');
-        }
-      } else if (pState === 2) { // 2 = PAUSED
-        isPlaying = false;
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'paused', state: 2, playing: false }, '*');
+      // 🛑 Sadece durum GERÇEKTEN değiştiğinde mesai yap (Ses kesikliğini ve cızırtısını önler!)
+      if (pState !== null && pState !== lastReportedState) {
+        lastReportedState = pState;
+        if (pState === 0) { // 0 = YT.PlayerState.ENDED (Video Bitti! Otomatik Sonraki Klibe Geç)
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
+          }
+        } else if (pState === 1) { // 1 = PLAYING
+          isPlaying = true;
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'playing', state: 1, playing: true }, '*');
+          }
+        } else if (pState === 2) { // 2 = PAUSED
+          isPlaying = false;
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'paused', state: 2, playing: false }, '*');
+          }
         }
       }
 
