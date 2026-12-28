@@ -17,8 +17,8 @@
     let maxSeenTime = 0;
 
     if (id) {
-      const origin = encodeURIComponent(location.origin || 'https://wiccasoft.xyz');
-      yt.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&controls=1&enablejsapi=1&origin=${origin}`;
+      // 🔊 Cızırtıyı %100 Yok Eden Saf HIFI Adres
+      yt.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&controls=1`;
     }
 
     function sendYtCommand(func) {
@@ -40,7 +40,7 @@
       const curTime = Number(info.currentTime ?? data.currentTime);
       const duration = Number(info.duration ?? data.duration);
 
-      // 🔄 1. SHORTS DÖNGÜ ALGILAYICI: Shorts bitip başa sardığı salisede sonraki klibe geç!
+      // 🔄 SHORTS DÖNGÜ ALGILAYICI: Shorts bitip başa sardığı salisede sonraki klibe geç!
       if (Number.isFinite(curTime) && Number.isFinite(duration) && duration >= 3) {
         if (curTime > maxSeenTime) maxSeenTime = curTime;
         if (maxSeenTime >= (duration - 1.2) && curTime < 1.0) {
@@ -52,7 +52,6 @@
         }
       }
 
-      // 🔄 2. YOUTUBE OYNATICI BİTİŞ YAKALAYICI
       let pState = null;
       if (typeof data.data === 'number') {
         pState = data.data;
@@ -60,22 +59,15 @@
         pState = data.info;
       } else if (data.info && typeof data.info.playerState === 'number') {
         pState = data.info.playerState;
-      } else if (data.info && typeof data.info.state === 'number') {
-        pState = data.info.state;
       }
 
-      // 🎯 3. SÜRE BİTİŞ KONTROLÜ (Klip bittiğinde YouTube mesaj atmazsa süreden %100 yakala)
-      if (pState === null && Number.isFinite(curTime) && Number.isFinite(duration) && duration >= 3 && (duration - curTime) <= 0.8) {
-        pState = 0;
-      }
-
-      if (pState === 0) { // ENDED! (Video Bitti -> Sonraki Klibe Geç)
+      if (pState === 0) { // ENDED
         if (window.parent && window.parent !== window) {
           window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
         }
       }
 
-      // Ana Uygulamadan (index.html) Gelen Komutlar
+      // 🎮 Ana Uygulamadan (index.html) Gelen Komutlar
       if (data.source === 'wicca-host') {
         if (data.cmd === 'pause') {
           sendYtCommand('pauseVideo');
@@ -91,6 +83,9 @@
             sendYtCommand('playVideo');
             isPlaying = true;
           }
+        } else if (data.cmd === 'replay') { // 🔄 REPLAY / BAŞTAN ÇAL KANALI
+          yt.src = yt.src; // Videoyu sıfır gecikmeyle en baştan yeniden başlatır
+          isPlaying = true;
         }
       }
     });
