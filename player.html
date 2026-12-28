@@ -17,8 +17,8 @@
     let maxSeenTime = 0;
 
     if (id) {
-      const origin = encodeURIComponent(location.origin || 'https://wiccasoft.xyz');
-      yt.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&controls=1&enablejsapi=1&origin=${origin}`;
+      // 🔊 Cızırtıyı %100 Yok Eden Saf HIFI Adres
+      yt.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&controls=1`;
     }
 
     function sendYtCommand(func) {
@@ -40,8 +40,9 @@
       const curTime = Number(info.currentTime ?? data.currentTime);
       const duration = Number(info.duration ?? data.duration);
 
-      // 🔄 SHORTS OTOMATİK GEÇİŞ: Shorts bittiği an BUTONA BASMADAN OTOMATİK SONRAKİNE GEÇER!
+      // 🔄 1. BİTİŞ KONTROLLERİ (Hem Normal Videolar Hem Shorts İçin)
       if (Number.isFinite(curTime) && Number.isFinite(duration) && duration >= 3) {
+        // A) Shorts Başa Sarma Tespiti
         if (curTime > maxSeenTime) maxSeenTime = curTime;
         if (maxSeenTime >= (duration - 1.2) && curTime < 1.0) {
           maxSeenTime = 0;
@@ -50,8 +51,17 @@
           }
           return;
         }
+
+        // B) Normal Video Bitiş Tespiti (Son 0.8 saniyede sonraki klibe geç)
+        if ((duration - curTime) <= 0.8) {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
+          }
+          return;
+        }
       }
 
+      // 🔄 2. YOUTUBE STATE BİTİŞ YAKALAYICI
       let pState = null;
       if (typeof data.data === 'number') {
         pState = data.data;
@@ -61,13 +71,13 @@
         pState = data.info.playerState;
       }
 
-      if (pState === 0) { // ENDED
+      if (pState === 0) { // ENDED!
         if (window.parent && window.parent !== window) {
           window.parent.postMessage({ source: 'wicca-player', channel: 'tv', event: 'ended', state: 0, playing: false }, '*');
         }
       }
 
-      // Ana Uygulamadan (index.html) Gelen Komutlar
+      // 🎮 Ana Uygulamadan (index.html) Gelen Komutlar
       if (data.source === 'wicca-host') {
         if (data.cmd === 'pause') {
           sendYtCommand('pauseVideo');
@@ -83,7 +93,7 @@
             sendYtCommand('playVideo');
             isPlaying = true;
           }
-        } else if (data.cmd === 'replay') {
+        } else if (data.cmd === 'replay') { // 🔄 REPLAY
           yt.src = yt.src;
           isPlaying = true;
         }
