@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; }
+    iframe { width:100%; height:100%; border:none; display:block; }
+  </style>
+</head>
+<body>
+  <iframe id="yt" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+  <script>
+    const yt = document.getElementById('yt');
+    const id = new URLSearchParams(location.search).get('v');
+    let isPlaying = Boolean(id);
+
+    if (id) {
+      const origin = encodeURIComponent(location.origin || 'https://wiccasoft.xyz');
+      yt.src =
+        `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${origin}`;
+    }
+
+    function sendYtCommand(func) {
+      if (!yt || !yt.contentWindow) return;
+      yt.contentWindow.postMessage(
+        JSON.stringify({ event: 'command', func, args: [] }),
+        '*'
+      );
+    }
+
+    window.addEventListener('message', (event) => {
+      let data = event.data;
+      if (typeof data === 'string') {
+        try { data = JSON.parse(data); } catch (_) { return; }
+      }
+      if (!data || data.source !== 'wicca-host') return;
+
+      if (data.cmd === 'pause') {
+        sendYtCommand('pauseVideo');
+        isPlaying = false;
+      } else if (data.cmd === 'play') {
+        sendYtCommand('playVideo');
+        isPlaying = true;
+      } else if (data.cmd === 'toggle') {
+        if (isPlaying) {
+          sendYtCommand('pauseVideo');
+          isPlaying = false;
+        } else {
+          sendYtCommand('playVideo');
+          isPlaying = true;
+        }
+      } else if (data.cmd === 'replay') {
+        sendYtCommand('seekTo');
+        sendYtCommand('playVideo');
+      }
+
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ source: 'wicca-player', playing: isPlaying }, '*');
+      }
+    });
+
+    function onPlayerStateChange(event) {
+      if (event.data === 0) {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ source: 'wicca-player', event: 'ended', state: 0, playing: false }, '*');
+        }
+      } else if (event.data === 1) {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ source: 'wicca-player', event: 'playing', state: 1, playing: true }, '*');
+        }
+      } else if (event.data === 2) {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ source: 'wicca-player', event: 'paused', state: 2, playing: false }, '*');
+        }
+      }
+    }
+  </script>
+</body>
+</html>
