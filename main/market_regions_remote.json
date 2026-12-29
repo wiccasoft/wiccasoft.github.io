@@ -22,7 +22,7 @@
     "UA": "EU", "JP": "AS", "CN": "AS", "HK": "AS", "KR": "AS", "IN": "AS",
     "SG": "AS", "SA": "AS", "AE": "AS", "QA": "AS", "KW": "AS", "BR": "SA",
     "AR": "SA", "CO": "SA", "CL": "SA", "PE": "SA", "ZA": "AF", "NG": "AF",
-    "EG": "AF", "AU": "OC", "NZ": "OC"
+    "CN": "AS", "IN": "AS", "EG": "AF", "AU": "OC", "NZ": "OC"
   },
   "countries": {
     "US": { "indexCode": "SPX", "indexName": "S&P 500", "symbol": "^spx", "fxPair": "EUR/USD", "fxBase": "EUR", "fxQuote": "USD" },
@@ -34,8 +34,10 @@
     "IT": { "indexCode": "FTSEMIB", "indexName": "FTSE MIB", "symbol": "ftsemib.mi", "fxPair": "USD/EUR", "fxBase": "USD", "fxQuote": "EUR" },
     "NL": { "indexCode": "AEX", "indexName": "AEX Index", "symbol": "^aex", "fxPair": "USD/EUR", "fxBase": "USD", "fxQuote": "EUR" },
     "CH": { "indexCode": "SMI", "indexName": "SMI", "symbol": "^smi", "fxPair": "USD/CHF", "fxBase": "USD", "fxQuote": "CHF" },
+    "CN": { "indexCode": "SSEC", "indexName": "SHANGHAI (SSE)", "symbol": "000001.ss", "fxPair": "USD/CNY","fxBase": "USD", "fxQuote": "CNY"},
     "RU": { "indexCode": "MOEX", "indexName": "MOEX RUSSIA", "symbol": "imoex.me", "fxPair": "USD/RUB", "fxBase": "USD", "fxQuote": "RUB" },
     "UA": { "indexCode": "UX", "indexName": "UX UKRAINE", "symbol": "^ux", "fxPair": "USD/UAH", "fxBase": "USD", "fxQuote": "UAH" },
+    "IN": {"indexCode": "SENSEX","indexName": "SENSEX","symbol": "^bsesn","fxPair": "USD/INR","fxBase": "USD","fxQuote": "INR"},
     "JP": { "indexCode": "N225", "indexName": "NIKKEI 225", "symbol": "^nkx", "fxPair": "USD/JPY", "fxBase": "USD", "fxQuote": "JPY" },
     "HK": { "indexCode": "HSI", "indexName": "HANG SENG", "symbol": "^hsi", "fxPair": "USD/HKD", "fxBase": "USD", "fxQuote": "HKD" },
     "KR": { "indexCode": "KOSPI", "indexName": "KOSPI", "symbol": "^ks11", "fxPair": "USD/KRW", "fxBase": "USD", "fxQuote": "KRW" },
