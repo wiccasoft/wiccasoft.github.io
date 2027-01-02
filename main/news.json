@@ -1,5 +1,5 @@
 {
-  "version": "1.1.2",
+  "version": "1.0.0",
   "rss_sources": {
     "global": [
       { "label": "THE GUARDIAN", "url": "https://www.theguardian.com/world/rss" },
